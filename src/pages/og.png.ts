@@ -6,9 +6,9 @@ import { getFontPathByWeight } from "@/utils/getFontPathByWeight";
 import config from "@/config";
 
 export const GET: APIRoute = async context => {
-  const fonts = fontData["--font-google-sans-code"];
-  const regularFontPath = getFontPathByWeight(fonts, 400);
-  const boldFontPath = getFontPathByWeight(fonts, 700);
+  const fonts = fontData["--font-noto-nastaliq-urdu"];
+  const regularFontPath = getFontPathByWeight(fonts, 400, { format: "woff" });
+  const boldFontPath = getFontPathByWeight(fonts, 700, { format: "woff" });
 
   if (regularFontPath === undefined || boldFontPath === undefined) {
     throw new Error("Cannot find the font path.");

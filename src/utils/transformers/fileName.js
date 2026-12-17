@@ -40,7 +40,7 @@ export const transformerFileName = ({
     // Add additional margin and top padding to code block
     this.addClassToHast(
       node,
-      `mt-8 pt-4.5 ${style === "v1" ? "rounded-tl-none" : ""}`
+      `mt-8 pt-4.5 ${style === "v1" ? "rounded-ss-none" : ""}`
     );
 
     // Add file name to code block
@@ -52,10 +52,10 @@ export const transformerFileName = ({
           "absolute py-1 text-foreground text-xs font-medium leading-4",
           hideDot
             ? "px-2"
-            : "pl-4 pr-2 before:inline-block before:size-1 before:bg-green-500 before:rounded-full before:absolute before:top-[45%] before:left-2",
+            : "ps-4 pe-2 before:inline-block before:size-1 before:bg-green-500 before:rounded-full before:absolute before:top-[45%] before:start-2",
           style === "v1"
-            ? "left-0 -top-6 rounded-t-md border border-b-0 bg-muted/50"
-            : "left-2 top-(--file-name-offset) border rounded-md bg-background",
+            ? "start-0 -top-6 rounded-t-md border border-b-0 bg-muted/50"
+            : "start-2 top-(--file-name-offset) border rounded-md bg-background",
         ],
       },
       children: [

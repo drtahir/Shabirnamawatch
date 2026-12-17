@@ -14,7 +14,7 @@ export async function getStaticPaths() {
   }
 
   const posts = await getCollection("posts").then(p =>
-    p.filter(post => postFilter(post) && !post.data.ogImage)
+    p.filter(post => postFilter(post) && !post.data.thumbnail)
   );
 
   return posts.map(post => ({
@@ -28,9 +28,9 @@ export const GET: APIRoute = async ({ props, url }) => {
     return new Response(null, { status: 404, statusText: "Not found" });
   }
 
-  const fonts = fontData["--font-google-sans-code"];
-  const regularFontPath = getFontPathByWeight(fonts, 400);
-  const boldFontPath = getFontPathByWeight(fonts, 700);
+  const fonts = fontData["--font-noto-nastaliq-urdu"];
+  const regularFontPath = getFontPathByWeight(fonts, 400, { format: "woff" });
+  const boldFontPath = getFontPathByWeight(fonts, 700, { format: "woff" });
 
   if (regularFontPath === undefined || boldFontPath === undefined) {
     throw new Error("Cannot find the font path.");
@@ -142,7 +142,7 @@ export const GET: APIRoute = async ({ props, url }) => {
                                       overflow: "hidden",
                                       fontWeight: "bold",
                                     },
-                                    children: props.data.author,
+                                    children: config.site.author,
                                   },
                                 },
                               ],

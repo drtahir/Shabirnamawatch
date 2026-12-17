@@ -4,6 +4,8 @@
   /* ===== Override default Tailwind Typography styles ===== */
   .app-prose {
     @apply prose;
+    font-family: var(--font-app);
+    line-height: 2;
 
     h1,
     h2,
@@ -13,22 +15,35 @@
       @apply text-foreground mb-3;
     }
 
-    h3 {
-      @apply italic;
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-family: var(--font-app);
+      line-height: 1.8;
+      padding-block: 0.125rem;
     }
 
     p,
     strong,
     ol,
     ul,
+    li,
     figcaption,
     table,
+    blockquote {
+      @apply text-foreground;
+      line-height: 2;
+    }
+
     code {
       @apply text-foreground;
     }
 
     a {
-      @apply text-foreground hover:text-accent wrap-break-word decoration-dashed underline-offset-4 focus-visible:no-underline;
+      @apply text-foreground hover:text-accent wrap-break-word decoration-dashed underline-offset-8 focus-visible:no-underline;
     }
 
     ul {
@@ -62,11 +77,11 @@
     table {
       th,
       td {
-        @apply border-border border p-2;
+        @apply border-border border p-2 text-start;
       }
 
       th {
-        @apply py-1.5;
+        @apply py-2;
       }
 
       th[align="center"],
@@ -76,12 +91,12 @@
 
       th[align="right"],
       td[align="right"] {
-        text-align: right;
+        text-align: end;
       }
 
       th[align="left"],
       td[align="left"] {
-        text-align: left;
+        text-align: start;
       }
     }
 
@@ -95,10 +110,14 @@
 
     code {
       @apply bg-muted/75 text-foreground rounded p-1 wrap-break-word before:content-none after:content-none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      direction: ltr;
+      unicode-bidi: embed;
     }
 
     .astro-code code {
       @apply flex-[1_0_100%] bg-inherit p-0;
+      text-align: start;
     }
 
     blockquote {
@@ -115,6 +134,8 @@
 
     pre {
       @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
+      direction: ltr;
+      text-align: left;
     }
   }
 
@@ -131,10 +152,10 @@
   /* https://shiki.style/packages/transformers */
   .astro-code {
     .line.diff.add {
-      @apply relative inline-block w-full bg-green-400/20 before:absolute before:-left-3 before:text-green-500 before:content-['+'];
+      @apply relative inline-block w-full bg-green-400/20 before:absolute before:-start-3 before:text-green-500 before:content-['+'];
     }
     .line.diff.remove {
-      @apply relative inline-block w-full bg-red-500/20 before:absolute before:-left-3 before:text-red-500 before:content-['-'];
+      @apply relative inline-block w-full bg-red-500/20 before:absolute before:-start-3 before:text-red-500 before:content-['-'];
     }
     .line.highlighted {
       @apply inline-block w-full bg-slate-400/20;

@@ -30,11 +30,17 @@ const t = useTranslations(Astro.currentLocale);
 
 const isModified = modDatetime && modDatetime > pubDatetime;
 
+const targetTimezone = resolveTimezone(postTimezone ?? config.site.timezone);
 const datetime = dayjs(isModified ? modDatetime : pubDatetime).tz(
-  resolveTimezone(postTimezone ?? config.site.timezone)
+  targetTimezone
 );
 
-const date = datetime.format("D MMM, YYYY");
+const date = new Intl.DateTimeFormat("ur-PK", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: targetTimezone,
+}).format(datetime.toDate());
 ---
 
 <div

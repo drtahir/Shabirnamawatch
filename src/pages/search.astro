@@ -27,7 +27,10 @@ const pagefindBundlePath = getAssetPath("pagefind/");
 const t = useTranslations(locale);
 ---
 
-<Layout title={`${t.pages.searchTitle} | ${config.site.title}`}>
+<Layout
+  title={`${t.pages.searchTitle} | ${config.site.title}`}
+  description={t.pages.searchDesc}
+>
   <Header />
 
   <Breadcrumb />
@@ -38,6 +41,8 @@ const t = useTranslations(locale);
       transition:persist
       data-backurl={backUrl}
       data-bundle-path={pagefindBundlePath}
+      data-placeholder={t.a11y.searchPlaceholder}
+      data-no-results={t.a11y.noResults}
     >
     </div>
   </Main>
@@ -55,6 +60,11 @@ const t = useTranslations(locale);
     const bundlePath = pageFindSearch?.dataset?.bundlePath;
     if (!bundlePath) return;
 
+    const placeholder =
+      pageFindSearch?.dataset?.placeholder ?? "تحریریں تلاش کریں...";
+    const noResults =
+      pageFindSearch?.dataset?.noResults ?? "کوئی نتیجہ نہیں ملا";
+
     const params = new URLSearchParams(window.location.search);
 
     const onIdle = window.requestIdleCallback || (cb => setTimeout(cb, 1));
@@ -66,9 +76,9 @@ const t = useTranslations(locale);
       // Display warning in dev mode
       if (import.meta.env.DEV) {
         pageFindSearch.innerHTML = `
-            <div class="bg-muted/75 rounded p-4 space-y-4 mb-4">
-              <p><strong>DEV mode Warning! </strong>You need to build the project at least once to see the search results during development.</p>
-              <code class="block bg-black text-white px-2 py-1 rounded">pnpm run build</code>
+            <div class="bg-muted/75 rounded p-4 space-y-4 mb-4 leading-[2]">
+              <p><strong>ترقیاتی موڈ کی تنبیہ:</strong> تلاش کے نتائج دیکھنے کے لیے کم از کم ایک بار پروجیکٹ بلڈ کریں۔</p>
+              <code dir="ltr" class="block bg-black text-white px-3 py-1.5 rounded text-start">npm run build</code>
             </div>
           `;
       }
@@ -79,6 +89,19 @@ const t = useTranslations(locale);
         bundlePath,
         showImages: false,
         showSubResults: true,
+        translations: {
+          placeholder,
+          clear_search: "صاف کریں",
+          load_more: "مزید نتائج دیکھیں",
+          search_label: "اس ویب سائٹ پر تلاش کریں",
+          filters_label: "فلٹرز",
+          zero_results: `${noResults}: "[SEARCH_TERM]"`,
+          many_results: `"[SEARCH_TERM]" کے لیے [COUNT] نتائج ملے`,
+          one_result: `"[SEARCH_TERM]" کے لیے [COUNT] نتیجہ ملا`,
+          alt_search: `"[SEARCH_TERM]" کے لیے کوئی نتیجہ نہیں ملا۔ "[DIFFERENT_TERM]" کے نتائج دکھائے جا رہے ہیں`,
+          search_suggestion: `"[SEARCH_TERM]" کے لیے کوئی نتیجہ نہیں ملا۔ درج ذیل الفاظ آزمائیں:`,
+          searching: `"[SEARCH_TERM]" تلاش کیا جا رہا ہے...`,
+        },
         processTerm: function (term: string) {
           params.set("q", term); // Update the `q` parameter in the URL
           history.replaceState(history.state, "", "?" + params.toString()); // Push the new URL without reloading
@@ -135,17 +158,47 @@ const t = useTranslations(locale);
     --pagefind-ui-image-border-radius: 8px;
     --pagefind-ui-image-box-ratio: 3 / 2;
 
-    form::before {
+    .pagefind-ui__form::before {
       background-color: var(--foreground);
+      left: auto;
+      inset-inline-start: calc(20px * var(--pagefind-ui-scale));
+      top: 50%;
+      transform: translateY(-50%);
     }
 
-    input {
+    input.pagefind-ui__search-input {
       font-weight: 400;
       border: 1px solid var(--border);
+      min-height: calc(64px * var(--pagefind-ui-scale));
+      height: auto;
+      line-height: 2;
+      padding-block: 0.5rem;
+      padding-inline-start: calc(54px * var(--pagefind-ui-scale));
+      padding-inline-end: calc(84px * var(--pagefind-ui-scale));
     }
 
     input:focus-visible {
       outline: 1px solid var(--accent);
+    }
+
+    .pagefind-ui__search-clear {
+      right: auto;
+      inset-inline-end: calc(6px * var(--pagefind-ui-scale));
+      top: 50%;
+      transform: translateY(-50%);
+      height: auto;
+      min-height: calc(44px * var(--pagefind-ui-scale));
+      padding-block: 0.25rem;
+      padding-inline: calc(12px * var(--pagefind-ui-scale));
+      line-height: 1.8;
+    }
+
+    .pagefind-ui__message,
+    .pagefind-ui__button {
+      height: auto;
+      min-height: calc(40px * var(--pagefind-ui-scale));
+      padding-block: 0.5rem;
+      line-height: 1.8;
     }
 
     .pagefind-ui__result-title a {
@@ -153,7 +206,12 @@ const t = useTranslations(locale);
       outline-offset: 1px;
       outline-color: var(--accent);
       text-decoration-style: dashed;
-      text-underline-offset: 4px;
+      text-underline-offset: 8px;
+      line-height: 1.8;
+    }
+
+    .pagefind-ui__result-excerpt {
+      line-height: 2;
     }
 
     .pagefind-ui__result-title a:focus-visible,
@@ -167,8 +225,15 @@ const t = useTranslations(locale);
       border-bottom: 0;
     }
 
-    .pagefind-ui__result-nested .pagefind-ui__result-link:before {
+    .pagefind-ui__result-nested {
+      padding-left: 0;
+      padding-inline-start: calc(20px * var(--pagefind-ui-scale));
+    }
+
+    .pagefind-ui__result-nested .pagefind-ui__result-link::before {
       font-family: system-ui;
+      right: auto;
+      inset-inline-end: calc(100% + 0.1em);
     }
   }
 </style>

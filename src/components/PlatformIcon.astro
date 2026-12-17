@@ -1,0 +1,28 @@
+---
+import IconYouTube from "@/assets/icons/socials/youtube.svg";
+import IconFacebook from "@/assets/icons/socials/facebook.svg";
+import IconTikTok from "@/assets/icons/socials/tiktok.svg";
+
+type Props = {
+  platform?: "youtube" | "facebook" | "tiktok" | "none" | null;
+  class?: string;
+};
+
+const { platform, class: className = "size-4" } = Astro.props;
+---
+
+{
+  platform === "youtube" && (
+    <IconYouTube class:list={["inline-block shrink-0", className]} aria-hidden="true" />
+  )
+}
+{
+  platform === "facebook" && (
+    <IconFacebook class:list={["inline-block shrink-0", className]} aria-hidden="true" />
+  )
+}
+{
+  platform === "tiktok" && (
+    <IconTikTok class:list={["inline-block shrink-0", className]} aria-hidden="true" />
+  )
+}

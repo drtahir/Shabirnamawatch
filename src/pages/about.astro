@@ -1,35 +1,186 @@
 ---
-import { getEntry, render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
+import Socials from "@/components/Socials.astro";
+import { useTranslations } from "@/i18n";
+import { buildPersonJsonLd, safeJsonLd } from "@/utils/jsonLd";
 import config from "@/config";
 
-const about = await getEntry("pages", "about");
+const { journalist, biography } = config;
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+const personJsonLd = safeJsonLd(buildPersonJsonLd());
 
-if (!about) {
-  throw new Error(
-    "Missing content entry: `about.md` or `about.mdx` in `src/content/pages/`"
-  );
-}
-
-const { Content } = await render(about);
+const formatUrDate = (dateStr: string) =>
+  new Intl.DateTimeFormat("ur-PK", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: config.site.timezone,
+  }).format(new Date(dateStr));
 ---
 
 <Layout
-  title={`${about.data.title} | ${config.site.title}`}
-  description={about.data.description}
-  ogImage={about.data.ogImage}
-  canonicalURL={about.data.canonicalURL}
+  title={`${t.pages.aboutTitle} | ${config.site.title}`}
+  description={t.pages.aboutDesc}
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={personJsonLd} />
+  </Fragment>
+
   <Header />
 
   <Breadcrumb />
 
-  <Main pageTitle={about.data.title} class="app-prose">
-    <Content />
+  <Main pageTitle={t.pages.aboutTitle} pageDesc={t.pages.aboutDesc}>
+    <!-- Photo & Full Profile -->
+    <section class="border-border border-b pb-8">
+      <div class="flex flex-col items-start gap-6 sm:flex-row">
+        <img
+          src={journalist.photo}
+          alt={journalist.name}
+          width={180}
+          height={180}
+          decoding="async"
+          fetchpriority="high"
+          class="border-border size-40 shrink-0 rounded-2xl border object-cover shadow-sm sm:size-44"
+        />
+        <div class="min-w-0 flex-1 space-y-3">
+          <h2 class="py-1 text-2xl leading-[1.8] font-bold">
+            {journalist.name}
+          </h2>
+          <p class="text-accent text-base leading-[1.8] font-medium">
+            {journalist.role} — {journalist.location}
+          </p>
+          {
+            biography.fullProfile.map(paragraph => (
+              <p class="leading-[2]">{paragraph}</p>
+            ))
+          }
+          <div class="pt-2">
+            <Socials />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Career Timeline -->
+    {
+      biography.timeline.length > 0 && (
+        <section class="border-border border-b py-8">
+          <h2 class="mb-6 py-1 text-2xl leading-[1.8] font-bold">
+            پیشہ ورانہ سفر (ٹائم لائن)
+          </h2>
+          <ol class="border-accent/50 space-y-6 border-s-2 ps-5">
+            {biography.timeline.map(item => (
+              <li class="relative">
+                <span
+                  aria-hidden="true"
+                  class="bg-accent absolute -inset-s-[1.68rem] top-3 size-3 rounded-full"
+                />
+                <div class="text-accent text-sm leading-[1.8] font-semibold">
+                  {item.period}
+                </div>
+                <h3 class="py-0.5 text-lg leading-[1.8] font-semibold">
+                  {item.title}
+                </h3>
+                <div class="text-muted-foreground text-sm leading-[1.8]">
+                  {item.organization}
+                </div>
+                <p class="mt-1 leading-[2]">{item.summary}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    <!-- Achievements -->
+    {
+      biography.achievements.length > 0 && (
+        <section class="border-border border-b py-8">
+          <h2 class="mb-4 py-1 text-2xl leading-[1.8] font-bold">
+            نمایاں کارنامے
+          </h2>
+          <ul class="marker:text-accent list-disc space-y-3 ps-5">
+            {biography.achievements.map(item => (
+              <li class="leading-[2]">{item}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <!-- Awards -->
+    {
+      biography.awards.length > 0 && (
+        <section class="border-border border-b py-8">
+          <h2 class="mb-5 py-1 text-2xl leading-[1.8] font-bold">
+            اعزازات و ایوارڈز
+          </h2>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {biography.awards.map(award => (
+              <article class="border-border rounded-xl border p-5">
+                <span class="text-accent text-sm leading-[1.8] font-bold">
+                  {award.year}
+                </span>
+                <h3 class="mt-1 py-0.5 text-lg leading-[1.8] font-semibold">
+                  {award.title}
+                </h3>
+                <p class="text-muted-foreground text-sm leading-[1.8]">
+                  {award.issuer}
+                </p>
+                {award.note && (
+                  <p class="mt-2 text-sm leading-[2]">{award.note}</p>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Media Appearances -->
+    {
+      biography.mediaAppearances.length > 0 && (
+        <section class="pt-8 pb-4">
+          <h2 class="mb-5 py-1 text-2xl leading-[1.8] font-bold">
+            میڈیا پروگرامز اور خطابات
+          </h2>
+          <div class="space-y-4">
+            {biography.mediaAppearances.map(appearance => (
+              <article class="border-border flex flex-col justify-between gap-3 rounded-xl border p-5 sm:flex-row sm:items-center">
+                <div>
+                  <div class="text-accent text-sm leading-[1.8] font-medium">
+                    {appearance.outlet} — {appearance.program}
+                  </div>
+                  <h3 class="py-0.5 text-base leading-[1.8] font-semibold">
+                    {appearance.topic}
+                  </h3>
+                  <time
+                    datetime={appearance.date}
+                    class="text-muted-foreground text-xs leading-[1.8]"
+                  >
+                    {formatUrDate(appearance.date)}
+                  </time>
+                </div>
+                {appearance.url && (
+                  <a
+                    href={appearance.url}
+                    class="border-border hover:border-accent hover:text-accent inline-block shrink-0 rounded-lg border px-4 py-2 text-sm leading-[1.8] font-medium"
+                  >
+                    پروگرام دیکھیں
+                  </a>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
   </Main>
 
   <Footer />

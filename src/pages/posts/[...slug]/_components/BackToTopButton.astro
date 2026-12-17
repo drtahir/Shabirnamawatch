@@ -250,7 +250,9 @@ const items = withToc ? buildTocTree(headings) : [];
     display: flex;
   }
   .toc-popover nav {
-    padding: 0.75rem 1.25rem 0.25rem 1rem;
+    padding-block: 0.75rem 0.25rem;
+    padding-inline: 1.25rem 1rem;
+    line-height: 1.8;
   }
   /* Without popover support nothing would hide it (Safari before 17). */
   @supports not selector(:popover-open) {

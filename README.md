@@ -1,166 +1,94 @@
-# AstroPaper 📄
+# Shabirnamawatch
 
-![AstroPaper](public/default-og.jpg)
-[![Figma](https://img.shields.io/badge/Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/community/file/1356898632249991861)
-![Typescript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![GitHub](https://img.shields.io/github/license/satnaing/astro-paper?color=%232F3741&style=for-the-badge)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-%23FE5196?logo=conventionalcommits&logoColor=white&style=for-the-badge)](https://conventionalcommits.org)
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg?style=for-the-badge)](http://commitizen.github.io/cz-cli/)
+An Urdu RTL personal journalist website built with Astro, Tailwind CSS, TypeScript, and Pagefind static search. Features self-hosted Noto Nastaliq Urdu typography, light/dark mode, click-to-load YouTube embeds, static Facebook/TikTok video cards, a Free Courses registration form, SEO metadata, Schema.org JSON-LD, sitemap, and RSS.
 
-AstroPaper is a minimal, responsive, accessible and SEO-friendly Astro blog theme. This theme is designed and crafted based on [my personal blog](https://satnaing.dev/blog).
+## Adding an Article
 
-Read [the blog posts](https://astro-paper.pages.dev/posts/) or check [the README Documentation Section](#-documentation) for more info.
+Create a new `.md` or `.mdx` file inside `src/content/posts/` (for example `src/content/posts/my-new-article.md`):
 
-## 🔥 Features
-
-- [x] type-safe markdown
-- [x] super fast performance
-- [x] accessible (Keyboard/VoiceOver)
-- [x] responsive (mobile ~ desktops)
-- [x] SEO-friendly
-- [x] light & dark mode
-- [x] static search ([Pagefind](https://pagefind.app/))
-- [x] draft posts & pagination
-- [x] sitemap & rss feed
-- [x] MDX support
-- [x] table of contents beside posts
-- [x] followed best practices
-- [x] highly customizable
-- [x] dynamic OG image generation for blog posts ([Blog Post](https://astro-paper.pages.dev/posts/dynamic-og-image-generation-in-astropaper-blog-posts/))
-- [x] i18n ready
-
-_Note: I've tested screen-reader accessibility of AstroPaper using **VoiceOver** on Mac and **TalkBack** on Android. I couldn't test all other screen-readers out there. However, accessibility enhancements in AstroPaper should be working fine on others as well._
-
-## ✅ Lighthouse Score
-
-<p align="center">
-  <a href="https://pagespeed.web.dev/report?url=https%3A%2F%2Fastro-paper.pages.dev%2F&form_factor=desktop">
-    <img width="710" alt="AstroPaper Lighthouse Score" src="AstroPaper-lighthouse-score.svg">
-  </a>
-</p>
-
-## 🚀 Project Structure
-
-Inside of AstroPaper, you'll see the following folders and files:
-
-```bash
-/
-├── public/
-│   ├── pagefind/          # auto-generated on build
-│   ├── favicon.svg
-│   └── default-og.jpg
-├── src/
-│   ├── assets/
-│   │   ├── icons/
-│   │   └── images/
-│   ├── components/
-│   ├── content/
-│   │   ├── pages/
-│   │   │   └── about.md
-│   │   └── posts/
-│   │       └── some-blog-posts.md
-│   ├── i18n/
-│   ├── layouts/
-│   ├── pages/
-│   ├── scripts/
-│   ├── styles/
-│   ├── types/
-│   ├── utils/
-│   ├── config.ts
-│   └── content.config.ts
-├── astro-paper.config.ts  # user-defined configurations
-└── astro.config.ts
-```
-
-All blog posts are stored in the `src/content/posts/` directory. You can organise posts into subdirectories — the subdirectory name becomes part of the post URL.
-
-## 📖 Documentation
-
-Documentation can be read in two formats\_ _markdown_ & _blog post_.
-
-- Configuration - [markdown](src/content/posts/how-to-configure-astropaper-theme.md) | [blog post](https://astro-paper.pages.dev/posts/how-to-configure-astropaper-theme/)
-- Add Posts - [markdown](src/content/posts/adding-new-post.md) | [blog post](https://astro-paper.pages.dev/posts/adding-new-posts-in-astropaper-theme/)
-- Customize Color Schemes - [markdown](src/content/posts/customizing-astropaper-theme-color-schemes.md) | [blog post](https://astro-paper.pages.dev/posts/customizing-astropaper-theme-color-schemes/)
-- Predefined Color Schemes - [markdown](src/content/posts/predefined-color-schemes.md) | [blog post](https://astro-paper.pages.dev/posts/predefined-color-schemes/)
-
-## 💻 Tech Stack
-
-**Main Framework** - [Astro](https://astro.build/)  
-**Type Checking** - [TypeScript](https://www.typescriptlang.org/)  
-**Styling** - [TailwindCSS](https://tailwindcss.com/)  
-**UI/UX** - [Figma Design File](https://www.figma.com/community/file/1356898632249991861)  
-**Static Search** - [Pagefind](https://pagefind.app/)  
-**Icons** - [Tablers](https://tabler-icons.io/)  
-**Code Formatting** - [Prettier](https://prettier.io/)  
-**Deployment** - [Cloudflare Pages](https://pages.cloudflare.com/)  
-**Linting** - [ESLint](https://eslint.org)  
-**Dynamic OG images** - [Satori](https://github.com/vercel/satori) + [Sharp](https://sharp.pixelplumbing.com/) + [Astro Fonts](https://docs.astro.build/en/guides/fonts/)
-
-## 👨🏻‍💻 Running Locally
-
-You can start using this project locally by running the following command in your desired directory:
-
-```bash
-# pnpm
-pnpm create astro@latest --template satnaing/astro-paper
-
-# npm
-npm create astro@latest -- --template satnaing/astro-paper
-
-# yarn
-yarn create astro --template satnaing/astro-paper
-
-# bun
-bun create astro@latest -- --template satnaing/astro-paper
-```
-
-Then start the project by running the following commands:
-
-```bash
-# install dependencies if you haven't done so in the previous step.
-pnpm install
-
-# start running the project
-pnpm dev
-```
-
-## Google Site Verification (optional)
-
-You can add your [Google Site Verification HTML tag](https://support.google.com/webmasters/answer/9008080#meta_tag_verification&zippy=%2Chtml-tag) by setting `site.googleVerification` in `astro-paper.config.ts`:
-
-```ts file="astro-paper.config.ts"
-export default defineAstroPaperConfig({
-  site: {
-    // ...
-    googleVerification: "your-google-site-verification-value",
-  },
-  // ...
-});
-```
-
-> See [this discussion](https://github.com/satnaing/astro-paper/discussions/334#discussioncomment-10139247) for adding AstroPaper to the Google Search Console.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command          | Action                                                                                                                           |
-| :--------------- | :------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install`   | Installs dependencies                                                                                                            |
-| `pnpm dev`       | Starts local dev server at `localhost:4321`                                                                                      |
-| `pnpm build`     | Type-checks, builds the site, runs Pagefind indexing, and copies the index to `public/pagefind/`                                 |
-| `pnpm preview`   | Preview your build locally, before deploying                                                                                     |
-| `pnpm sync`      | Generates TypeScript types for all Astro modules. [Learn more](https://docs.astro.build/en/reference/cli-reference/#astro-sync). |
-| `pnpm astro ...` | Run CLI commands like `astro add`, `astro check`                                                                                 |
-
-## ✨ Feedback & Suggestions
-
-If you have any suggestions/feedback, you can contact me via [my email](mailto:satnaingdev+astropaper@gmail.com). Alternatively, feel free to open an issue if you find bugs or want to request new features.
-
-## 📜 License
-
-Licensed under the MIT License, Copyright © 2026
-
+```markdown
+---
+title: "تحریر کا عنوان"
+description: "سرچ انجن اور کارڈ کے لیے مختصر تعارف۔"
+pubDatetime: 2026-12-13T10:00:00Z
+modDatetime: 2026-12-14T09:00:00Z
+tags:
+  - تحقیقی صحافت
+  - معیشت
+type: article
+platform: none
+thumbnail: "/images/video-newsroom.jpg"
+thumbnailAlt: "تصویر کی وضاحت"
+featured: false
+draft: false
 ---
 
-Made with 🤍 by [Sat Naing](https://satnaing.dev) 👨🏻‍💻 and [contributors](https://github.com/satnaing/astro-paper/graphs/contributors).
+اپنا مکمل اردو مضمون یہاں لکھیں۔
+```
+
+- Set `draft: true` to exclude a post from all production listings, tags, archives, RSS, search, and generated routes.
+
+## Adding a Video Post
+
+Create a new `.md` file inside `src/content/posts/` with `type: video` and set `platform` to `"youtube"`, `"facebook"`, or `"tiktok"`:
+
+```markdown
+---
+title: "ویڈیو رپورٹ کا عنوان"
+description: "ویڈیو کا مختصر خلاصہ۔"
+pubDatetime: 2026-12-13T12:00:00Z
+tags:
+  - ویڈیو رپورٹ
+type: video
+platform: youtube
+videoUrl: "https://www.youtube.com/watch?v=YOUR_VIDEO_ID"
+thumbnail: "/images/video-newsroom.jpg"
+thumbnailAlt: "ویڈیو تھمب نیل کی تفصیل"
+featured: false
+draft: false
+---
+
+ویڈیو کے اہم نکات اور تحریری تفصیل یہاں شامل کریں۔
+```
+
+- **YouTube**: Shows the thumbnail first and loads the `youtube-nocookie.com` iframe only when clicked. If `thumbnail` is omitted, it is automatically derived from the YouTube video ID.
+- **Facebook / TikTok**: Renders a lightweight static card with the thumbnail, title, platform icon, date, and an external button (`rel="noopener noreferrer"`), without loading third-party embed scripts.
+
+## Changing the Bio, Site Info, & Form Settings
+
+Edit `astro-paper.config.ts` in the project root:
+
+- `site`: Update `title`, `url` (production domain), `description`, and `author`.
+- `journalist`: Update `name`, `role`, `shortBio`, `photo` (replace `public/journalist-photo.jpg`), `whatsapp`, `email`, and `location`.
+- `socials`: Update your social profile URLs.
+- `biography`: Update `fullProfile`, `timeline`, `achievements`, `awards`, and `mediaAppearances`.
+- `courses`: Edit course offerings and syllabi shown on `/courses/`.
+- `courseRegistration`: Replace `[FORM_ENDPOINT_URL]` (Web3Forms, Formspree, Google Apps Script, or Firebase endpoint) and `[WHATSAPP_CHANNEL_URL]`.
+
+## Building & Deploying to Cloudflare Pages
+
+### Local Commands
+
+```bash
+npm install
+npm run dev      # Start local dev server on port 3000
+npm run lint     # Run ESLint checks
+npm run build    # Type-check (astro check), build static site to dist/, and generate Pagefind index
+npm run preview  # Preview the built dist/ folder locally
+```
+
+### Deploy via Cloudflare Pages Git Integration
+
+1. Push your repository to GitHub or GitLab.
+2. In the Cloudflare Dashboard, go to **Workers & Pages > Create > Pages > Connect to Git**.
+3. Configure the build settings:
+   - **Build command**: `npm run build`
+   - **Build output directory**: `dist`
+   - **Node.js version** (Environment variable): `NODE_VERSION` = `22`
+
+### Deploy via Wrangler CLI
+
+```bash
+npm run build
+npx wrangler pages deploy dist --project-name=shabirnamawatch
+```

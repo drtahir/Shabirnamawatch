@@ -11,14 +11,90 @@ interface SiteConfig {
   profile?: string;
   /** Fallback OG image filename in /public, e.g. "og.jpg" */
   ogImage?: string;
-  /** HTML lang attribute, defaults to "en" */
+  /** HTML lang attribute, defaults to "ur" */
   lang?: string;
-  /** IANA timezone for post dates, e.g. "Asia/Bangkok" */
+  /** IANA timezone for post dates, e.g. "Asia/Karachi" */
   timezone?: string;
   /** Text direction */
   dir?: "ltr" | "rtl" | "auto";
   /** Google Search Console verification meta tag value */
   googleVerification?: string;
+}
+
+export interface JournalistConfig {
+  /** Journalist full name */
+  name: string;
+  /** Professional title / beat */
+  role: string;
+  /** Short bio displayed on the Home page */
+  shortBio: string;
+  /** Path to portrait photo inside /public */
+  photo: string;
+  /** WhatsApp number in international format, e.g. "+923001234567" */
+  whatsapp: string;
+  /** Primary contact email */
+  email: string;
+  /** City / Bureau location */
+  location?: string;
+}
+
+export interface TimelineEntry {
+  period: string;
+  title: string;
+  organization: string;
+  summary: string;
+}
+
+export interface AwardEntry {
+  year: string;
+  title: string;
+  issuer: string;
+  note?: string;
+}
+
+export interface MediaAppearanceEntry {
+  outlet: string;
+  program: string;
+  topic: string;
+  date: string;
+  url?: string;
+}
+
+export interface BiographyConfig {
+  fullProfile: string[];
+  timeline: TimelineEntry[];
+  achievements: string[];
+  awards: AwardEntry[];
+  mediaAppearances: MediaAppearanceEntry[];
+}
+
+export interface VideoItem {
+  id: string;
+  title: string;
+  description: string;
+  pubDate: string;
+  duration: string;
+  category: string;
+  thumbnail: string;
+  url: string;
+  featured?: boolean;
+}
+
+export interface CourseItem {
+  id: string;
+  title: string;
+  level: string;
+  duration: string;
+  format: string;
+  description: string;
+  modules: string[];
+}
+
+export interface CourseRegistrationConfig {
+  /** Single endpoint URL for course sign-up submissions (Web3Forms, Formspree, Google Apps Script, or Firebase) */
+  formEndpointUrl: string;
+  /** WhatsApp Channel invite URL shown after successful registration */
+  whatsappChannelUrl: string;
 }
 
 interface PostsConfig {
@@ -27,9 +103,7 @@ interface PostsConfig {
   /** Posts shown on the index/home page */
   perIndex?: number;
   /**
-   * @deprecated No longer has any effect. Publishing is day-granular: a post is
-   * listed from the start of its `pubDatetime` day in the site timezone, so
-   * there is no sub-day boundary left for a margin to cover. Safe to remove.
+   * @deprecated No longer has any effect.
    */
   scheduledPostMargin?: number;
 }
@@ -37,13 +111,9 @@ interface PostsConfig {
 interface FeaturesConfig {
   /** Enable light/dark mode toggle. Defaults to true. */
   lightAndDarkMode?: boolean;
-  /**
-   * Generate dynamic OG images per post and provide `/og.png` when the static
-   * `public/{site.ogImage}` file is absent. When false, that file is required
-   * for the default layout OG image (build fails if missing).
-   */
+  /** Generate dynamic OG images per post and provide `/og.png`. */
   dynamicOgImage?: boolean;
-  /** Show the /archives page and link it in nav. Defaults to true. */
+  /** Show the /archives page. Defaults to true. */
   showArchives?: boolean;
   /** Show back button on post detail pages. Defaults to true. */
   showBackButton?: boolean;
@@ -51,61 +121,39 @@ interface FeaturesConfig {
   editPost?:
     | {
         enabled: true;
-        /** Base URL for the edit link, e.g. GitHub edit URL */
         url: string;
       }
     | { enabled: false };
-  /**
-   * Search provider. "pagefind" ships in the base template.
-   * Set to false to disable search entirely.
-   */
+  /** Search provider. */
   search?: "pagefind" | false;
-  /**
-   * Table of contents on posts with 2+ h2/h3 headings: beside the post from
-   * 1280px, in the floating button below that. Defaults to true. Turn it off
-   * for one post with `hideToc: true` in its frontmatter.
-   */
+  /** Table of contents on posts. */
   toc?: boolean;
 }
 
 interface SocialLink {
-  /**
-   * Must match an SVG filename in src/assets/icons/socials/.
-   * e.g. "github" → src/assets/icons/socials/github.svg
-   */
+  /** Must match an SVG filename in src/assets/icons/socials/. */
   name: string;
   url: string;
-  /**
-   * Accessible label for the icon link (aria-label, title attribute).
-   * Auto-generated if omitted: "{site.title} on GitHub", "Send an email to {site.title}", etc.
-   * Override when the default wording doesn't fit.
-   */
   linkTitle?: string;
 }
 
 interface ShareLink {
-  /**
-   * Must match an SVG filename in src/assets/icons/socials/.
-   * e.g. "facebook" → src/assets/icons/socials/facebook.svg
-   */
+  /** Must match an SVG filename in src/assets/icons/socials/. */
   name: string;
-  /** Base share URL. The post URL will be appended as a query param. */
   url: string;
-  /**
-   * Accessible label for the icon link (aria-label, title attribute).
-   * Auto-generated if omitted: "Share this post on Facebook", "Share this post via WhatsApp", etc.
-   * Override when the default wording doesn't fit.
-   */
   linkTitle?: string;
 }
 
 interface AstroPaperConfig {
   site: SiteConfig;
+  journalist: JournalistConfig;
+  biography?: BiographyConfig;
+  videos?: VideoItem[];
+  courses?: CourseItem[];
+  courseRegistration?: CourseRegistrationConfig;
   posts?: PostsConfig;
   features?: FeaturesConfig;
-  /** Social profile links shown in header/footer */
   socials?: SocialLink[];
-  /** Share links shown on post detail pages */
   shareLinks?: ShareLink[];
 }
 
@@ -126,6 +174,11 @@ type ResolvedSiteConfig = Required<
 
 export interface ResolvedAstroPaperConfig {
   site: ResolvedSiteConfig;
+  journalist: Required<JournalistConfig>;
+  biography: BiographyConfig;
+  videos: VideoItem[];
+  courses: CourseItem[];
+  courseRegistration: CourseRegistrationConfig;
   posts: Required<PostsConfig>;
   features: Required<FeaturesConfig>;
   socials: SocialLink[];
@@ -134,7 +187,6 @@ export interface ResolvedAstroPaperConfig {
 
 /**
  * Type helper for astro-paper.config.ts.
- * Provides full IntelliSense without any runtime overhead.
  */
 export function defineAstroPaperConfig(
   config: AstroPaperConfig

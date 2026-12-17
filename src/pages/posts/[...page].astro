@@ -1,14 +1,18 @@
 ---
 import type { GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Card from "@/components/Card.astro";
+import Tag from "@/components/Tag.astro";
 import Footer from "@/components/Footer.astro";
 import Pagination from "@/components/Pagination.astro";
+import IconSearch from "@/assets/icons/IconSearch.svg";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getUniqueTags } from "@/utils/getUniqueTags";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -19,16 +23,77 @@ export const getStaticPaths = (async ({ paginate }) => {
 
 const { page } = Astro.props;
 
+const allPosts = await getCollection("posts", ({ data }) => !data.draft);
+const tags = getUniqueTags(allPosts);
+
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 ---
 
-<Layout title={`${t.pages.postsTitle} | ${config.site.title}`}>
+<Layout
+  title={`${t.pages.postsTitle} | ${config.site.title}`}
+  description={t.pages.postsDesc}
+>
   <Header />
 
   <Breadcrumb />
 
   <Main pageTitle={t.pages.postsTitle} pageDesc={t.pages.postsDesc}>
+    <!-- Search & Tags Bar -->
+    <section class="border-border mb-6 space-y-5 border-b pb-6">
+      {
+        config.features.search !== false && (
+          <form
+            action={getRelativeLocaleUrl(locale, "search")}
+            method="get"
+            class="flex flex-col gap-3 sm:flex-row"
+            role="search"
+          >
+            <label for="posts-search-input" class="sr-only">
+              {t.a11y.searchPlaceholder}
+            </label>
+            <input
+              id="posts-search-input"
+              type="search"
+              name="q"
+              placeholder={t.a11y.searchPlaceholder}
+              class="border-border bg-background text-foreground focus:border-accent flex-1 rounded-lg border px-4 py-2.5 leading-[1.8] focus:outline-none"
+            />
+            <button
+              type="submit"
+              class="bg-accent text-accent-foreground hover:opacity-90 inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm leading-[1.8] font-semibold"
+            >
+              <IconSearch class="size-4" />
+              <span>{t.nav.search}</span>
+            </button>
+          </form>
+        )
+      }
+
+      {
+        tags.length > 0 && (
+          <div>
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <h2 class="text-base leading-[1.8] font-semibold">
+                {t.pages.tagsTitle}
+              </h2>
+              <a
+                href={getRelativeLocaleUrl(locale, "tags")}
+                class="text-accent text-sm leading-[1.8] underline decoration-dashed underline-offset-8"
+              >
+                تمام ٹیگز دیکھیں
+              </a>
+            </div>
+            <ul class="flex flex-wrap gap-3">
+              {tags.map(({ tag, tagName }) => (
+                <Tag {tag} {tagName} size="sm" />
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </section>
+
     <ul>
       {page.data.map(data => <Card {...data} />)}
     </ul>

@@ -30,6 +30,10 @@ const navLabels: Record<string, string> = {
   about: t.nav.about,
   archives: t.nav.archives,
   search: t.nav.search,
+  videos: t.nav.videos,
+  courses: t.nav.courses,
+  contact: t.nav.contact,
+  privacy: t.nav.privacy,
 };
 
 // if breadcrumb is Home > Posts > [page] <etc>
@@ -57,37 +61,44 @@ if (breadcrumbList[0] === "tags" && !isNaN(Number(breadcrumbList[2]))) {
 }
 ---
 
-<nav class="app-layout mt-8 mb-1" aria-label="breadcrumb">
+<nav class="app-layout mt-8 mb-1" aria-label={t.a11y.breadcrumb}>
   <ul
-    class="flex flex-wrap items-center gap-x-1 font-light [&>li:not(:last-child)>a]:hover:opacity-100"
+    class="flex flex-wrap items-center gap-x-1.5 font-light [&>li:not(:last-child)>a]:hover:opacity-100"
   >
-    <li class="flex items-center gap-x-1">
-      <a href={getRelativeLocaleUrl(locale, "")} class="opacity-80">
+    <li class="flex items-center gap-x-1.5">
+      <a
+        href={getRelativeLocaleUrl(locale, "")}
+        class="py-0.5 leading-[1.8] opacity-80"
+      >
         {t.nav.home}
       </a>
-      <span aria-hidden="true" class="opacity-80">&raquo;</span>
+      <span aria-hidden="true" class="inline-block opacity-80 rtl:rotate-180">
+        &raquo;
+      </span>
     </li>
     {
       breadcrumbList.map((breadcrumb, index) =>
         index + 1 === breadcrumbList.length ? (
           <li>
             <span
-              class:list={["capitalize opacity-75", { lowercase: index > 0 }]}
+              class="py-0.5 leading-[1.8] opacity-75"
               aria-current="page"
             >
-              {/* make the last part lowercase in Home > Tags > some-tag */}
               {navLabels[breadcrumb] ?? decodeSegment(breadcrumb)}
             </span>
           </li>
         ) : (
-          <li class="flex items-center gap-x-1">
+          <li class="flex items-center gap-x-1.5">
             <a
               href={getRelativeLocaleUrl(locale, breadcrumb)}
-              class="capitalize opacity-70"
+              class="py-0.5 leading-[1.8] opacity-70"
             >
               {navLabels[breadcrumb] ?? decodeSegment(breadcrumb)}
             </a>
-            <span aria-hidden="true" class="opacity-70">
+            <span
+              aria-hidden="true"
+              class="inline-block opacity-70 rtl:rotate-180"
+            >
               &raquo;
             </span>
           </li>

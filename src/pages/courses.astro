@@ -1,0 +1,548 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import IconWhatsApp from "@/assets/icons/socials/whatsapp.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+const { courses, courseRegistration } = config;
+const privacyUrl = getRelativeLocaleUrl(locale, "privacy");
+---
+
+<Layout
+  title={`${t.pages.coursesTitle} | ${config.site.title}`}
+  description={t.pages.coursesDesc}
+>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={t.pages.coursesTitle} pageDesc={t.pages.coursesDesc}>
+    <!-- Course List -->
+    <section class="space-y-6 pb-10">
+      {
+        courses.map((course, index) => (
+          <article class="border-border rounded-xl border p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="bg-accent/15 text-accent rounded-md px-3 py-1 text-xs leading-[1.8] font-semibold">
+                کورس {index + 1} • {course.duration}
+              </span>
+              <span class="text-muted-foreground text-xs leading-[1.8]">
+                سطح: {course.level}
+              </span>
+            </div>
+
+            <h2 class="mt-3 py-1 text-xl leading-[1.8] font-bold">
+              {course.title}
+            </h2>
+            <p class="text-muted-foreground text-sm leading-[1.8]">
+              طریقہ کار: {course.format}
+            </p>
+            <p class="mt-2 leading-[2]">{course.description}</p>
+
+            <div class="mt-4">
+              <h3 class="py-1 text-sm leading-[1.8] font-semibold">
+                نصاب کے اہم نکات:
+              </h3>
+              <ul class="marker:text-accent mt-1 list-disc space-y-1.5 ps-5 text-sm">
+                {course.modules.map(mod => (
+                  <li class="leading-[2]">{mod}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="mt-5">
+              <a
+                href="#signup"
+                data-select-course={course.title}
+                class="border-border hover:border-accent hover:text-accent inline-block rounded-lg border px-4 py-2 text-sm leading-[1.8] font-semibold transition-colors"
+              >
+                اس کورس میں داخلہ لیں
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </section>
+
+    <!-- Free Course Sign-up Form -->
+    <section
+      id="signup"
+      class="border-border bg-muted/30 rounded-xl border p-6 sm:p-8"
+      data-form-endpoint={courseRegistration.formEndpointUrl}
+      data-whatsapp-channel={courseRegistration.whatsappChannelUrl}
+    >
+      <h2 class="py-1 text-2xl leading-[1.8] font-bold">
+        مفت کورس میں رجسٹریشن فارم
+      </h2>
+      <p class="mt-1 mb-6 leading-[2]">
+        اپنی تفصیلات درج کریں۔ رجسٹریشن مکمل ہونے کے بعد آپ کو منتخب کورس کے
+        شیڈول اور تازہ معلومات سے آگاہ کیا جائے گا۔
+      </p>
+
+      <form id="course-signup-form" class="space-y-5" novalidate>
+        <!-- Hidden Honeypot Field Against Spam -->
+        <div
+          class="pointer-events-none fixed -start-[9999px] h-0 w-0 overflow-hidden opacity-0"
+          aria-hidden="true"
+        >
+          <label for="bot-website">ویب سائٹ</label>
+          <input
+            id="bot-website"
+            name="botcheck"
+            type="text"
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div>
+            <label
+              for="student-name"
+              class="mb-1.5 block text-sm leading-[1.8] font-medium"
+            >
+              پورا نام *
+            </label>
+            <input
+              id="student-name"
+              name="name"
+              type="text"
+              required
+              autocomplete="name"
+              placeholder="مثال: علی رضا"
+              class="border-border bg-background text-foreground focus:border-accent w-full rounded-lg border px-4 py-2.5 leading-[1.8] focus:outline-none"
+            />
+            <p
+              id="error-name"
+              data-field-error="name"
+              class="mt-1 hidden text-xs leading-[1.8] text-red-600 dark:text-red-400"
+              role="alert"
+            ></p>
+          </div>
+
+          <div>
+            <label
+              for="student-whatsapp"
+              class="mb-1.5 block text-sm leading-[1.8] font-medium"
+            >
+              واٹس ایپ نمبر *
+            </label>
+            <input
+              id="student-whatsapp"
+              name="whatsapp"
+              type="tel"
+              inputmode="tel"
+              required
+              autocomplete="tel"
+              dir="ltr"
+              pattern="^\+92[\s-]?3\d{2}[\s-]?\d{7}$"
+              placeholder="+92 300 1234567"
+              class="border-border bg-background text-foreground focus:border-accent w-full rounded-lg border px-4 py-2.5 text-start leading-[1.8] focus:outline-none"
+            />
+            <p class="text-muted-foreground mt-1 text-xs leading-[1.8]">
+              پاکستانی موبائل فارمیٹ: <span dir="ltr">+92 3XX XXXXXXX</span>
+            </p>
+            <p
+              id="error-whatsapp"
+              data-field-error="whatsapp"
+              class="mt-1 hidden text-xs leading-[1.8] text-red-600 dark:text-red-400"
+              role="alert"
+            ></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div>
+            <label
+              for="student-email"
+              class="mb-1.5 block text-sm leading-[1.8] font-medium"
+            >
+              ای میل ایڈریس (اختیاری)
+            </label>
+            <input
+              id="student-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              dir="ltr"
+              placeholder="name@example.com"
+              class="border-border bg-background text-foreground focus:border-accent w-full rounded-lg border px-4 py-2.5 text-start leading-[1.8] focus:outline-none"
+            />
+            <p
+              id="error-email"
+              data-field-error="email"
+              class="mt-1 hidden text-xs leading-[1.8] text-red-600 dark:text-red-400"
+              role="alert"
+            ></p>
+          </div>
+
+          <div>
+            <label
+              for="student-city"
+              class="mb-1.5 block text-sm leading-[1.8] font-medium"
+            >
+              شہر *
+            </label>
+            <input
+              id="student-city"
+              name="city"
+              type="text"
+              required
+              autocomplete="address-level2"
+              placeholder="مثال: لاہور / پشاور / کراچی"
+              class="border-border bg-background text-foreground focus:border-accent w-full rounded-lg border px-4 py-2.5 leading-[1.8] focus:outline-none"
+            />
+            <p
+              id="error-city"
+              data-field-error="city"
+              class="mt-1 hidden text-xs leading-[1.8] text-red-600 dark:text-red-400"
+              role="alert"
+            ></p>
+          </div>
+        </div>
+
+        <div>
+          <label
+            for="student-course"
+            class="mb-1.5 block text-sm leading-[1.8] font-medium"
+          >
+            پسندیدہ کورس *
+          </label>
+          <select
+            id="student-course"
+            name="course"
+            required
+            class="border-border bg-background text-foreground focus:border-accent w-full rounded-lg border px-4 py-2.5 leading-[1.8] focus:outline-none"
+          >
+            <option value="">کورس منتخب کریں...</option>
+            {courses.map(course => <option value={course.title}>{course.title}</option>)}
+          </select>
+          <p
+            id="error-course"
+            data-field-error="course"
+            class="mt-1 hidden text-xs leading-[1.8] text-red-600 dark:text-red-400"
+            role="alert"
+          ></p>
+        </div>
+
+        <div class="border-border bg-background/60 rounded-lg border p-4">
+          <label class="flex cursor-pointer items-start gap-3">
+            <input
+              id="student-consent"
+              name="consent"
+              type="checkbox"
+              required
+              class="accent-accent mt-1.5 size-4 shrink-0 cursor-pointer rounded"
+            />
+            <span class="text-sm leading-[2]">
+              میں اس بات سے اتفاق کرتا/کرتی ہوں کہ مجھ سے کورسز اور تازہ معلومات
+              کے لیے رابطہ کیا جائے۔ *
+            </span>
+          </label>
+          <p class="text-muted-foreground mt-2 ps-7 text-xs leading-[1.8]">
+            آپ کے واٹس ایپ نمبر اور ای میل کے استعمال کی تفصیل{" "}
+            <a
+              href={privacyUrl}
+              class="text-accent underline decoration-dashed underline-offset-8 hover:opacity-80"
+            >
+              رازداری کی پالیسی
+            </a>{" "}
+            میں ملاحظہ کریں۔
+          </p>
+          <p
+            id="error-consent"
+            data-field-error="consent"
+            class="mt-1 hidden ps-7 text-xs leading-[1.8] text-red-600 dark:text-red-400"
+            role="alert"
+          ></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <button
+            id="course-submit-btn"
+            type="submit"
+            data-default-label="رجسٹریشن مکمل کریں"
+            data-loading-label="ارسال کیا جا رہا ہے..."
+            class="bg-accent text-accent-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer rounded-lg px-6 py-2.5 text-sm leading-[1.8] font-semibold transition-opacity"
+          >
+            رجسٹریشن مکمل کریں
+          </button>
+          <span class="text-muted-foreground text-xs leading-[1.8]">
+            تمام کورسز 100% مفت ہیں۔{" "}
+            <a
+              href={privacyUrl}
+              class="hover:text-accent underline decoration-dashed underline-offset-8"
+            >
+              رازداری کی پالیسی
+            </a>
+          </span>
+        </div>
+      </form>
+
+      <!-- Error Banner -->
+      <div
+        id="course-signup-error"
+        class="mt-6 hidden rounded-xl border border-red-500/40 bg-red-500/10 p-5"
+        role="alert"
+        aria-live="assertive"
+      >
+        <p
+          id="course-signup-error-text"
+          class="leading-[2] font-medium text-red-700 dark:text-red-300"
+        ></p>
+      </div>
+
+      <!-- Success Banner -->
+      <div
+        id="course-signup-result"
+        class="border-accent/50 bg-background mt-6 hidden space-y-4 rounded-xl border p-5"
+        role="status"
+        aria-live="polite"
+      >
+        <p id="course-signup-summary" class="leading-[2] font-semibold"></p>
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            id="course-whatsapp-channel-link"
+            href={courseRegistration.whatsappChannelUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="bg-accent text-accent-foreground hover:opacity-90 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm leading-[1.8] font-semibold transition-opacity"
+          >
+            <IconWhatsApp class="size-4 shrink-0" aria-hidden="true" />
+            <span>ہمارے واٹس ایپ چینل میں شامل ہوں</span>
+            <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
+          </a>
+        </div>
+      </div>
+    </section>
+  </Main>
+
+  <Footer />
+</Layout>
+
+<script>
+  const PK_WHATSAPP_RE = /^\+92[\s-]?3\d{2}[\s-]?\d{7}$/;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function initCourseSignup() {
+    const section = document.getElementById("signup");
+    const form = document.getElementById(
+      "course-signup-form"
+    ) as HTMLFormElement | null;
+    const courseSelect = document.getElementById(
+      "student-course"
+    ) as HTMLSelectElement | null;
+    const submitBtn = document.getElementById(
+      "course-submit-btn"
+    ) as HTMLButtonElement | null;
+    const errorBox = document.getElementById("course-signup-error");
+    const errorText = document.getElementById("course-signup-error-text");
+    const resultBox = document.getElementById("course-signup-result");
+    const summaryEl = document.getElementById("course-signup-summary");
+    const channelLink = document.getElementById(
+      "course-whatsapp-channel-link"
+    ) as HTMLAnchorElement | null;
+
+    document
+      .querySelectorAll<HTMLAnchorElement>("[data-select-course]")
+      .forEach(btn => {
+        if (btn.dataset.bound === "true") return;
+        btn.dataset.bound = "true";
+        btn.addEventListener("click", () => {
+          const selected = btn.dataset.selectCourse;
+          if (selected && courseSelect) {
+            courseSelect.value = selected;
+          }
+        });
+      });
+
+    if (!form || !section || form.dataset.bound === "true") return;
+    form.dataset.bound = "true";
+
+    function setFieldError(field: string, message: string) {
+      const el = form?.querySelector<HTMLElement>(
+        `[data-field-error="${field}"]`
+      );
+      if (!el) return;
+      el.textContent = message;
+      el.classList.toggle("hidden", !message);
+    }
+
+    function clearAllErrors() {
+      form
+        ?.querySelectorAll<HTMLElement>("[data-field-error]")
+        .forEach(el => {
+          el.textContent = "";
+          el.classList.add("hidden");
+        });
+      if (errorBox) errorBox.classList.add("hidden");
+      if (errorText) errorText.textContent = "";
+    }
+
+    function showBannerError(message: string) {
+      if (resultBox) resultBox.classList.add("hidden");
+      if (errorText) errorText.textContent = message;
+      if (errorBox) {
+        errorBox.classList.remove("hidden");
+        errorBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      clearAllErrors();
+      if (resultBox) resultBox.classList.add("hidden");
+
+      const data = new FormData(form);
+      const honeypot = String(data.get("botcheck") ?? "").trim();
+
+      // Silently stop automated spam submissions without contacting the endpoint
+      if (honeypot.length > 0) {
+        return;
+      }
+
+      const name = String(data.get("name") ?? "").trim();
+      const whatsapp = String(data.get("whatsapp") ?? "").trim();
+      const email = String(data.get("email") ?? "").trim();
+      const city = String(data.get("city") ?? "").trim();
+      const course = String(data.get("course") ?? "").trim();
+      const consent = data.get("consent") === "on";
+
+      let hasError = false;
+
+      if (name.length < 2) {
+        setFieldError("name", "براہِ کرم اپنا پورا نام درج کریں۔");
+        hasError = true;
+      }
+
+      if (!PK_WHATSAPP_RE.test(whatsapp)) {
+        setFieldError(
+          "whatsapp",
+          "براہِ کرم درست پاکستانی واٹس ایپ نمبر درج کریں (مثال: +92 300 1234567)۔"
+        );
+        hasError = true;
+      }
+
+      if (email.length > 0 && !EMAIL_RE.test(email)) {
+        setFieldError(
+          "email",
+          "براہِ کرم درست ای میل پتہ درج کریں یا اسے خالی چھوڑ دیں۔"
+        );
+        hasError = true;
+      }
+
+      if (city.length < 2) {
+        setFieldError("city", "براہِ کرم اپنے شہر کا نام درج کریں۔");
+        hasError = true;
+      }
+
+      if (!course) {
+        setFieldError("course", "براہِ کرم کسی ایک کورس کا انتخاب کریں۔");
+        hasError = true;
+      }
+
+      if (!consent) {
+        setFieldError(
+          "consent",
+          "فارم جمع کروانے کے لیے رابطے کی رضامندی کا خانہ ٹک کرنا ضروری ہے۔"
+        );
+        hasError = true;
+      }
+
+      if (hasError) {
+        showBannerError(
+          "براہِ کرم اوپر دی گئی تمام ضروری معلومات درست طریقے سے درج کریں۔"
+        );
+        return;
+      }
+
+      const endpoint = section.dataset.formEndpoint?.trim() ?? "";
+      if (!endpoint || endpoint === "[FORM_ENDPOINT_URL]") {
+        showBannerError(
+          "فارم اینڈ پوائنٹ ([FORM_ENDPOINT_URL]) ابھی کنفیگر نہیں کیا گیا۔ براہِ کرم مرکزی کنفیگریشن فائل میں اپنا اصل فارم لنک شامل کریں۔"
+        );
+        return;
+      }
+
+      const payload = new FormData();
+      payload.set("name", name);
+      payload.set("whatsapp", whatsapp);
+      if (email) payload.set("email", email);
+      payload.set("city", city);
+      payload.set("course", course);
+      payload.set("consent", "agreed");
+      payload.set("_subject", `مفت کورس رجسٹریشن: ${course}`);
+
+      const defaultLabel =
+        submitBtn?.dataset.defaultLabel ?? "رجسٹریشن مکمل کریں";
+      const loadingLabel =
+        submitBtn?.dataset.loadingLabel ?? "ارسال کیا جا رہا ہے...";
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = loadingLabel;
+      }
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          body: payload,
+          headers: {
+            Accept: "application/json",
+          },
+        });
+
+        const contentType = response.headers.get("content-type") ?? "";
+        let responseJson: Record<string, unknown> | null = null;
+        if (contentType.includes("application/json")) {
+          responseJson = (await response.json().catch(() => null)) as Record<
+            string,
+            unknown
+          > | null;
+        }
+
+        if (
+          !response.ok ||
+          responseJson?.success === false ||
+          responseJson?.ok === false
+        ) {
+          throw new Error("Submission failed");
+        }
+
+        const channelUrl =
+          section.dataset.whatsappChannel?.trim() || "[WHATSAPP_CHANNEL_URL]";
+        if (channelLink) {
+          channelLink.href = channelUrl;
+        }
+
+        if (summaryEl) {
+          summaryEl.textContent = `شکریہ ${name}! "${course}" کورس کے لیے آپ کی رجسٹریشن کامیابی سے موصول ہو گئی ہے۔ کلاسز کے اوقات اور مزید رہنمائی کے لیے ہمارے واٹس ایپ چینل میں شامل ہوں۔`;
+        }
+
+        form.reset();
+        resultBox?.classList.remove("hidden");
+        resultBox?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } catch {
+        showBannerError(
+          "معذرت، فارم جمع کروانے میں تکنیکی مسئلہ پیش آیا۔ براہِ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔"
+        );
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = defaultLabel;
+        }
+      }
+    });
+  }
+
+  document.addEventListener("astro:page-load", initCourseSignup);
+  initCourseSignup();
+</script>

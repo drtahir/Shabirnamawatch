@@ -1,0 +1,124 @@
+---
+import {
+  getYouTubeThumbnailUrl,
+  getYouTubeVideoId,
+} from "@/utils/postMedia";
+
+type Props = {
+  videoUrl: string;
+  title: string;
+  thumbnailSrc?: string;
+  thumbnailAlt?: string;
+  eager?: boolean;
+  class?: string;
+};
+
+const {
+  videoUrl,
+  title,
+  thumbnailSrc,
+  thumbnailAlt,
+  eager = false,
+  class: className = "",
+} = Astro.props;
+
+const videoId = getYouTubeVideoId(videoUrl);
+const resolvedThumbnail =
+  thumbnailSrc ??
+  (videoId ? getYouTubeThumbnailUrl(videoId) : "/images/video-newsroom.jpg");
+---
+
+<div
+  class:list={[
+    "yt-facade relative aspect-video w-full overflow-hidden bg-black/90",
+    className,
+  ]}
+  data-yt-container
+>
+  <img
+    src={resolvedThumbnail}
+    alt={thumbnailAlt ?? title}
+    width={640}
+    height={360}
+    class="size-full object-cover transition-transform duration-300"
+    loading={eager ? "eager" : "lazy"}
+    decoding="async"
+    onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/images/video-newsroom.jpg';}"
+  />
+  {
+    videoId ? (
+      <button
+        type="button"
+        data-yt-embed={videoId}
+        data-yt-title={title}
+        aria-label={`یوٹیوب ویڈیو چلائیں: ${title}`}
+        class="group absolute inset-0 flex size-full cursor-pointer items-center justify-center bg-black/25 transition-colors hover:bg-black/40 focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        <span class="flex size-16 items-center justify-center rounded-2xl bg-red-600/95 text-white shadow-lg transition-transform duration-200 group-hover:scale-110">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="ms-0.5 size-8"
+            aria-hidden="true"
+          >
+            <path d="M8 5.14v14l11-7-11-7z" />
+          </svg>
+        </span>
+        <span class="absolute start-3 bottom-3 rounded bg-black/75 px-3 py-1 text-xs leading-[1.8] font-medium text-white">
+          ویڈیو چلانے کے لیے کلک کریں
+        </span>
+      </button>
+    ) : (
+      <a
+        href={videoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`یوٹیوب پر دیکھیں: ${title}`}
+        class="group absolute inset-0 flex size-full items-center justify-center bg-black/25 transition-colors hover:bg-black/40"
+      >
+        <span class="flex size-16 items-center justify-center rounded-2xl bg-red-600/95 text-white shadow-lg transition-transform duration-200 group-hover:scale-110">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="ms-0.5 size-8"
+            aria-hidden="true"
+          >
+            <path d="M8 5.14v14l11-7-11-7z" />
+          </svg>
+        </span>
+      </a>
+    )
+  }
+</div>
+
+<script is:inline>
+  if (!window.__ytFacadeBound) {
+    window.__ytFacadeBound = true;
+    document.addEventListener("click", function (e) {
+      var target = e.target;
+      if (!(target instanceof Element)) return;
+      var btn = target.closest("[data-yt-embed]");
+      if (!btn) return;
+
+      var container = btn.closest("[data-yt-container]");
+      var videoId = btn.getAttribute("data-yt-embed");
+      if (!container || !videoId) return;
+
+      var iframe = document.createElement("iframe");
+      iframe.src =
+        "https://www.youtube-nocookie.com/embed/" +
+        encodeURIComponent(videoId) +
+        "?autoplay=1&rel=0";
+      iframe.title = btn.getAttribute("data-yt-title") || "YouTube video";
+      iframe.className = "absolute inset-0 size-full border-0";
+      iframe.allow =
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+      container.replaceChildren(iframe);
+    });
+  }
+</script>

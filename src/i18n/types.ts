@@ -6,6 +6,10 @@ export interface UIStrings {
     about: string;
     archives: string;
     search: string;
+    videos?: string;
+    courses?: string;
+    contact?: string;
+    privacy?: string;
   };
   post: {
     publishedAt: string;
@@ -21,17 +25,31 @@ export interface UIStrings {
     editPage: string;
     previousPost: string;
     nextPost: string;
+    readMore?: string;
+    copyCode?: string;
+    copiedCode?: string;
+    zoomImage?: string;
+    zoomImageWithAlt?: string;
+    imagePreview?: string;
+    imagePreviewWithAlt?: string;
+    closeImagePreview?: string;
   };
   pagination: {
     prev: string;
     next: string;
     page: string;
+    navLabel?: string;
   };
   home: {
     socialLinks: string;
     featured: string;
     recentPosts: string;
     allPosts: string;
+    rssFeed?: string;
+    latestVideos?: string;
+    allVideos?: string;
+    courseCta?: string;
+    fullBio?: string;
   };
   footer: {
     copyright: string;
@@ -52,6 +70,21 @@ export interface UIStrings {
 
     searchTitle: string;
     searchDesc: string;
+
+    aboutTitle?: string;
+    aboutDesc?: string;
+
+    videosTitle?: string;
+    videosDesc?: string;
+
+    coursesTitle?: string;
+    coursesDesc?: string;
+
+    contactTitle?: string;
+    contactDesc?: string;
+
+    privacyTitle?: string;
+    privacyDesc?: string;
   };
   a11y: {
     skipToContent: string;
@@ -64,6 +97,7 @@ export interface UIStrings {
     noResults: string;
     goToPreviousPage: string;
     goToNextPage: string;
+    breadcrumb?: string;
   };
   notFound: {
     title: string;
