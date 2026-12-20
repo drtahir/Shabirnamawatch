@@ -1,4 +1,5 @@
 ---
+import { getEntry, render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
@@ -14,6 +15,12 @@ const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 const personJsonLd = safeJsonLd(buildPersonJsonLd());
 
+const aboutEntry = await getEntry("pages", "about");
+const renderedAbout = aboutEntry ? await render(aboutEntry) : null;
+const AboutContent = renderedAbout?.Content;
+const pageTitle = aboutEntry?.data.title ?? t.pages.aboutTitle;
+const pageDesc = aboutEntry?.data.description ?? t.pages.aboutDesc;
+
 const formatUrDate = (dateStr: string) =>
   new Intl.DateTimeFormat("ur-PK", {
     day: "numeric",
@@ -24,8 +31,8 @@ const formatUrDate = (dateStr: string) =>
 ---
 
 <Layout
-  title={`${t.pages.aboutTitle} | ${config.site.title}`}
-  description={t.pages.aboutDesc}
+  title={`${pageTitle} | ${config.site.title}`}
+  description={pageDesc}
 >
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={personJsonLd} />
@@ -35,7 +42,15 @@ const formatUrDate = (dateStr: string) =>
 
   <Breadcrumb />
 
-  <Main pageTitle={t.pages.aboutTitle} pageDesc={t.pages.aboutDesc}>
+  <Main pageTitle={pageTitle} pageDesc={pageDesc}>
+    {
+      AboutContent && (
+        <section class="border-border app-prose mb-8 max-w-none border-b pb-8">
+          <AboutContent />
+        </section>
+      )
+    }
+
     <!-- Photo & Full Profile -->
     <section class="border-border border-b pb-8">
       <div class="flex flex-col items-start gap-6 sm:flex-row">

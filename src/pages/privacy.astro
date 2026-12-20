@@ -1,4 +1,5 @@
 ---
+import { getEntry, render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
@@ -10,102 +11,31 @@ import config from "@/config";
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 const { site, journalist } = config;
+
+const privacyEntry = await getEntry("pages", "privacy");
+const renderedPrivacy = privacyEntry ? await render(privacyEntry) : null;
+const PrivacyContent = renderedPrivacy?.Content;
+const pageTitle = privacyEntry?.data.title ?? t.pages.privacyTitle;
+const pageDesc = privacyEntry?.data.description ?? t.pages.privacyDesc;
 ---
 
-<Layout
-  title={`${t.pages.privacyTitle} | ${site.title}`}
-  description={t.pages.privacyDesc}
->
+<Layout title={`${pageTitle} | ${site.title}`} description={pageDesc}>
   <Header />
 
   <Breadcrumb />
 
-  <Main pageTitle={t.pages.privacyTitle} pageDesc={t.pages.privacyDesc}>
+  <Main pageTitle={pageTitle} pageDesc={pageDesc}>
     <article class="app-prose max-w-none space-y-6">
-      <p>
-        <strong>{site.title}</strong> ({site.url}) پر قارئین اور طلبہ کی رازداری
-        ہمارے لیے نہایت اہم ہے۔ یہ دستاویز واضح کرتی ہے کہ یہ جامد (Static) ویب
-        سائٹ کس طرح کام کرتی ہے اور صارفین کی معلومات کا تحفظ کیسے یقینی بنایا
-        جاتا ہے۔
-      </p>
+      {PrivacyContent && <PrivacyContent />}
 
-      <section>
-        <h2>1. ذاتی معلومات کا عدمِ ذخیرہ</h2>
+      <section class="border-border border-t pt-6">
+        <h2>رابطہ اور وضاحت</h2>
         <p>
-          یہ ایک جامد معلوماتی اور صحافتی ویب سائٹ ہے۔ عام مطالعے، تلاش یا
-          تحریریں پڑھنے کے لیے آپ سے کسی قسم کا اکاؤنٹ بنانے یا ذاتی ڈیٹا جمع
-          کرنے کی ضرورت نہیں ہوتی۔
-        </p>
-      </section>
-
-      <section>
-        <h2>2. براؤزر اسٹوریج اور تھیم کی ترجیح</h2>
-        <p>
-          ویب سائٹ پر روشن (Light) اور تاریک (Dark) موڈ کی آپ کی منتخب کردہ ترجیح
-          کو محفوظ رکھنے کے لیے صرف آپ کے براؤزر کا مقامی اسٹوریج
-          (<code>localStorage</code>) استعمال کیا جاتا ہے۔ اس کے علاوہ تلاش اور
-          واپسی کے بٹن کی سہولت کے لیے عارضی <code>sessionStorage</code> استعمال
-          ہوتا ہے، جو کسی تیسرے فریق کے سرور پر نہیں بھیجا جاتا۔
-        </p>
-      </section>
-
-      <section>
-        <h2>3. مفت کورسز، واٹس ایپ نمبر اور ای میل کا استعمال</h2>
-        <p>
-          مفت صحافتی کورسز میں رجسٹریشن کے وقت یا براہِ راست رابطے (واٹس ایپ:{" "}
-          <span dir="ltr">{journalist.whatsapp}</span> اور ای میل:{" "}
-          <a href={`mailto:${journalist.email}`} dir="ltr">{journalist.email}</a
-          >) کے ذریعے فراہم کی گئی معلومات صرف درج ذیل مقاصد کے لیے استعمال کی
-          جاتی ہیں:
-        </p>
-        <ul>
-          <li>
-            <strong>واٹس ایپ نمبر کا استعمال:</strong> آپ کا پاکستانی واٹس ایپ
-            نمبر صرف کورس کے اندراج کی تصدیق، کلاسوں کے اوقات کار، تربیتی سیشن
-            کے لنکس، اسائنمنٹس اور کورس سے متعلق ضروری اعلانات بھیجنے کے لیے
-            استعمال کیا جاتا ہے۔
-          </li>
-          <li>
-            <strong>ای میل ایڈریس کا استعمال (اختیاری):</strong> اگر آپ فارم میں
-            اپنا ای میل پتہ درج کرتے ہیں تو اسے صرف کورس کے تحریری نوٹس، مطالعاتی
-            مواد، تربیتی اپڈیٹس یا سرٹیفکیٹ کی معلومات بھیجنے کے لیے استعمال کیا
-            جاتا ہے۔
-          </li>
-          <li>
-            <strong>رضامندی اور ڈیٹا کا تحفظ:</strong> آپ کی فراہم کردہ معلومات
-            صرف آپ کی واضح رضامندی کے بعد محفوظ فارم سروس کے ذریعے وصول کی جاتی
-            ہیں۔ ہم آپ کا نمبر یا ای میل کسی تیسرے فریق، اشتہاری کمپنی یا غیر
-            متعلقہ ادارے کو فروخت، کرایے پر یا شیئر نہیں کرتے۔
-          </li>
-          <li>
-            <strong>معلومات حذف کروانے کا حق:</strong> اگر آپ مستقبل میں کورسز یا
-            اپڈیٹس سے متعلق پیغامات وصول نہیں کرنا چاہتے یا اپنا نمبر اور ای میل
-            ریکارڈ سے حذف کروانا چاہتے ہیں تو{" "}
-            <a href={`mailto:${journalist.email}`} dir="ltr">
-              {journalist.email}
-            </a>{" "}
-            یا واٹس ایپ کے ذریعے اطلاع دے سکتے ہیں۔
-          </li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>4. بیرونی روابط اور ویڈیو پلیٹ فارمز</h2>
-        <p>
-          ویڈیوز اور سوشل میڈیا کے صفحات پر موجود بیرونی لنکس (مثلاً یوٹیوب،
-          ایکس، فیس بک یا واٹس ایپ) آپ کو متعلقہ پلیٹ فارمز پر لے جاتے ہیں، جن
-          کی اپنی رازداری کی پالیسیاں لاگو ہوتی ہیں۔
-        </p>
-      </section>
-
-      <section>
-        <h2>5. پالیسی میں تبدیلی اور رابطہ</h2>
-        <p>
-          رازداری کی اس پالیسی میں وقت کے ساتھ ضروری تبدیلیاں کی جا سکتی ہیں۔ کسی
-          بھی سوال یا وضاحت کے لیے آپ{" "}
-          <a href={`mailto:${journalist.email}`} dir="ltr">{journalist.email}</a
-          >{" "}
-          پر رابطہ کر سکتے ہیں۔
+          اس پالیسی کے حوالے سے کسی بھی سوال یا اپنی معلومات حذف کروانے کے لیے
+          براہِ کرم{" "}
+          <a href={`mailto:${journalist.email}`} dir="ltr">{journalist.email}</a>{" "}
+          یا واٹس ایپ (<span dir="ltr">{journalist.whatsapp}</span>) پر رابطہ
+          کریں۔
         </p>
       </section>
     </article>

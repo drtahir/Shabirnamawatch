@@ -1,0 +1,43 @@
+{
+  "heroPostSlug": "tehqiqi-sahafat-aur-digital-daur",
+  "featuredSections": [
+    "pakistan",
+    "international",
+    "politics",
+    "business",
+    "sports",
+    "technology"
+  ],
+  "breakingTicker": [
+    {
+      "id": "brk-1",
+      "title": "قومی اقتصادی رابطہ کمیٹی کا اجلاس: آئندہ سہ ماہی کے لیے توانائی نرخوں میں توازن اور برآمدی سہولیات کی منظوری",
+      "sectionName": "کاروبار",
+      "href": "/posts/maeeshat-aur-aam-aadmi/"
+    },
+    {
+      "id": "brk-2",
+      "title": "بڑے شہروں میں زیرِ زمین پانی کی گرتی سطح پر پارلیمانی کمیٹی نے ہنگامی رپورٹ طلب کر لی",
+      "sectionName": "پاکستان",
+      "href": "/posts/video-youtube-pani-ka-masla/"
+    },
+    {
+      "id": "brk-3",
+      "title": "ڈیجیٹل صحافت اور فیکٹ چیکنگ کے نئے مفت تربیتی بیچ کے لیے رجسٹریشن کا آغاز کر دیا گیا",
+      "sectionName": "تعلیم",
+      "href": "/courses/#signup"
+    },
+    {
+      "id": "brk-4",
+      "title": "موسمیاتی تبدیلی کے باعث گندم اور چاول کے بیجوں کی نئی مزاحمتی اقسام متعارف کرانے کی سفارش",
+      "sectionName": "پاکستان",
+      "href": "/posts/mosmiyati-tabdeeli-aur-zaraat/"
+    },
+    {
+      "id": "brk-5",
+      "title": "قومی ون ڈے سیریز کے لیے تربیتی کیمپ کا اعلان، نئے فاسٹ باؤلرز اسکواڈ میں شامل",
+      "sectionName": "کھیل",
+      "href": "/sections/sports/#sports-lead"
+    }
+  ]
+}

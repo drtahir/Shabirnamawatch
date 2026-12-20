@@ -1,0 +1,81 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import utilitiesData from "@/data/utilities.json";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const { prizeBonds } = utilitiesData;
+const pageTitle = "پرائز بانڈ شیڈول";
+const pageDesc =
+  "پاکستانی پرائز بانڈز کی مختلف مالیت اور آئندہ قرعہ اندازی کے متوقع شیڈول کی رہنمائی۔";
+---
+
+<Layout
+  title={`${pageTitle} | ${config.site.title}`}
+  description={pageDesc}
+>
+  <Header />
+
+  <Breadcrumb
+    items={[
+      { label: "صفحہ اول", href: getRelativeLocaleUrl(locale, "") },
+      { label: pageTitle },
+    ]}
+  />
+
+  <Main pageTitle={pageTitle} pageDesc={pageDesc}>
+    <div class="space-y-6">
+      <div class="border-border bg-muted/25 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs leading-[1.8]">
+        <span class="text-foreground font-semibold">
+          مختلف مالیت کے بانڈز کا متوقع شیڈول
+        </span>
+        <span class="text-muted-foreground">
+          آخری اپڈیٹ:{" "}
+          <time datetime={prizeBonds.lastUpdated} dir="ltr" class="tabular-nums font-semibold">
+            {prizeBonds.lastUpdated}
+          </time>
+        </span>
+      </div>
+
+      <div class="border-border overflow-x-auto rounded-xl border">
+        <table class="w-full min-w-[34rem] border-collapse text-start text-sm leading-[1.9]">
+          <thead class="bg-muted/50 text-foreground border-border border-b">
+            <tr>
+              <th scope="col" class="px-4 py-3 text-start font-bold">مالیت</th>
+              <th scope="col" class="px-4 py-3 text-start font-bold">اگلی قرعہ اندازی</th>
+              <th scope="col" class="px-4 py-3 text-start font-bold">شہر</th>
+              <th scope="col" class="px-4 py-3 text-start font-bold">پہلا انعام</th>
+            </tr>
+          </thead>
+          <tbody class="divide-border divide-y">
+            {prizeBonds.schedule.map(row => (
+              <tr class="hover:bg-muted/20 transition-colors">
+                <td dir="ltr" class="text-accent px-4 py-3 text-start font-bold tabular-nums">
+                  {row.denomination}
+                </td>
+                <td class="text-foreground px-4 py-3 font-medium">
+                  {row.nextDrawDate}
+                </td>
+                <td class="text-foreground px-4 py-3">{row.city}</td>
+                <td dir="ltr" class="text-foreground px-4 py-3 text-start font-semibold tabular-nums">
+                  {row.firstPrize}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="border-accent/40 bg-accent/10 text-foreground rounded-xl border p-4 text-sm leading-[2]">
+        <strong>وضاحتی نوٹ:</strong> {prizeBonds.disclaimer}
+      </p>
+    </div>
+  </Main>
+
+  <Footer />
+</Layout>

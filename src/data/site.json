@@ -1,0 +1,84 @@
+{
+  "name": "Shabir Naama Watch",
+  "tagline": "تحقیقی صحافت، عوامی مسائل، تجزیوں اور مفت صحافتی تربیت پر مبنی اردو ویب سائٹ۔",
+  "url": "https://example.com",
+  "logo": "/uploads/shabir-naama-watch-logo.png",
+  "logoAlt": "شبیر نامہ واچ — Shabir Naama Watch",
+  "showTextWithLogo": false,
+  "favicon": "/favicon.svg",
+  "ogImage": "default-og.jpg",
+  "youtubeChannelUrl": "https://www.youtube.com/@ShabirNaamaWatch",
+  "whatsappChannelUrl": "https://whatsapp.com/channel/ShabirNaamaWatch",
+  "colors": {
+    "primary": "#0b5c8e",
+    "accent": "#0b5c8e",
+    "accentDark": "#f97316",
+    "background": "#fdfdfd",
+    "foreground": "#1f242d",
+    "muted": "#eef1f5",
+    "mutedForeground": "#525c6b",
+    "border": "#dde2ea",
+    "backgroundDark": "#161c28",
+    "foregroundDark": "#edf1f7",
+    "mutedDark": "#242d40",
+    "mutedForegroundDark": "#b4bfd1",
+    "borderDark": "#334059",
+    "tickerBg": "#991b1b",
+    "tickerText": "#ffffff"
+  },
+  "contactEmail": "contact@example.com",
+  "whatsapp": "+923001234567",
+  "location": "بونیر، پاکستان",
+  "footerText": "تمام حقوق محفوظ ہیں۔",
+  "socials": [
+    {
+      "name": "youtube",
+      "url": "https://www.youtube.com/@ShabirNaamaWatch",
+      "linkTitle": "یوٹیوب چینل سبسکرائب کریں"
+    },
+    {
+      "name": "x",
+      "url": "https://x.com/username",
+      "linkTitle": "ایکس (ٹویٹر) پر فالو کریں"
+    },
+    {
+      "name": "facebook",
+      "url": "https://facebook.com/username",
+      "linkTitle": "فیس بک پیج دیکھیں"
+    },
+    {
+      "name": "linkedin",
+      "url": "https://www.linkedin.com/in/username/",
+      "linkTitle": "لنکڈ اِن پروفائل"
+    },
+    {
+      "name": "telegram",
+      "url": "https://t.me/username",
+      "linkTitle": "ٹیلی گرام چینل"
+    },
+    {
+      "name": "whatsapp",
+      "url": "https://wa.me/923001234567",
+      "linkTitle": "واٹس ایپ پر رابطہ کریں"
+    },
+    {
+      "name": "mail",
+      "url": "mailto:contact@example.com",
+      "linkTitle": "ای میل بھیجیں"
+    }
+  ],
+  "ads": {
+    "publisherId": "",
+    "headerSlotId": "",
+    "sidebarSlotId": "",
+    "inArticleSlotId": ""
+  },
+  "engagement": {
+    "giscusRepo": "",
+    "giscusRepoId": "",
+    "giscusCategory": "",
+    "giscusCategoryId": "",
+    "disqusShortname": "",
+    "oneSignalAppId": ""
+  }
+}

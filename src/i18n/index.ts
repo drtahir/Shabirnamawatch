@@ -24,9 +24,13 @@ export function useTranslations(locale: string = "ur"): ResolvedStrings {
     ...t,
     nav: {
       videos: ur.nav.videos ?? "ویڈیوز",
+      gallery: ur.nav.gallery ?? "تصویری گیلری",
       courses: ur.nav.courses ?? "مفت کورسز",
       contact: ur.nav.contact ?? "رابطہ",
       privacy: ur.nav.privacy ?? "رازداری کی پالیسی",
+      terms: ur.nav.terms ?? "شرائط و ضوابط",
+      advertise: ur.nav.advertise ?? "ہمارے ساتھ اشتہار دیں",
+      author: ur.nav.author ?? "مصنف",
       ...t.nav,
     },
     post: {
@@ -60,8 +64,16 @@ export function useTranslations(locale: string = "ur"): ResolvedStrings {
       aboutDesc:
         ur.pages.aboutDesc ??
         "صحافتی سفر، پیشہ ورانہ خدمات، اعزازات اور میڈیا پروگرامز۔",
+      authorTitle: ur.pages.authorTitle ?? "مصنف کا صفحہ",
+      authorDesc:
+        ur.pages.authorDesc ??
+        "مصنف کا تعارف اور شائع کردہ تمام مضامین و ویڈیوز۔",
       videosTitle: ur.pages.videosTitle ?? "ویڈیوز",
       videosDesc: ur.pages.videosDesc ?? "تازہ ترین ویڈیو رپورٹس اور تجزیے۔",
+      galleryTitle: ur.pages.galleryTitle ?? "تصویری گیلری",
+      galleryDesc:
+        ur.pages.galleryDesc ??
+        "میدانِ عمل سے منتخب صحافتی تصاویر، کیپشن اور فوٹو کریڈٹ کے ساتھ۔",
       coursesTitle: ur.pages.coursesTitle ?? "مفت کورسز",
       coursesDesc:
         ur.pages.coursesDesc ?? "نئے صحافیوں کے لیے مفت تربیتی کورسز۔",
@@ -69,6 +81,10 @@ export function useTranslations(locale: string = "ur"): ResolvedStrings {
       contactDesc: ur.pages.contactDesc ?? "براہِ راست رابطے کی تفصیلات۔",
       privacyTitle: ur.pages.privacyTitle ?? "رازداری کی پالیسی",
       privacyDesc: ur.pages.privacyDesc ?? "رازداری اور ڈیٹا کا تحفظ۔",
+      termsTitle: ur.pages.termsTitle ?? "شرائط و ضوابط",
+      termsDesc: ur.pages.termsDesc ?? "ویب سائٹ کے استعمال کی شرائط و ضوابط۔",
+      advertiseTitle: ur.pages.advertiseTitle ?? "ہمارے ساتھ اشتہار دیں",
+      advertiseDesc: ur.pages.advertiseDesc ?? "اشتہاری جگہیں اور رابطے کی تفصیلات۔",
       ...t.pages,
     },
     a11y: {

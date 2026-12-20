@@ -1,14 +1,17 @@
 ---
 title: "معاشی بحران اور عام آدمی کی مشکلات"
 description: "بڑھتی ہوئی مہنگائی، توانائی کے نرخوں اور تنخواہ دار طبقے کے گھریلو بجٹ پر مرتب ہونے والے براہِ راست اثرات کا تجزیہ۔"
-pubDatetime: 2026-11-28T10:30:00Z
+publishDate: 2026-11-28T10:30:00Z
+section: "business"
 tags:
   - معیشت
   - کالم
+author: "shabir-ahmed"
+featured: false
+breaking: false
+draft: false
 type: article
 platform: none
-featured: false
-draft: false
 ---
 
 معاشی پالیسیوں کی کامیابی یا ناکامی کا اصل پیمانہ اعداد و شمار کے گوشوارے نہیں بلکہ عام شہری کی روزمرہ زندگی اور قوتِ خرید ہوتی ہے۔

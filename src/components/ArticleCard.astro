@@ -1,0 +1,392 @@
+---
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import PlatformIcon from "@/components/PlatformIcon.astro";
+import { getWatchOnPlatformLabel } from "@/utils/postMedia";
+import type { ArticleCardItem } from "@/utils/articleCard";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+type Props = {
+  item: ArticleCardItem;
+  variant?: "large" | "medium" | "compact";
+  headingTag?: "h1" | "h2" | "h3" | "h4";
+  eager?: boolean;
+  /** Optional 1-based rank index displayed in compact variant (e.g. Most Read) */
+  rankIndex?: number;
+  /** Optional layout mode for medium cards ("horizontal" row or "vertical" grid card) */
+  layout?: "horizontal" | "vertical";
+  /** Show summary excerpt (defaults true on large/medium, false on compact) */
+  showSummary?: boolean;
+  /** Show read more / watch CTA link (defaults true on large, optional on medium) */
+  showActions?: boolean;
+  /** Show thumbnail image when available (defaults true) */
+  showImage?: boolean;
+  /** Custom wrapper class */
+  class?: string;
+  /** Custom data attributes */
+  "data-subcategory"?: string;
+  "data-platform"?: string;
+};
+
+const {
+  item,
+  variant = "medium",
+  headingTag,
+  eager = false,
+  rankIndex,
+  layout = "horizontal",
+  showSummary = variant !== "compact",
+  showActions = variant === "large",
+  showImage = true,
+  class: className = "",
+  "data-subcategory": dataSubcategory,
+  "data-platform": dataPlatform,
+} = Astro.props;
+
+const Heading =
+  headingTag ?? (variant === "large" ? "h2" : variant === "medium" ? "h3" : "h4");
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+const hasCustomMedia = Astro.slots.has("media");
+const image = showImage ? item.image : undefined;
+const watchLabel = getWatchOnPlatformLabel(item.platform ?? undefined);
+const formattedRank =
+  typeof rankIndex === "number" ? String(rankIndex).padStart(2, "0") : null;
+const transitionStyle = item.transitionName
+  ? { viewTransitionName: item.transitionName }
+  : undefined;
+---
+
+{
+  variant === "large" && (
+    <article
+      id={item.id}
+      data-subcategory={dataSubcategory ?? item.subCategorySlug}
+      data-platform={dataPlatform ?? item.platform ?? undefined}
+      class:list={[
+        "border-border bg-background flex flex-col overflow-hidden rounded-xl border",
+        className,
+      ]}
+    >
+      {hasCustomMedia ? (
+        <div class="aspect-video w-full overflow-hidden">
+          <slot name="media" />
+        </div>
+      ) : (
+        image && (
+          <a
+            href={item.href}
+            class="bg-muted block aspect-video w-full overflow-hidden"
+          >
+            <img
+              src={image.src}
+              alt={image.alt}
+              width={image.width ?? 1280}
+              height={image.height ?? 720}
+              loading={eager ? "eager" : "lazy"}
+              fetchpriority={eager ? "high" : undefined}
+              decoding="async"
+              referrerpolicy="no-referrer"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/images/video-newsroom.jpg';}"
+              class="size-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+            />
+          </a>
+        )
+      )}
+
+      <div class="flex flex-1 flex-col p-5 sm:p-6">
+        <div class="text-muted-foreground flex flex-wrap items-center gap-2 text-xs leading-[1.8]">
+          {item.kicker &&
+            (item.kickerHref ? (
+              <a
+                href={item.kickerHref}
+                class="text-accent hover:underline font-bold"
+              >
+                {item.kicker}
+              </a>
+            ) : (
+              <span class="text-accent font-bold">{item.kicker}</span>
+            ))}
+          {item.subMeta && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1">
+                {item.type === "video" && item.platform && item.platform !== "none" && (
+                  <PlatformIcon platform={item.platform} class="size-3.5" />
+                )}
+                <span>{item.subMeta}</span>
+              </span>
+            </>
+          )}
+          {item.timestamp && (
+            <>
+              {(item.kicker || item.subMeta) && <span aria-hidden="true">·</span>}
+              {item.dateObj ? (
+                <time datetime={item.dateObj.toISOString()} class="tabular-nums">
+                  {item.timestamp}
+                </time>
+              ) : (
+                <span class="tabular-nums">{item.timestamp}</span>
+              )}
+            </>
+          )}
+        </div>
+
+        <Heading
+          style={transitionStyle}
+          class="text-foreground mt-2 py-1 text-2xl leading-[1.8] font-bold sm:text-3xl"
+        >
+          <a href={item.href} class="hover:text-accent transition-colors">
+            {item.title}
+          </a>
+        </Heading>
+
+        {showSummary && item.summary && (
+          <p class="text-muted-foreground mt-2 text-sm leading-[2] sm:text-base">
+            {item.summary}
+          </p>
+        )}
+
+        {showActions && (
+          <div class="mt-auto flex flex-wrap items-center gap-4 pt-4">
+            <a
+              href={item.href}
+              class="text-accent hover:underline inline-flex items-center gap-1.5 text-sm leading-[1.8] font-semibold"
+            >
+              <span>{t.post.readMore}</span>
+              <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
+            </a>
+
+            {item.type === "video" && item.externalVideoUrl && (
+              <a
+                href={item.externalVideoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-muted-foreground hover:text-accent inline-flex items-center gap-1.5 text-sm leading-[1.8] font-medium"
+              >
+                <PlatformIcon platform={item.platform} class="size-4" />
+                <span>{watchLabel}</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
+  )
+}
+
+{
+  variant === "medium" && (
+    <article
+      id={item.id}
+      data-subcategory={dataSubcategory ?? item.subCategorySlug}
+      data-platform={dataPlatform ?? item.platform ?? undefined}
+      class:list={[
+        "border-border bg-background flex overflow-hidden rounded-xl border",
+        layout === "vertical"
+          ? "flex-col"
+          : "flex-col gap-4 p-4 sm:flex-row sm:items-start sm:p-5",
+        className,
+      ]}
+    >
+      {hasCustomMedia ? (
+        <div
+          class:list={[
+            "overflow-hidden",
+            layout === "vertical"
+              ? "aspect-video w-full"
+              : "aspect-video w-full shrink-0 rounded-lg sm:w-48",
+          ]}
+        >
+          <slot name="media" />
+        </div>
+      ) : (
+        image && (
+          <a
+            href={item.href}
+            class:list={[
+              "bg-muted block overflow-hidden",
+              layout === "vertical"
+                ? "aspect-[16/10] w-full"
+                : "aspect-video w-full shrink-0 rounded-lg sm:aspect-[4/3] sm:w-44",
+            ]}
+          >
+            <img
+              src={image.src}
+              alt={image.alt}
+              width={image.width ?? 640}
+              height={image.height ?? 360}
+              loading={eager ? "eager" : "lazy"}
+              decoding="async"
+              referrerpolicy="no-referrer"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/images/video-newsroom.jpg';}"
+              class="size-full object-cover transition-transform duration-300 hover:scale-105"
+            />
+          </a>
+        )
+      )}
+
+      <div
+        class:list={[
+          "flex min-w-0 flex-1 flex-col",
+          layout === "vertical" ? "p-4 sm:p-5" : "",
+        ]}
+      >
+        <div class="text-muted-foreground flex flex-wrap items-center gap-2 text-xs leading-[1.8]">
+          {item.kicker &&
+            (item.kickerHref ? (
+              <a
+                href={item.kickerHref}
+                class="text-accent hover:underline font-semibold"
+              >
+                {item.kicker}
+              </a>
+            ) : (
+              <span class="text-accent font-semibold">{item.kicker}</span>
+            ))}
+          {item.subMeta && (
+            <>
+              {item.kicker && <span aria-hidden="true">·</span>}
+              <span class="inline-flex items-center gap-1">
+                {item.type === "video" && item.platform && item.platform !== "none" && (
+                  <PlatformIcon platform={item.platform} class="size-3.5" />
+                )}
+                <span>{item.subMeta}</span>
+              </span>
+            </>
+          )}
+          {item.timestamp && (
+            <>
+              {(item.kicker || item.subMeta) && <span aria-hidden="true">·</span>}
+              {item.dateObj ? (
+                <time datetime={item.dateObj.toISOString()} class="tabular-nums">
+                  {item.timestamp}
+                </time>
+              ) : (
+                <span class="tabular-nums">{item.timestamp}</span>
+              )}
+            </>
+          )}
+        </div>
+
+        <Heading
+          style={transitionStyle}
+          class="text-foreground mt-1 py-0.5 text-lg leading-[1.85] font-bold"
+        >
+          <a href={item.href} class="hover:text-accent transition-colors">
+            {item.title}
+          </a>
+        </Heading>
+
+        {showSummary && item.summary && (
+          <p class="text-muted-foreground mt-1 line-clamp-2 text-sm leading-[2]">
+            {item.summary}
+          </p>
+        )}
+
+        {showActions && (
+          <div class="mt-auto flex flex-wrap items-center gap-4 pt-3">
+            <a
+              href={item.href}
+              class="text-accent hover:underline inline-flex items-center gap-1.5 text-sm leading-[1.8] font-medium"
+            >
+              <span>{t.post.readMore}</span>
+              <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
+            </a>
+
+            {item.type === "video" && item.externalVideoUrl && (
+              <a
+                href={item.externalVideoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-muted-foreground hover:text-accent inline-flex items-center gap-1.5 text-sm leading-[1.8] font-medium"
+              >
+                <PlatformIcon platform={item.platform} class="size-4" />
+                <span>{watchLabel}</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
+  )
+}
+
+{
+  variant === "compact" && (
+    <article
+      id={item.id}
+      data-subcategory={dataSubcategory ?? item.subCategorySlug}
+      data-platform={dataPlatform ?? item.platform ?? undefined}
+      class:list={["flex items-start gap-3.5", className]}
+    >
+      {formattedRank && (
+        <span
+          class="text-accent tabular-nums shrink-0 pt-0.5 text-xl leading-[1.4] font-bold"
+          aria-hidden="true"
+        >
+          {formattedRank}
+        </span>
+      )}
+
+      {!formattedRank && image && (
+        <a
+          href={item.href}
+          class="bg-muted aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-lg sm:w-28"
+        >
+          <img
+            src={image.src}
+            alt={image.alt}
+            width={image.width ?? 320}
+            height={image.height ?? 240}
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+            referrerpolicy="no-referrer"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/images/video-newsroom.jpg';}"
+            class="size-full object-cover transition-transform duration-300 hover:scale-105"
+          />
+        </a>
+      )}
+
+      <div class="min-w-0 flex-1">
+        {(item.kicker || item.timestamp) && (
+          <div class="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs leading-[1.7]">
+            {item.kicker &&
+              (item.kickerHref ? (
+                <a
+                  href={item.kickerHref}
+                  class="text-accent hover:underline font-semibold"
+                >
+                  {item.kicker}
+                </a>
+              ) : (
+                <span class="text-accent font-semibold">{item.kicker}</span>
+              ))}
+            {item.kicker && item.timestamp && <span aria-hidden="true">·</span>}
+            {item.timestamp &&
+              (item.dateObj ? (
+                <time datetime={item.dateObj.toISOString()} class="tabular-nums">
+                  {item.timestamp}
+                </time>
+              ) : (
+                <span class="tabular-nums">{item.timestamp}</span>
+              ))}
+          </div>
+        )}
+
+        <Heading
+          style={transitionStyle}
+          class="text-foreground mt-0.5 py-0.5 text-sm leading-[1.85] font-semibold sm:text-[0.95rem]"
+        >
+          <a
+            href={item.href}
+            class="hover:text-accent line-clamp-2 transition-colors"
+          >
+            {item.title}
+          </a>
+        </Heading>
+      </div>
+    </article>
+  )
+}

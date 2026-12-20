@@ -1,0 +1,197 @@
+---
+import type { PhotoGalleryItem } from "@/data/portalHome";
+
+type Props = {
+  items: PhotoGalleryItem[];
+};
+
+const { items } = Astro.props;
+---
+
+<section
+  id="photo-gallery"
+  aria-labelledby="photo-gallery-heading"
+  class="border-border border-t py-8 sm:py-10"
+>
+  <div class="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+    <div>
+      <h2
+        id="photo-gallery-heading"
+        class="text-foreground py-1 text-2xl leading-[1.8] font-bold"
+      >
+        تصویری گیلری
+      </h2>
+      <p class="text-muted-foreground text-sm leading-[1.9]">
+        میدانِ عمل سے منتخب صحافتی تصاویر اور خصوصی بصری جھلکیاں — بڑی تصویر
+        دیکھنے کے لیے کلک کریں
+      </p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      items.map((item, idx) => (
+        <figure class="border-border flex flex-col overflow-hidden rounded-xl border">
+          <button
+            type="button"
+            data-gallery-open={idx}
+            data-gallery-src={item.image.src}
+            data-gallery-alt={item.image.alt}
+            data-gallery-title={item.title}
+            data-gallery-caption={`${item.caption} (${item.location} · ${item.date})`}
+            aria-label={`تصویر بڑی کر کے دیکھیں: ${item.title}`}
+            class="bg-muted group relative aspect-[4/3] w-full overflow-hidden text-start"
+          >
+            <img
+              src={item.image.src}
+              alt={item.image.alt}
+              width={item.image.width}
+              height={item.image.height}
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            <span class="bg-black/75 absolute start-3 bottom-3 rounded px-2.5 py-0.5 text-xs leading-[1.7] font-medium text-white opacity-90 transition-opacity group-hover:opacity-100">
+              بڑی تصویر دیکھیں
+            </span>
+          </button>
+
+          <figcaption class="flex flex-1 flex-col p-4">
+            <div class="text-muted-foreground flex flex-wrap items-center gap-2 text-xs leading-[1.8]">
+              <span class="text-accent font-semibold">{item.location}</span>
+              <span aria-hidden="true">·</span>
+              <span>{item.date}</span>
+            </div>
+            <h3 class="text-foreground mt-1 py-0.5 text-base leading-[1.85] font-semibold">
+              {item.title}
+            </h3>
+            <p class="text-muted-foreground mt-1 text-xs leading-[1.9] sm:text-sm">
+              {item.caption}
+            </p>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+
+  <!-- Accessible Photo Gallery Modal Dialog -->
+  <dialog
+    id="portal-gallery-dialog"
+    aria-labelledby="portal-gallery-dialog-title"
+    class="bg-background text-foreground border-border m-auto max-h-[92vh] w-[min(94vw,56rem)] rounded-2xl border p-0 shadow-2xl backdrop:bg-black/75"
+  >
+    <div class="border-border flex items-center justify-between border-b px-4 py-3">
+      <h3
+        id="portal-gallery-dialog-title"
+        class="py-0.5 text-base leading-[1.8] font-bold sm:text-lg"
+      >
+        تصویری گیلری
+      </h3>
+      <button
+        id="portal-gallery-close"
+        type="button"
+        aria-label="تصویر بند کریں"
+        class="border-border hover:border-accent hover:text-accent inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border px-3 text-sm font-medium"
+      >
+        بند کریں
+      </button>
+    </div>
+
+    <div class="p-4 sm:p-5">
+      <div class="bg-muted overflow-hidden rounded-xl">
+        <img
+          id="portal-gallery-dialog-img"
+          src=""
+          alt=""
+          width={1280}
+          height={960}
+          class="max-h-[62vh] w-full object-contain"
+        />
+      </div>
+      <p
+        id="portal-gallery-dialog-caption"
+        class="text-muted-foreground mt-3 text-sm leading-[2]"
+      ></p>
+
+      <div class="mt-4 flex items-center justify-between gap-3">
+        <button
+          id="portal-gallery-prev"
+          type="button"
+          class="border-border hover:border-accent hover:text-accent min-h-10 rounded-lg border px-4 py-1.5 text-sm leading-[1.7] font-medium"
+        >
+          پچھلی تصویر
+        </button>
+        <span
+          id="portal-gallery-counter"
+          class="text-muted-foreground tabular-nums text-xs leading-[1.8]"
+        ></span>
+        <button
+          id="portal-gallery-next"
+          type="button"
+          class="border-border hover:border-accent hover:text-accent min-h-10 rounded-lg border px-4 py-1.5 text-sm leading-[1.7] font-medium"
+        >
+          اگلی تصویر
+        </button>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  function initPhotoGalleryLightbox() {
+    const dialog = document.getElementById(
+      "portal-gallery-dialog"
+    ) as HTMLDialogElement | null;
+    if (!dialog || dialog.dataset.bound === "true") return;
+
+    const triggers = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-gallery-open]")
+    );
+    if (triggers.length === 0) return;
+
+    dialog.dataset.bound = "true";
+    const imgEl = document.getElementById(
+      "portal-gallery-dialog-img"
+    ) as HTMLImageElement | null;
+    const titleEl = document.getElementById("portal-gallery-dialog-title");
+    const captionEl = document.getElementById("portal-gallery-dialog-caption");
+    const counterEl = document.getElementById("portal-gallery-counter");
+    const closeBtn = document.getElementById("portal-gallery-close");
+    const prevBtn = document.getElementById("portal-gallery-prev");
+    const nextBtn = document.getElementById("portal-gallery-next");
+
+    let currentIdx = 0;
+
+    function showSlide(index: number) {
+      currentIdx = (index + triggers.length) % triggers.length;
+      const item = triggers[currentIdx];
+      if (!item || !imgEl) return;
+      imgEl.src = item.dataset.gallerySrc ?? "";
+      imgEl.alt = item.dataset.galleryAlt ?? "";
+      if (titleEl) titleEl.textContent = item.dataset.galleryTitle ?? "";
+      if (captionEl) captionEl.textContent = item.dataset.galleryCaption ?? "";
+      if (counterEl) {
+        counterEl.textContent = `${currentIdx + 1} / ${triggers.length}`;
+      }
+    }
+
+    triggers.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        showSlide(idx);
+        dialog.showModal();
+      });
+    });
+
+    closeBtn?.addEventListener("click", () => dialog.close());
+    prevBtn?.addEventListener("click", () => showSlide(currentIdx - 1));
+    nextBtn?.addEventListener("click", () => showSlide(currentIdx + 1));
+
+    dialog.addEventListener("click", e => {
+      if (e.target === dialog) dialog.close();
+    });
+  }
+
+  initPhotoGalleryLightbox();
+  document.addEventListener("astro:page-load", initPhotoGalleryLightbox);
+</script>

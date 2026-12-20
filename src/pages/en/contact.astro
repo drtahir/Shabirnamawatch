@@ -1,0 +1,79 @@
+---
+import EnglishShell from "@/components/EnglishShell.astro";
+import config from "@/config";
+
+const { site, journalist } = config;
+const cleanWhatsapp = journalist.whatsapp.replace(/[^\d]/g, "");
+---
+
+<EnglishShell
+  title={`Contact — ${site.title}`}
+  description={`Reach the editorial team at ${site.title} for news tips, corrections, or advertising.`}
+  active="contact"
+>
+  <article class="mx-auto max-w-3xl space-y-6">
+    <div>
+      <p class="text-accent mb-2 text-xs font-semibold tracking-wider uppercase">
+        Get in Touch
+      </p>
+      <h1 class="text-3xl font-bold sm:text-4xl">Contact {site.title}</h1>
+      <p class="text-muted-foreground mt-2 text-base leading-relaxed">
+        Send news tips, press releases, corrections, or advertising inquiries directly to
+        our newsroom.
+      </p>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="border-border bg-muted/20 rounded-2xl border p-6">
+        <h2 class="mb-2 text-lg font-bold">Email</h2>
+        <p class="text-muted-foreground mb-3 text-sm">
+          For editorial submissions, corrections, and business inquiries.
+        </p>
+        <a
+          href={`mailto:${journalist.email}`}
+          class="text-accent text-sm font-semibold break-all hover:underline"
+        >
+          {journalist.email}
+        </a>
+      </div>
+
+      <div class="border-border bg-muted/20 rounded-2xl border p-6">
+        <h2 class="mb-2 text-lg font-bold">WhatsApp Desk</h2>
+        <p class="text-muted-foreground mb-3 text-sm">
+          Share quick tips, documents, or story leads directly via WhatsApp.
+        </p>
+        <a
+          href={`https://wa.me/${cleanWhatsapp}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-accent text-sm font-semibold hover:underline"
+        >
+          {journalist.whatsapp}
+        </a>
+      </div>
+    </div>
+
+    <div class="border-border rounded-2xl border p-6">
+      <h2 class="mb-2 text-lg font-bold">Office Location</h2>
+      <p class="text-muted-foreground text-sm">
+        Buner, Pakistan
+      </p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a
+          href="/contact/"
+          lang="ur"
+          dir="rtl"
+          class="bg-accent text-accent-foreground inline-flex min-h-10 items-center rounded-xl px-5 py-2 text-sm font-semibold hover:opacity-90"
+        >
+          اردو رابطہ صفحہ
+        </a>
+        <a
+          href="/advertise/"
+          class="border-border hover:border-accent hover:text-accent inline-flex min-h-10 items-center rounded-xl border px-5 py-2 text-sm font-semibold"
+        >
+          Advertising (Urdu)
+        </a>
+      </div>
+    </div>
+  </article>
+</EnglishShell>

@@ -1,47 +1,53 @@
 ---
 import type { Page } from "astro";
-import type { CollectionEntry } from "astro:content";
 import IconArrowLeft from "@/assets/icons/IconArrowLeft.svg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import LinkButton from "./LinkButton.astro";
 import { useTranslations } from "@/i18n";
 
 type Props = {
-  page: Page<CollectionEntry<"posts">>;
+  page: Page<unknown>;
 };
 
 const { page } = Astro.props;
-
 const t = useTranslations(Astro.currentLocale);
 ---
 
 {
   page.lastPage > 1 && (
     <nav
-      class="mt-auto mb-8 flex items-center justify-center gap-4"
+      class="my-8 flex items-center justify-center gap-3"
       role="navigation"
       aria-label={t.pagination.navLabel}
     >
       <LinkButton
         disabled={!page.url.prev}
-        href={page.url.prev as string}
-        class:list={["px-3 py-1.5 select-none", { "opacity-50": !page.url.prev }]}
+        href={(page.url.prev as string) ?? "#"}
+        class:list={[
+          "border-border hover:border-accent min-h-10 rounded-lg border px-4 py-1.5 text-sm leading-[1.8] font-medium select-none",
+          { "opacity-50": !page.url.prev },
+        ]}
         aria-label={t.a11y.goToPreviousPage}
       >
-        <IconArrowLeft class="inline-block rtl:rotate-180" />
-        {t.pagination.prev}
+        <IconArrowLeft class="inline-block size-4 rtl:rotate-180" />
+        <span>{t.pagination.prev}</span>
       </LinkButton>
-      <span class="py-1.5 leading-[1.8]">
+
+      <span class="text-muted-foreground tabular-nums px-2 py-1.5 text-sm leading-[1.8]">
         {page.currentPage} / {page.lastPage}
       </span>
+
       <LinkButton
         disabled={!page.url.next}
-        href={page.url.next as string}
-        class:list={["px-3 py-1.5 select-none", { "opacity-50": !page.url.next }]}
+        href={(page.url.next as string) ?? "#"}
+        class:list={[
+          "border-border hover:border-accent min-h-10 rounded-lg border px-4 py-1.5 text-sm leading-[1.8] font-medium select-none",
+          { "opacity-50": !page.url.next },
+        ]}
         aria-label={t.a11y.goToNextPage}
       >
-        {t.pagination.next}
-        <IconArrowRight class="inline-block rtl:rotate-180" />
+        <span>{t.pagination.next}</span>
+        <IconArrowRight class="inline-block size-4 rtl:rotate-180" />
       </LinkButton>
     </nav>
   )

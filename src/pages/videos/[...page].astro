@@ -1,0 +1,46 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import VideosDirectory, {
+  type VideoCategorySummary,
+} from "@/components/VideosDirectory.astro";
+import { slugifyStr } from "@/utils/slugify";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const allVideos = (await getCollection("videos")).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime()
+  );
+
+  const categoryMap = new Map<string, VideoCategorySummary>();
+  for (const video of allVideos) {
+    const slug = slugifyStr(video.data.category);
+    const existing = categoryMap.get(slug);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      categoryMap.set(slug, {
+        name: video.data.category,
+        slug,
+        count: 1,
+      });
+    }
+  }
+  const categories = Array.from(categoryMap.values());
+
+  return paginate(allVideos, {
+    pageSize: 4,
+    props: {
+      categories,
+      totalCount: allVideos.length,
+    },
+  });
+}) satisfies GetStaticPaths;
+
+const { page, categories, totalCount } = Astro.props;
+---
+
+<VideosDirectory
+  page={page}
+  categories={categories}
+  totalCount={totalCount}
+/>

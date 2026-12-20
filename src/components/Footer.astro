@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from "astro/types";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Socials from "./Socials.astro";
+import YouTubeSubscribeButton from "./YouTubeSubscribeButton.astro";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -14,6 +15,12 @@ const { noMarginTop = false, class: className, ...attrs } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 const currentYear = new Date().getFullYear();
+const customLogoSrc =
+  config.branding.logo.imageUrl &&
+  config.branding.logo.imageUrl !== "[LOGO_IMAGE_URL]" &&
+  config.branding.logo.imageUrl.trim() !== ""
+    ? config.branding.logo.imageUrl
+    : null;
 ---
 
 <footer
@@ -23,21 +30,78 @@ const currentYear = new Date().getFullYear();
   <div
     class="border-border flex flex-col items-center justify-between gap-4 border-t py-6 sm:flex-row-reverse sm:py-5"
   >
-    <Socials />
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <YouTubeSubscribeButton size="sm" />
+      <Socials />
+    </div>
     <div
       class="flex flex-col items-center gap-2 text-sm leading-[1.8] sm:items-start"
     >
+      {
+        customLogoSrc && (
+          <a href={getRelativeLocaleUrl(locale, "")} class="mb-1 inline-block">
+            <img
+              src={customLogoSrc}
+              alt={config.branding.logo.alt}
+              width={96}
+              height={60}
+              loading="lazy"
+              referrerpolicy="no-referrer"
+              class="h-12 w-auto object-contain dark:drop-shadow-[0_0_6px_rgba(255,255,255,0.28)]"
+            />
+          </a>
+        )
+      }
       <div class="flex flex-wrap items-center justify-center gap-x-2">
         <span>{t.footer.copyright} &#169; {currentYear} {config.site.title}</span>
         <span class="hidden sm:inline">|</span>
-        <span>{t.footer.allRightsReserved}</span>
+        <span>{config.site.footerText}</span>
       </div>
-      <div class="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1">
+      <nav
+        aria-label="فوٹر روابط"
+        class="text-muted-foreground flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-start"
+      >
+        <a
+          href={getRelativeLocaleUrl(locale, "about")}
+          class="hover:text-accent py-0.5 underline decoration-dashed underline-offset-8"
+        >
+          {t.nav.about}
+        </a>
+        <a
+          href={getRelativeLocaleUrl(locale, "contact")}
+          class="hover:text-accent py-0.5 underline decoration-dashed underline-offset-8"
+        >
+          {t.nav.contact}
+        </a>
         <a
           href={getRelativeLocaleUrl(locale, "privacy")}
           class="hover:text-accent py-0.5 underline decoration-dashed underline-offset-8"
         >
           {t.nav.privacy}
+        </a>
+        <a
+          href={getRelativeLocaleUrl(locale, "terms")}
+          class="hover:text-accent py-0.5 underline decoration-dashed underline-offset-8"
+        >
+          {t.nav.terms}
+        </a>
+        <a
+          href={getRelativeLocaleUrl(locale, "advertise")}
+          class="hover:text-accent py-0.5 underline decoration-dashed underline-offset-8"
+        >
+          {t.nav.advertise}
+        </a>
+        <a
+          href={getRelativeLocaleUrl(locale, "author")}
+          class="hover:text-accent py-0.5 underline decoration-dashed underline-offset-8"
+        >
+          {t.nav.author}
+        </a>
+        <a
+          href={getRelativeLocaleUrl(locale, "gallery")}
+          class="hover:text-accent py-0.5 underline decoration-dashed underline-offset-8"
+        >
+          {t.nav.gallery}
         </a>
         <a
           href={getRelativeLocaleUrl(locale, "tags")}
@@ -55,7 +119,7 @@ const currentYear = new Date().getFullYear();
             </a>
           )
         }
-      </div>
+      </nav>
     </div>
   </div>
 </footer>

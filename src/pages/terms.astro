@@ -1,0 +1,43 @@
+---
+import { getEntry, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+const { site, journalist } = config;
+
+const termsEntry = await getEntry("pages", "terms");
+const renderedTerms = termsEntry ? await render(termsEntry) : null;
+const TermsContent = renderedTerms?.Content;
+const pageTitle = termsEntry?.data.title ?? t.pages.termsTitle;
+const pageDesc = termsEntry?.data.description ?? t.pages.termsDesc;
+---
+
+<Layout title={`${pageTitle} | ${site.title}`} description={pageDesc}>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={pageTitle} pageDesc={pageDesc}>
+    <article class="app-prose max-w-none space-y-6">
+      {TermsContent && <TermsContent />}
+
+      <section class="border-border border-t pt-6">
+        <h2>رابطہ</h2>
+        <p>
+          شرائط و ضوابط کے حوالے سے کسی بھی سوال کے لیے{" "}
+          <a href={`mailto:${journalist.email}`} dir="ltr">{journalist.email}</a>{" "}
+          پر رابطہ کیا جا سکتا ہے۔
+        </p>
+      </section>
+    </article>
+  </Main>
+
+  <Footer />
+</Layout>

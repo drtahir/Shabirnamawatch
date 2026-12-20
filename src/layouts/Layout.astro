@@ -13,32 +13,64 @@ type Props = {
   description?: string;
   ogImage?: string;
   canonicalURL?: string;
+  lang?: string;
+  dir?: "ltr" | "rtl" | "auto";
 };
 
-const { site } = config;
+const { site, branding, ads, engagement } = config;
+const validAdPublisher = /^ca-pub-\d{10,20}$/.test(ads.publisherId)
+  ? ads.publisherId
+  : null;
+const validOneSignalAppId =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    engagement.oneSignalAppId
+  )
+    ? engagement.oneSignalAppId
+    : null;
 
 const {
   title = site.title,
   description = site.description,
   ogImage = resolveDefaultOgImagePath(config),
   canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
+  lang = Astro.currentLocale ?? site.lang,
+  dir = site.dir ?? "rtl",
 } = Astro.props;
+
+const ogLocale = lang.startsWith("en") ? "en_US" : "ur_PK";
 
 const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
 const rssHref = getAssetPath("rss.xml");
+
+const sanitizeColor = (val: string, fallback: string) =>
+  /^#[0-9a-fA-F]{3,8}$|^(rgb|hsl)a?\([^)]+\)$/.test(val.trim())
+    ? val.trim()
+    : fallback;
+
+const { light, dark, ticker } = branding.colors;
+const brandThemeCss = `:root,[data-theme="light"]{--primary:${sanitizeColor(light.primary ?? light.accent, "#0b5c8e")};--background:${sanitizeColor(light.background, "#fdfdfd")};--foreground:${sanitizeColor(light.foreground, "#1f242d")};--accent:${sanitizeColor(light.accent, "#0b5c8e")};--accent-foreground:${sanitizeColor(light.accentForeground, "#ffffff")};--muted:${sanitizeColor(light.muted, "#eef1f5")};--muted-foreground:${sanitizeColor(light.mutedForeground, "#525c6b")};--border:${sanitizeColor(light.border, "#dde2ea")};--ticker-bg:${sanitizeColor(ticker.background, "#991b1b")};--ticker-text:${sanitizeColor(ticker.text, "#ffffff")};}[data-theme="dark"]{--primary:${sanitizeColor(dark.primary ?? dark.accent, "#f97316")};--background:${sanitizeColor(dark.background, "#161c28")};--foreground:${sanitizeColor(dark.foreground, "#edf1f7")};--accent:${sanitizeColor(dark.accent, "#f97316")};--accent-foreground:${sanitizeColor(dark.accentForeground, "#ffffff")};--muted:${sanitizeColor(dark.muted, "#242d40")};--muted-foreground:${sanitizeColor(dark.mutedForeground, "#b4bfd1")};--border:${sanitizeColor(dark.border, "#334059")};}`;
 ---
 
 <!doctype html>
 <html
-  dir={site.dir ?? "rtl"}
-  lang={Astro.currentLocale ?? site.lang}
+  dir={dir}
+  lang={lang}
   class="overflow-y-scroll motion-safe:scroll-smooth"
 >
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href={getAssetPath("favicon.svg")} />
-    <link rel="icon" href={getAssetPath("favicon.ico")} />
+    <link rel="icon" href={site.favicon || getAssetPath("favicon.svg")} />
+    <link rel="manifest" href={getAssetPath("manifest.webmanifest")} />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href={getAssetPath("apple-touch-icon.png")}
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content={site.title} />
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
@@ -47,6 +79,9 @@ const rssHref = getAssetPath("rss.xml");
       cssVariable="--font-noto-nastaliq-urdu"
       preload={[{ weight: 400, style: "normal" }]}
     />
+
+    <!-- Brand theme color overrides from astro-paper.config.ts -->
+    <style is:inline set:html={brandThemeCss} />
 
     <!-- Primary meta -->
     <title>{title}</title>
@@ -57,7 +92,7 @@ const rssHref = getAssetPath("rss.xml");
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ur_PK" />
+    <meta property="og:locale" content={ogLocale} />
     <meta property="og:site_name" content={site.title} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -80,7 +115,7 @@ const rssHref = getAssetPath("rss.xml");
     />
 
     <!-- Filled at runtime by theme.ts to match the current background colour -->
-    <meta name="theme-color" content="" />
+    <meta name="theme-color" content={sanitizeColor(light.primary ?? light.accent, "#0b5c8e")} />
 
     <!-- Extra head content injected by child layouts (e.g. JSON-LD, article meta) -->
     <slot name="head" />
@@ -91,6 +126,33 @@ const rssHref = getAssetPath("rss.xml");
           name="google-site-verification"
           content={site.googleVerification}
         />
+      )
+    }
+
+    {
+      validAdPublisher && (
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${validAdPublisher}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+
+    {
+      validOneSignalAppId && (
+        <>
+          <script
+            src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
+            defer
+          />
+          <script is:inline define:vars={{ oneSignalAppId: validOneSignalAppId }}>
+            window.OneSignalDeferred = window.OneSignalDeferred || [];
+            window.OneSignalDeferred.push(async function (OneSignal) {
+              await OneSignal.init({ appId: oneSignalAppId });
+            });
+          </script>
+        </>
       )
     }
 

@@ -1,0 +1,129 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import columnsData from "@/data/columns.json";
+import { formatUrduDate } from "@/utils/articleCard";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const columnsHref = getRelativeLocaleUrl(locale, "sections/columns");
+const items = Array.isArray(columnsData.items)
+  ? columnsData.items.slice(0, 4)
+  : [];
+---
+
+{
+  items.length > 0 && (
+    <section
+      aria-labelledby="columns-opinion-heading"
+      class="border-border border-t pt-8"
+    >
+      <div class="border-border mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b pb-3">
+        <div>
+          <h2
+            id="columns-opinion-heading"
+            class="text-foreground py-0.5 text-2xl leading-[1.8] font-bold"
+          >
+            {columnsData.heading || "کالمز اور اداریہ"}
+          </h2>
+          {columnsData.subheading && (
+            <p class="text-muted-foreground text-sm leading-[1.9]">
+              {columnsData.subheading}
+            </p>
+          )}
+        </div>
+
+        <a
+          href={columnsHref}
+          class="text-accent hover:underline inline-flex items-center gap-1.5 text-sm leading-[1.8] font-semibold"
+        >
+          <span>تمام کالمز</span>
+          <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {items.map(item => {
+          const formattedDate = item.date
+            ? formatUrduDate(new Date(item.date), config.site.timezone)
+            : "";
+          const photoSrc = item.authorPhoto || config.journalist.photo;
+          const authorHref =
+            item.authorHref || getRelativeLocaleUrl(locale, "author");
+
+          return (
+            <article class="border-border bg-background hover:border-accent/60 group flex flex-col rounded-xl border p-4 transition-colors sm:p-5">
+              <div class="flex items-start gap-3.5">
+                <a
+                  href={authorHref}
+                  class="shrink-0"
+                  aria-label={`${item.authorName} کا صفحہ`}
+                >
+                  <img
+                    src={photoSrc}
+                    alt={item.authorName}
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
+                    class="border-border size-14 rounded-full border object-cover sm:size-16"
+                  />
+                </a>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-x-2 text-xs leading-[1.8]">
+                    <a
+                      href={authorHref}
+                      class="text-accent font-bold hover:underline"
+                    >
+                      {item.authorName}
+                    </a>
+                    {item.authorRole && (
+                      <>
+                        <span aria-hidden="true" class="text-muted-foreground">
+                          ·
+                        </span>
+                        <span class="text-muted-foreground truncate">
+                          {item.authorRole}
+                        </span>
+                      </>
+                    )}
+                  </div>
+
+                  <h3 class="text-foreground group-hover:text-accent mt-1 py-0.5 text-base leading-[1.85] font-bold transition-colors sm:text-lg">
+                    <a href={item.href} class="hover:underline">
+                      {item.title}
+                    </a>
+                  </h3>
+                </div>
+              </div>
+
+              {item.excerpt && (
+                <p class="text-muted-foreground mt-2.5 line-clamp-2 text-sm leading-[1.95]">
+                  {item.excerpt}
+                </p>
+              )}
+
+              {formattedDate && (
+                <div class="border-border/70 mt-auto flex items-center justify-between border-t pt-2.5 text-xs leading-[1.8]">
+                  <time
+                    datetime={item.date}
+                    class="text-muted-foreground tabular-nums"
+                  >
+                    {formattedDate}
+                  </time>
+                  <a
+                    href={item.href}
+                    class="text-accent font-semibold hover:underline"
+                  >
+                    مکمل کالم پڑھیں
+                  </a>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )
+}

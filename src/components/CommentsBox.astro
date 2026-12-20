@@ -1,0 +1,120 @@
+---
+import config from "@/config";
+
+const { engagement } = config;
+
+// Strict format validation to prevent malformed or unsafe script attributes
+const validGiscusRepo = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(
+  engagement.giscusRepo
+)
+  ? engagement.giscusRepo
+  : null;
+const validGiscusRepoId = /^[A-Za-z0-9_=-]{4,80}$/.test(engagement.giscusRepoId)
+  ? engagement.giscusRepoId
+  : null;
+const validGiscusCategory = /^[^<>"'`]{1,64}$/.test(engagement.giscusCategory)
+  ? engagement.giscusCategory
+  : null;
+const validGiscusCategoryId = /^[A-Za-z0-9_=-]{4,80}$/.test(
+  engagement.giscusCategoryId
+)
+  ? engagement.giscusCategoryId
+  : null;
+
+const useGiscus = Boolean(
+  validGiscusRepo &&
+    validGiscusRepoId &&
+    validGiscusCategory &&
+    validGiscusCategoryId
+);
+
+const validDisqusShortname = /^[a-z0-9-]{3,50}$/i.test(
+  engagement.disqusShortname
+)
+  ? engagement.disqusShortname
+  : null;
+
+const useDisqus = !useGiscus && Boolean(validDisqusShortname);
+---
+
+{
+  useGiscus && (
+    <section
+      aria-labelledby="comments-heading"
+      class="border-border my-8 rounded-2xl border p-5 sm:p-6"
+    >
+      <h2
+        id="comments-heading"
+        class="mb-4 text-xl leading-[1.8] font-bold"
+      >
+        قارئین کے تبصرے
+      </h2>
+      <div
+        id="giscus-container"
+        data-repo={validGiscusRepo}
+        data-repo-id={validGiscusRepoId}
+        data-category={validGiscusCategory}
+        data-category-id={validGiscusCategoryId}
+      />
+      <script is:inline>
+        (function () {
+          var container = document.getElementById("giscus-container");
+          if (!container || container.dataset.loaded === "true") return;
+          container.dataset.loaded = "true";
+          var isDark =
+            document.documentElement.getAttribute("data-theme") === "dark";
+          var s = document.createElement("script");
+          s.src = "https://giscus.app/client.js";
+          s.async = true;
+          s.crossOrigin = "anonymous";
+          s.setAttribute("data-repo", container.dataset.repo || "");
+          s.setAttribute("data-repo-id", container.dataset.repoId || "");
+          s.setAttribute("data-category", container.dataset.category || "");
+          s.setAttribute(
+            "data-category-id",
+            container.dataset.categoryId || ""
+          );
+          s.setAttribute("data-mapping", "pathname");
+          s.setAttribute("data-strict", "0");
+          s.setAttribute("data-reactions-enabled", "1");
+          s.setAttribute("data-emit-metadata", "0");
+          s.setAttribute("data-input-position", "top");
+          s.setAttribute("data-theme", isDark ? "dark" : "light");
+          s.setAttribute("data-lang", "ur");
+          container.appendChild(s);
+        })();
+      </script>
+    </section>
+  )
+}
+
+{
+  useDisqus && (
+    <section
+      aria-labelledby="comments-heading"
+      class="border-border my-8 rounded-2xl border p-5 sm:p-6"
+    >
+      <h2
+        id="comments-heading"
+        class="mb-4 text-xl leading-[1.8] font-bold"
+      >
+        قارئین کے تبصرے
+      </h2>
+      <div id="disqus_thread" data-shortname={validDisqusShortname} />
+      <script is:inline>
+        (function () {
+          var el = document.getElementById("disqus_thread");
+          if (!el || el.dataset.loaded === "true") return;
+          var shortname = el.dataset.shortname;
+          if (!shortname || !/^[a-z0-9-]{3,50}$/i.test(shortname)) return;
+          el.dataset.loaded = "true";
+          var d = document;
+          var s = d.createElement("script");
+          s.src = "https://" + shortname + ".disqus.com/embed.js";
+          s.setAttribute("data-timestamp", String(+new Date()));
+          (d.head || d.body).appendChild(s);
+        })();
+      </script>
+    </section>
+  )
+}

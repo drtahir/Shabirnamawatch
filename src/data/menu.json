@@ -1,0 +1,217 @@
+{
+  "sections": [
+    {
+      "name": "اخبار",
+      "slug": "akhbar",
+      "inMainMenu": true,
+      "featuredOnHome": false,
+      "description": "دن بھر کی اہم قومی و علاقائی خبروں کا خلاصہ اور تازہ رپورٹس۔",
+      "subCategories": [
+        { "name": "تازہ خبریں", "slug": "latest" },
+        { "name": "خصوصی رپورٹس", "slug": "special-reports" },
+        { "name": "اداریہ و کالم", "slug": "columns" }
+      ],
+      "matchTags": ["تحقیقی صحافت", "کالم", "عام"]
+    },
+    {
+      "name": "کالمز",
+      "slug": "columns",
+      "inMainMenu": false,
+      "featuredOnHome": false,
+      "description": "سینئر صحافیوں اور تجزیہ نگاروں کے خصوصی کالمز، اداریے اور فکری مضامین۔",
+      "subCategories": [
+        { "name": "سیاسی تجزیے", "slug": "political-opinion" },
+        { "name": "معاشی کالم", "slug": "economic-opinion" }
+      ],
+      "matchTags": ["کالم", "تحقیقی صحافت"]
+    },
+    {
+      "name": "پاکستان",
+      "slug": "pakistan",
+      "inMainMenu": true,
+      "featuredOnHome": true,
+      "description": "وفاقی و صوبائی امور، بلدیاتی نظام اور عوامی مفاد کی خبریں۔",
+      "subCategories": [
+        { "name": "وفاقی امور", "slug": "federal" },
+        { "name": "صوبائی خبریں", "slug": "provinces" },
+        { "name": "شہری مسائل", "slug": "civic" },
+        { "name": "موسمیات و زراعت", "slug": "climate" }
+      ],
+      "matchTags": ["ماحولیات", "زراعت", "شہری مسائل", "تحقیقی صحافت"]
+    },
+    {
+      "name": "انٹرنیشنل",
+      "slug": "international",
+      "inMainMenu": true,
+      "featuredOnHome": true,
+      "description": "عالمی سفارت کاری، خطے کی صورتحال اور بین الاقوامی پیش رفت۔",
+      "subCategories": [
+        { "name": "جنوبی ایشیا", "slug": "south-asia" },
+        { "name": "مشرقِ وسطیٰ", "slug": "middle-east" },
+        { "name": "عالمی امور", "slug": "world" }
+      ],
+      "matchTags": ["عالمی امور", "سفارت کاری"]
+    },
+    {
+      "name": "سیاست",
+      "slug": "politics",
+      "inMainMenu": true,
+      "featuredOnHome": true,
+      "description": "پارلیمانی مباحث، آئینی امور اور قومی سیاست پر مدلل تجزیے۔",
+      "subCategories": [
+        { "name": "پارلیمان", "slug": "parliament" },
+        { "name": "بلدیاتی نظام", "slug": "local-gov" },
+        { "name": "انتخابی امور", "slug": "elections" }
+      ],
+      "matchTags": ["سیاست", "بلدیات"]
+    },
+    {
+      "name": "کھیل",
+      "slug": "sports",
+      "inMainMenu": true,
+      "featuredOnHome": true,
+      "description": "کرکٹ، ہاکی اور بین الاقوامی مقابلوں کی تازہ ترین کوریج۔",
+      "subCategories": [
+        { "name": "کرکٹ", "slug": "cricket" },
+        { "name": "ہاکی", "slug": "hockey" },
+        { "name": "دیگر کھیل", "slug": "other-sports" }
+      ],
+      "matchTags": ["کھیل", "کرکٹ"]
+    },
+    {
+      "name": "شوبز",
+      "slug": "showbiz",
+      "inMainMenu": true,
+      "featuredOnHome": false,
+      "description": "فلم، ڈرامہ، موسیقی اور فنونِ لطیفہ سے جڑی معیاری خبریں۔",
+      "subCategories": [
+        { "name": "فلم و ڈرامہ", "slug": "drama" },
+        { "name": "موسیقی", "slug": "music" }
+      ],
+      "matchTags": ["شوبز", "ثقافت"]
+    },
+    {
+      "name": "کاروبار",
+      "slug": "business",
+      "inMainMenu": true,
+      "featuredOnHome": true,
+      "description": "معیشت، منڈیوں کے رجحانات، زراعت اور توانائی سے متعلق رپورٹس۔",
+      "subCategories": [
+        { "name": "معیشت و بجٹ", "slug": "economy" },
+        { "name": "تجارت و منڈیاں", "slug": "markets" },
+        { "name": "توانائی", "slug": "energy" }
+      ],
+      "matchTags": ["معیشت", "کالم", "لائیو تجزیہ"]
+    },
+    {
+      "name": "صحت",
+      "slug": "health",
+      "inMainMenu": true,
+      "featuredOnHome": false,
+      "description": "صحتِ عامہ، طب، غذائیت اور ہسپتالوں سے متعلق آگاہی رپورٹس۔",
+      "subCategories": [
+        { "name": "صحتِ عامہ", "slug": "public-health" },
+        { "name": "غذائیت و طرزِ زندگی", "slug": "nutrition" }
+      ],
+      "matchTags": ["صحت"]
+    },
+    {
+      "name": "ٹیکنالوجی",
+      "slug": "technology",
+      "inMainMenu": true,
+      "featuredOnHome": true,
+      "description": "ڈیجیٹل میڈیا، مصنوعی ذہانت، سائبر تحفظ اور آئی ٹی صنعت۔",
+      "subCategories": [
+        { "name": "مصنوعی ذہانت", "slug": "ai" },
+        { "name": "موبائل جرنلزم", "slug": "mojo" },
+        { "name": "فیکٹ چیکنگ", "slug": "fact-checking" }
+      ],
+      "matchTags": ["ڈیجیٹل میڈیا", "فیکٹ چیکنگ", "موبائل جرنلزم"]
+    },
+    {
+      "name": "خواتین",
+      "slug": "women",
+      "inMainMenu": true,
+      "featuredOnHome": false,
+      "description": "خواتین کی تعلیم، کاروباری خودمختاری اور سماجی کردار پر مضامین۔",
+      "subCategories": [],
+      "matchTags": ["خواتین"]
+    },
+    {
+      "name": "تعلیم",
+      "slug": "education",
+      "inMainMenu": true,
+      "featuredOnHome": false,
+      "description": "جامعات، اسکول نظام، وظائف اور صحافتی تربیت کے مواقع۔",
+      "subCategories": [
+        { "name": "جامعات و اسکول", "slug": "universities" },
+        { "name": "صحافتی تربیت", "slug": "training" }
+      ],
+      "matchTags": ["تعلیم", "تربیت", "موبائل جرنلزم"]
+    },
+    {
+      "name": "ویڈیوز",
+      "slug": "videos",
+      "inMainMenu": true,
+      "featuredOnHome": false,
+      "description": "خصوصی ویڈیو رپورٹس، مکالمے اور موبائل جرنلزم نشستیں۔",
+      "subCategories": [
+        { "name": "یوٹیوب", "slug": "youtube" },
+        { "name": "فیس بک", "slug": "facebook" },
+        { "name": "ٹک ٹاک", "slug": "tiktok" }
+      ],
+      "matchTags": ["ویڈیو رپورٹ", "لائیو تجزیہ"]
+    },
+    {
+      "name": "سیاحت",
+      "slug": "tourism",
+      "inMainMenu": false,
+      "featuredOnHome": false,
+      "description": "پاکستان کے تاریخی مقامات، ثقافتی ورثہ اور سیاحتی رہنمائی۔",
+      "subCategories": [
+        { "name": "تاریخی مقامات", "slug": "heritage" },
+        { "name": "شمالی علاقہ جات", "slug": "northern" }
+      ],
+      "matchTags": ["سیاحت", "ورثہ"]
+    },
+    {
+      "name": "ادب",
+      "slug": "literature",
+      "inMainMenu": false,
+      "featuredOnHome": false,
+      "description": "اردو ادب، کتب پر تبصرے، خاکے اور فکری مضامین۔",
+      "subCategories": [
+        { "name": "تبصرہ کتب", "slug": "reviews" },
+        { "name": "فکری مضامین", "slug": "essays" }
+      ],
+      "matchTags": ["ادب", "کالم"]
+    },
+    {
+      "name": "پکوان",
+      "slug": "recipes",
+      "inMainMenu": false,
+      "featuredOnHome": false,
+      "description": "روایتی ذائقے، غذائی عادات اور صحت بخش گھریلو تراکیب۔",
+      "subCategories": [],
+      "matchTags": ["پکوان"]
+    },
+    {
+      "name": "اسلام",
+      "slug": "islam",
+      "inMainMenu": false,
+      "featuredOnHome": false,
+      "description": "دینی علوم، سماجی اخلاقیات اور تاریخی مساجد و آثار۔",
+      "subCategories": [],
+      "matchTags": ["اسلام"]
+    },
+    {
+      "name": "دلچسپ و عجیب",
+      "slug": "interesting",
+      "inMainMenu": false,
+      "featuredOnHome": false,
+      "description": "سائنس، قدرت اور دنیا بھر کے منفرد حقائق پر مبنی تحریریں۔",
+      "subCategories": [],
+      "matchTags": ["دلچسپ"]
+    }
+  ]
+}

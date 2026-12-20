@@ -1,17 +1,32 @@
 ---
 import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
-import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
-import Tag from "@/components/Tag.astro";
+import ArticleCard from "@/components/ArticleCard.astro";
 import { getUniqueTags } from "@/utils/getUniqueTags";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { slugifyAll } from "@/utils/slugify";
+import { postEntryToCardItem } from "@/utils/articleCard";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
-const posts = await getCollection("posts", ({ data }) => !data.draft);
-const tags = getUniqueTags(posts);
+const posts = getSortedPosts(
+  await getCollection("posts", ({ data }) => !data.draft)
+);
+const tagsWithCounts = getUniqueTags(posts).map(entry => ({
+  ...entry,
+  count: posts.filter(p => slugifyAll(p.data.tags).includes(entry.tag)).length,
+}));
+const recentCompact = posts.slice(0, 4).map((post, idx) => ({
+  rank: idx + 1,
+  card: postEntryToCardItem(post, config.site.lang, {
+    timeZone: config.site.timezone,
+    includeTime: false,
+  }),
+}));
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
@@ -25,11 +40,71 @@ const t = useTranslations(locale);
 
   <Breadcrumb />
 
-  <Main pageTitle={t.pages.tagsTitle} pageDesc={t.pages.tagsDesc}>
-    <ul class="flex flex-wrap gap-6">
-      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} />)}
-    </ul>
-  </Main>
+  <main id="main-content" class="portal-container flex-1 py-4 sm:py-6">
+    <header class="border-border mb-8 border-b pb-5">
+      <h1 class="text-foreground py-1 text-3xl leading-[1.8] font-bold sm:text-4xl">
+        {t.pages.tagsTitle}
+      </h1>
+      <p class="text-muted-foreground mt-1 max-w-3xl text-base leading-[2]">
+        {t.pages.tagsDesc}
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <section aria-label="تمام موضوعات کی فہرست" class="lg:col-span-8">
+        <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {
+            tagsWithCounts.map(({ tag, tagName, count }) => (
+              <li>
+                <a
+                  href={getRelativeLocaleUrl(locale, `tags/${tag}/`)}
+                  class="border-border hover:border-accent flex min-h-14 items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors"
+                >
+                  <span class="text-foreground text-base leading-[1.8] font-semibold">
+                    #{tagName}
+                  </span>
+                  <span class="text-muted-foreground tabular-nums text-xs leading-[1.8]">
+                    {count} تحریریں
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <aside aria-label="سائیڈ بار" class="space-y-6 lg:col-span-4">
+        <section
+          aria-labelledby="tags-recent-heading"
+          class="border-border rounded-xl border p-5"
+        >
+          <div class="border-accent mb-4 border-b-2 pb-2">
+            <h2
+              id="tags-recent-heading"
+              class="text-foreground py-0.5 text-lg leading-[1.8] font-bold"
+            >
+              تازہ ترین تحریریں
+            </h2>
+          </div>
+          <div class="divide-border divide-y">
+            {
+              recentCompact.map(({ rank, card }) => (
+                <div class="py-3 first:pt-0 last:pb-0">
+                  <ArticleCard
+                    item={card}
+                    variant="compact"
+                    headingTag="h3"
+                    rankIndex={rank}
+                    showImage={false}
+                  />
+                </div>
+              ))
+            }
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
 
   <Footer />
 </Layout>

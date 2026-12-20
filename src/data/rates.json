@@ -1,0 +1,40 @@
+{
+  "lastUpdated": "2026-12-18",
+  "sourceNote": "صرافہ مارکیٹ، انٹربینک اور اوگرا نرخنامہ (دستی اپڈیٹ)",
+  "gold": {
+    "perTola24k": 278500,
+    "per10Gram24k": 238770,
+    "perTola22k": 255290
+  },
+  "fuel": {
+    "petrolPerLiter": 252.10,
+    "dieselPerLiter": 258.43
+  },
+  "currencies": [
+    {
+      "code": "USD",
+      "nameUr": "امریکی ڈالر",
+      "ratePkr": 278.50
+    },
+    {
+      "code": "SAR",
+      "nameUr": "سعودی ریال",
+      "ratePkr": 74.20
+    },
+    {
+      "code": "AED",
+      "nameUr": "اماراتی درہم",
+      "ratePkr": 75.80
+    },
+    {
+      "code": "GBP",
+      "nameUr": "برطانوی پاؤنڈ",
+      "ratePkr": 352.40
+    },
+    {
+      "code": "EUR",
+      "nameUr": "یورو",
+      "ratePkr": 294.10
+    }
+  ]
+}

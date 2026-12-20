@@ -1,5 +1,15 @@
 ---
-// Rendered right before </body> on every page. Add your own scripts
-// or widgets here. This file is yours: AstroPaper never changes it
-// after release.
+import OfflineIndicator from "@/components/OfflineIndicator.astro";
 ---
+
+<OfflineIndicator />
+
+<script is:inline>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").catch(function () {
+        // Ignore registration errors in restricted preview contexts
+      });
+    });
+  }
+</script>

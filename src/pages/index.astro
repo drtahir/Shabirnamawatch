@@ -1,244 +1,493 @@
 ---
 import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import IconRss from "@/assets/icons/IconRss.svg";
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Socials from "@/components/Socials.astro";
-import Card from "@/components/Card.astro";
-import LinkButton from "@/components/LinkButton.astro";
-import Datetime from "@/components/Datetime.astro";
-import PlatformIcon from "@/components/PlatformIcon.astro";
+import BreakingTicker from "@/components/BreakingTicker.astro";
+import PortalHero from "@/components/PortalHero.astro";
+import ArticleCard from "@/components/ArticleCard.astro";
+import VideoStrip, { type VideoStripItem } from "@/components/VideoStrip.astro";
+import PhotoGalleryStrip from "@/components/PhotoGalleryStrip.astro";
+import SidebarWeatherWidget from "@/components/SidebarWeatherWidget.astro";
+import SidebarPrayerWidget from "@/components/SidebarPrayerWidget.astro";
+import SidebarRatesWidget from "@/components/SidebarRatesWidget.astro";
+import ColumnsOpinionBlock from "@/components/ColumnsOpinionBlock.astro";
+import CityNewsSwitcher from "@/components/CityNewsSwitcher.astro";
+import WhatsAppChannelBanner from "@/components/WhatsAppChannelBanner.astro";
+import CricketScoresStrip from "@/components/CricketScoresStrip.astro";
+import LifestyleBlocks from "@/components/LifestyleBlocks.astro";
+import DailyUtilitiesGrid from "@/components/DailyUtilitiesGrid.astro";
+import AdSlot from "@/components/AdSlot.astro";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import {
+  getSectionBySlug,
+  HOME_FEATURED_SECTIONS,
+} from "@/config/sections";
+import homepageData from "@/data/homepage.json";
+import {
+  HERO_SIDE_STORIES,
+  HERO_STORY,
+  MOST_READ_STORIES,
+  PHOTO_GALLERY_ITEMS,
+  SECTION_BLOCKS_CONTENT,
+  type PortalBreakingItem,
+  type PortalHeadline,
+} from "@/data/portalHome";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { getPostUrl } from "@/utils/getPostPaths";
-import { getPlatformLabel, getVideoThumbnailSrc } from "@/utils/postMedia";
-import { buildPersonJsonLd, safeJsonLd } from "@/utils/jsonLd";
+import { getVideoThumbnailSrc } from "@/utils/postMedia";
+import {
+  formatUrduDate,
+  portalHeadlineToCardItem,
+  postEntryToCardItem,
+} from "@/utils/articleCard";
+import {
+  buildOrganizationJsonLd,
+  buildPersonJsonLd,
+  buildWebSiteJsonLd,
+  safeJsonLd,
+} from "@/utils/jsonLd";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
-const { socials, posts: postsConfig, journalist, site } = config;
-const personJsonLd = safeJsonLd(buildPersonJsonLd());
-const homeTitle = `${site.title} | ${journalist.name} — ${journalist.role}`;
-
-const locale = Astro.currentLocale ?? config.site.lang;
+const { site, journalist, videos: configVideos } = config;
+const locale = Astro.currentLocale ?? site.lang;
 const t = useTranslations(locale);
+const webSiteJsonLd = safeJsonLd(buildWebSiteJsonLd());
+const organizationJsonLd = safeJsonLd(buildOrganizationJsonLd());
+const personJsonLd = safeJsonLd(buildPersonJsonLd());
+const homeTitle = `${site.title} | اردو نیوز پورٹل — ${journalist.name}`;
+const homePath = getRelativeLocaleUrl(locale, "");
 
 const posts = await getCollection("posts");
 const sortedPosts = getSortedPosts(posts);
-const latestPosts = sortedPosts.slice(0, postsConfig.perIndex);
-const latestVideos = sortedPosts
-  .filter(({ data }) => data.type === "video")
-  .slice(0, 3);
-const homePath = getRelativeLocaleUrl(locale, "");
+const latestCards = sortedPosts.slice(0, 6).map(post =>
+  postEntryToCardItem(post, locale, {
+    timeZone: site.timezone,
+    includeTime: true,
+  })
+);
+const mostReadCards = MOST_READ_STORIES.map((story, idx) => ({
+  rank: idx + 1,
+  card: portalHeadlineToCardItem(story, { includeSectionLink: false }),
+}));
+
+// Build breaking news ticker: manual items from homepage.json + posts marked breaking: true
+const configuredBreaking: PortalBreakingItem[] = Array.isArray(
+  homepageData.breakingTicker
+)
+  ? homepageData.breakingTicker
+      .filter(item => Boolean(item?.title && item?.href))
+      .map((item, idx) => ({
+        id: item.id || `brk-cfg-${idx}`,
+        title: item.title,
+        sectionName: item.sectionName || "تازہ خبر",
+        href: item.href,
+      }))
+  : [];
+
+const postBreaking: PortalBreakingItem[] = sortedPosts
+  .filter(post => post.data.breaking)
+  .map(post => ({
+    id: `brk-post-${post.id}`,
+    title: post.data.title,
+    sectionName:
+      getSectionBySlug(post.data.section)?.name ??
+      post.data.tags[0] ??
+      "تازہ خبر",
+    href: getPostUrl(post.id, post.filePath, locale),
+  }));
+
+const breakingSeen = new Set<string>();
+const breakingTickerItems: PortalBreakingItem[] = [
+  ...postBreaking,
+  ...configuredBreaking,
+].filter(item => {
+  const key = item.title.trim();
+  if (breakingSeen.has(key)) return false;
+  breakingSeen.add(key);
+  return true;
+});
+
+// Select hero story from homepage.json heroPostSlug (fallback to featured post, then HERO_STORY)
+const heroSlugTarget = (homepageData.heroPostSlug ?? "").trim();
+const matchedHeroPost = heroSlugTarget
+  ? sortedPosts.find(post => {
+      const bareId = post.id.split("/").pop() ?? post.id;
+      return bareId === heroSlugTarget || post.id === heroSlugTarget;
+    })
+  : undefined;
+const selectedHeroPost =
+  matchedHeroPost ?? sortedPosts.find(post => post.data.featured);
+
+const heroStory: PortalHeadline = selectedHeroPost
+  ? {
+      id: selectedHeroPost.id,
+      title: selectedHeroPost.data.title,
+      summary: selectedHeroPost.data.description,
+      sectionName:
+        getSectionBySlug(selectedHeroPost.data.section)?.name ??
+        selectedHeroPost.data.tags[0] ??
+        "پاکستان",
+      sectionSlug: selectedHeroPost.data.section || "pakistan",
+      timestamp: formatUrduDate(
+        selectedHeroPost.data.updatedDate ?? selectedHeroPost.data.publishDate,
+        site.timezone
+      ),
+      href: getPostUrl(selectedHeroPost.id, selectedHeroPost.filePath, locale),
+      image: (() => {
+        const src = getVideoThumbnailSrc(
+          selectedHeroPost.data.coverImage,
+          selectedHeroPost.data.platform,
+          selectedHeroPost.data.videoUrl
+        );
+        return src
+          ? {
+              src,
+              alt:
+                selectedHeroPost.data.coverImageAlt ??
+                selectedHeroPost.data.title,
+              width: 1200,
+              height: 675,
+            }
+          : HERO_STORY.image;
+      })(),
+    }
+  : HERO_STORY;
+
+// Build YouTube click-to-load items from collection video posts + config fallback
+const youtubePostItems: VideoStripItem[] = sortedPosts
+  .filter(
+    ({ data }) =>
+      data.type === "video" && data.platform === "youtube" && data.videoUrl
+  )
+  .map(post => ({
+    id: post.id,
+    title: post.data.title,
+    videoUrl: post.data.videoUrl!,
+    thumbnailSrc: getVideoThumbnailSrc(
+      post.data.coverImage,
+      post.data.platform,
+      post.data.videoUrl
+    ),
+    thumbnailAlt: post.data.coverImageAlt ?? post.data.title,
+    dateText: formatUrduDate(post.data.publishDate, site.timezone),
+    href: getPostUrl(post.id, post.filePath, locale),
+  }));
+
+const extraConfigVideos: VideoStripItem[] = configVideos
+  .filter(v => !youtubePostItems.some(p => p.title === v.title))
+  .map(v => ({
+    id: v.id,
+    title: v.title,
+    videoUrl: v.url,
+    thumbnailSrc: v.thumbnail,
+    thumbnailAlt: v.title,
+    dateText: formatUrduDate(new Date(v.pubDate), site.timezone),
+    href: `${getRelativeLocaleUrl(locale, "videos")}#${v.id}`,
+  }));
+
+const videoStripItems = [...youtubePostItems, ...extraConfigVideos].slice(0, 4);
 ---
 
 <Layout title={homeTitle} description={site.description}>
   <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={webSiteJsonLd} />
+    <script type="application/ld+json" is:inline set:html={organizationJsonLd} />
     <script type="application/ld+json" is:inline set:html={personJsonLd} />
   </Fragment>
 
   <Header />
+
   <main
     id="main-content"
     data-layout="index"
     data-home-path={homePath}
-    class="app-layout my-1"
+    class="flex-1"
   >
-    <!-- Journalist Short Bio Intro with Photo -->
-    <section id="hero" class="border-border border-b pt-8 pb-8">
-      <div class="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-        <img
-          src={journalist.photo}
-          alt={journalist.name}
-          width={144}
-          height={144}
-          decoding="async"
-          fetchpriority="high"
-          class="border-border size-32 shrink-0 rounded-2xl border object-cover shadow-sm sm:size-36"
-        />
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-3">
-            <h1 class="py-1 text-3xl leading-[1.8] font-bold sm:text-4xl">
-              {journalist.name}
-            </h1>
-            <a
-              target="_blank"
-              href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
-              class="inline-block p-1.5"
-              aria-label={t.home.rssFeed}
-              title={t.home.rssFeed}
+    <!-- 1. Breaking News Ticker (RTL, pauses on hover, respects reduced-motion) -->
+    <BreakingTicker items={breakingTickerItems} />
+
+    <div class="portal-container">
+      <!-- Reserved Header Ad Slot (Zero CLS) -->
+      <AdSlot variant="header" />
+
+      <!-- 2. Hero Story with 4 Smaller Side Stories (Large + Compact ArticleCards) -->
+      <PortalHero lead={heroStory} sideStories={HERO_SIDE_STORIES} />
+
+      <!-- 2b. Cricket & Sports Scores Strip (CMS-editable cricket.json) -->
+      <CricketScoresStrip />
+
+      <!-- 2-Column Layout on Desktop (Main Content + Sidebar), Single Column on Mobile -->
+      <div
+        class="border-border grid grid-cols-1 gap-8 border-t py-8 lg:grid-cols-12"
+      >
+        <!-- Main Content Column -->
+        <div class="min-w-0 space-y-12 lg:col-span-8">
+          <!-- 3a. "تازہ ترین" List with Timestamps (Medium ArticleCards) -->
+          <section aria-labelledby="latest-news-heading">
+            <div
+              class="border-border mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b pb-3"
             >
-              <IconRss
-                width={20}
-                height={20}
-                class="stroke-accent scale-125 stroke-3 rtl:-rotate-90"
+              <h2
+                id="latest-news-heading"
+                class="text-foreground py-0.5 text-2xl leading-[1.8] font-bold"
+              >
+                تازہ ترین
+              </h2>
+              <a
+                href={getRelativeLocaleUrl(locale, "posts")}
+                class="text-accent hover:underline inline-flex items-center gap-1.5 text-sm leading-[1.8] font-semibold"
+              >
+                <span>تمام پوسٹس</span>
+                <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
+              </a>
+            </div>
+
+            <div class="space-y-4">
+              {
+                latestCards.map(card => (
+                  <ArticleCard
+                    item={card}
+                    variant="medium"
+                    headingTag="h3"
+                    showActions={true}
+                  />
+                ))
+              }
+            </div>
+          </section>
+
+          <!-- 4. Six Section Blocks from src/config/sections.ts (Lead Story + 4 Headline Links, generated in a loop) -->
+          <section aria-labelledby="sections-blocks-heading">
+            <div class="border-border mb-6 border-b pb-3">
+              <h2
+                id="sections-blocks-heading"
+                class="text-foreground py-0.5 text-2xl leading-[1.8] font-bold"
+              >
+                اہم شعبہ جات
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+              {
+                HOME_FEATURED_SECTIONS.map(section => {
+                  const block = SECTION_BLOCKS_CONTENT[section.slug];
+                  if (!block) return null;
+                  const sectionHref = getRelativeLocaleUrl(
+                    locale,
+                    `sections/${section.slug}`
+                  );
+                  const leadCard = portalHeadlineToCardItem(block.lead, {
+                    includeSectionLink: false,
+                  });
+                  const headlineCards = block.headlines
+                    .slice(0, 4)
+                    .map(h =>
+                      portalHeadlineToCardItem(h, { includeSectionLink: false })
+                    );
+
+                  return (
+                    <section
+                      aria-labelledby={`section-heading-${section.slug}`}
+                      class="border-border flex flex-col rounded-xl border p-5"
+                    >
+                      <div class="border-accent mb-4 flex items-baseline justify-between gap-2 border-b-2 pb-2">
+                        <h3
+                          id={`section-heading-${section.slug}`}
+                          class="text-foreground py-0.5 text-xl leading-[1.8] font-bold"
+                        >
+                          <a
+                            href={sectionHref}
+                            class="hover:text-accent transition-colors"
+                          >
+                            {section.name}
+                          </a>
+                        </h3>
+                        <a
+                          href={sectionHref}
+                          class="text-accent hover:underline text-xs leading-[1.8] font-semibold whitespace-nowrap"
+                        >
+                          مزید دیکھیں
+                        </a>
+                      </div>
+
+                      {/* Lead Story (Medium Vertical ArticleCard) */}
+                      <ArticleCard
+                        item={{ ...leadCard, kicker: undefined }}
+                        variant="medium"
+                        layout="vertical"
+                        headingTag="h4"
+                        showActions={false}
+                        class="border-0 p-0 shadow-none"
+                      />
+
+                      {/* 4 Headline Links (Compact ArticleCards) */}
+                      <div class="border-border divide-border mt-4 flex-1 divide-y border-t pt-1">
+                        {headlineCards.map(headline => (
+                          <div class="py-2.5 last:pb-0">
+                            <ArticleCard
+                              item={{ ...headline, kicker: undefined }}
+                              variant="compact"
+                              headingTag="h4"
+                              showImage={false}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })
+              }
+            </div>
+          </section>
+
+          <!-- 4b. Dedicated Columns & Opinion Block (Writer Portraits) -->
+          <ColumnsOpinionBlock />
+
+          <!-- 4c. Regional City News Switcher (8 Cities, Accessible RTL Tabs) -->
+          <CityNewsSwitcher />
+        </div>
+
+        <!-- Sidebar Column -->
+        <aside aria-label="سائیڈ بار" class="space-y-8 lg:col-span-4">
+          <!-- 3b. "Most Read" List (Compact Ranked ArticleCards) -->
+          <section
+            aria-labelledby="most-read-heading"
+            class="border-border rounded-xl border p-5"
+          >
+            <div class="border-accent mb-4 border-b-2 pb-2">
+              <h2
+                id="most-read-heading"
+                class="text-foreground py-0.5 text-xl leading-[1.8] font-bold"
+              >
+                سب سے زیادہ پڑھی جانے والی
+              </h2>
+            </div>
+
+            <ol class="divide-border divide-y">
+              {
+                mostReadCards.map(({ rank, card }) => (
+                  <li class="py-3.5 first:pt-1 last:pb-1">
+                    <ArticleCard
+                      item={card}
+                      variant="compact"
+                      headingTag="h3"
+                      rankIndex={rank}
+                      showImage={false}
+                    />
+                  </li>
+                ))
+              }
+            </ol>
+          </section>
+
+          <!-- Reserved Sidebar Ad Slot (Zero CLS) -->
+          <AdSlot variant="sidebar" />
+
+          <!-- WhatsApp Channel Join Card (Sidebar) -->
+          <WhatsAppChannelBanner variant="sidebar" />
+
+          <!-- Deferred Client-Side Sidebar Widgets (30-min localStorage cache) -->
+          <SidebarWeatherWidget />
+          <SidebarPrayerWidget />
+          <SidebarRatesWidget />
+
+          <!-- Journalist / Author Profile Card -->
+          <section
+            aria-labelledby="sidebar-journalist-heading"
+            class="border-border bg-muted/35 rounded-xl border p-5"
+          >
+            <div class="flex items-center gap-3.5">
+              <img
+                src={journalist.photo}
+                alt={journalist.name}
+                width={72}
+                height={72}
+                loading="lazy"
+                decoding="async"
+                class="border-border size-16 shrink-0 rounded-xl border object-cover"
               />
-              <span class="sr-only">{t.home.rssFeed}</span>
-            </a>
-          </div>
+              <div class="min-w-0">
+                <h2
+                  id="sidebar-journalist-heading"
+                  class="text-foreground py-0.5 text-lg leading-[1.8] font-bold"
+                >
+                  <a
+                    href={getRelativeLocaleUrl(locale, "author")}
+                    class="hover:text-accent transition-colors"
+                  >
+                    {journalist.name}
+                  </a>
+                </h2>
+                <p class="text-accent text-xs leading-[1.8] font-medium">
+                  {journalist.role}
+                </p>
+              </div>
+            </div>
+            <p class="text-muted-foreground mt-3 text-sm leading-[2]">
+              {journalist.shortBio}
+            </p>
+            <div class="mt-4 flex flex-wrap gap-2.5">
+              <a
+                href={getRelativeLocaleUrl(locale, "author")}
+                class="border-border hover:border-accent hover:text-accent inline-flex min-h-10 items-center rounded-lg border px-4 py-1.5 text-xs leading-[1.8] font-semibold transition-colors"
+              >
+                {t.pages.authorTitle}
+              </a>
+              <a
+                href={getRelativeLocaleUrl(locale, "about")}
+                class="border-border hover:border-accent hover:text-accent inline-flex min-h-10 items-center rounded-lg border px-4 py-1.5 text-xs leading-[1.8] font-semibold transition-colors"
+              >
+                {t.home.fullBio}
+              </a>
+            </div>
+          </section>
 
-          <p class="text-accent text-base leading-[1.8] font-medium">
-            {journalist.role}
-          </p>
-
-          <p class="mt-2 leading-[2]">
-            {journalist.shortBio}
-          </p>
-
-          <div class="mt-5 flex flex-wrap items-center gap-3">
+          <!-- Free Courses CTA Box -->
+          <section
+            aria-labelledby="sidebar-courses-heading"
+            class="border-border rounded-xl border p-5"
+          >
+            <h2
+              id="sidebar-courses-heading"
+              class="text-foreground py-0.5 text-lg leading-[1.8] font-bold"
+            >
+              مفت صحافتی تربیتی کورسز
+            </h2>
+            <p class="text-muted-foreground mt-1.5 text-sm leading-[2]">
+              موبائل جرنلزم، فیکٹ چیکنگ اور اردو کالم نگاری کی مفت آن لائن تربیت
+              کے لیے آج ہی رجسٹریشن کروائیں۔
+            </p>
             <a
               href={`${getRelativeLocaleUrl(locale, "courses")}#signup`}
-              class="bg-accent text-accent-foreground hover:opacity-90 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm leading-[1.8] font-semibold transition-opacity"
+              class="bg-accent text-accent-foreground hover:opacity-90 mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm leading-[1.8] font-semibold transition-opacity"
             >
               <span>{t.home.courseCta}</span>
               <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
             </a>
-            <LinkButton
-              href={getRelativeLocaleUrl(locale, "about")}
-              class="border-border rounded-lg border px-4 py-2 text-sm"
-            >
-              <span>{t.home.fullBio}</span>
-            </LinkButton>
-          </div>
-        </div>
+          </section>
+        </aside>
       </div>
 
-      {
-        socials.length > 0 && (
-          <div class="mt-6 flex max-sm:flex-col sm:items-center">
-            <div class="me-2 mb-1 leading-[2] whitespace-nowrap sm:mb-0">
-              {t.home.socialLinks}:
-            </div>
-            <Socials />
-          </div>
-        )
-      }
-    </section>
+      <!-- 5. Video Strip (YouTube Click-to-Load Thumbnails) -->
+      <VideoStrip videos={videoStripItems} locale={locale} />
 
-    <!-- Latest 6 Posts -->
-    {
-      latestPosts.length > 0 && (
-        <section id="recent-posts" class="border-border border-b pt-10 pb-6">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="py-1 text-2xl leading-[1.8] font-semibold tracking-wide">
-              {t.home.recentPosts}
-            </h2>
-            <LinkButton
-              href={getRelativeLocaleUrl(locale, "posts")}
-              class="text-sm"
-            >
-              <span>{t.home.allPosts}</span>
-              <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
-            </LinkButton>
-          </div>
-          <ul>
-            {latestPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
+      <!-- WhatsApp Channel Join Banner -->
+      <WhatsAppChannelBanner variant="banner" class="my-8" />
 
-    <!-- Latest Videos -->
-    {
-      latestVideos.length > 0 && (
-        <section id="latest-videos" class="border-border border-b pt-10 pb-8">
-          <div class="mb-6 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="py-1 text-2xl leading-[1.8] font-semibold tracking-wide">
-              {t.home.latestVideos}
-            </h2>
-            <LinkButton
-              href={getRelativeLocaleUrl(locale, "videos")}
-              class="text-sm"
-            >
-              <span>{t.home.allVideos}</span>
-              <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
-            </LinkButton>
-          </div>
-          <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
-            {latestVideos.map(video => {
-              const postUrl = getPostUrl(video.id, video.filePath, locale);
-              const thumbnailSrc =
-                getVideoThumbnailSrc(
-                  video.data.thumbnail,
-                  video.data.platform,
-                  video.data.videoUrl
-                ) ?? "/images/video-newsroom.jpg";
-              const platformLabel = getPlatformLabel(video.data.platform);
+      <!-- 6. Photo Gallery Strip -->
+      <PhotoGalleryStrip items={PHOTO_GALLERY_ITEMS} />
 
-              return (
-                <article class="border-border flex flex-col overflow-hidden rounded-xl border">
-                  <a href={postUrl} class="block aspect-video overflow-hidden">
-                    <img
-                      src={thumbnailSrc}
-                      alt={video.data.thumbnailAlt ?? video.data.title}
-                      width={640}
-                      height={360}
-                      class="size-full object-cover transition-transform duration-300 hover:scale-105"
-                      loading="lazy"
-                      decoding="async"
-                      onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/images/video-newsroom.jpg';}"
-                    />
-                  </a>
-                  <div class="flex flex-1 flex-col p-4">
-                    <div class="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs leading-[1.8]">
-                      <span class="border-accent/40 bg-accent/10 text-accent inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-medium">
-                        <PlatformIcon
-                          platform={video.data.platform}
-                          class="size-3.5"
-                        />
-                        <span>{platformLabel || "ویڈیو"}</span>
-                      </span>
-                    </div>
-                    <h3 class="mt-1 py-1 text-base leading-[1.8] font-semibold">
-                      <a href={postUrl} class="hover:text-accent">
-                        {video.data.title}
-                      </a>
-                    </h3>
-                    <p class="text-muted-foreground mt-1 line-clamp-2 text-sm leading-[2]">
-                      {video.data.description}
-                    </p>
-                    <Datetime
-                      pubDatetime={video.data.pubDatetime}
-                      modDatetime={video.data.modDatetime}
-                      class="mt-auto pt-3"
-                    />
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      )
-    }
+      <!-- 7. Lifestyle & Culture Blocks (Poetry, Islamic Corner, Recipes, Horoscope) -->
+      <LifestyleBlocks />
 
-    <!-- Free Course Sign-up Banner -->
-    <section id="course-banner" class="py-10">
-      <div
-        class="border-border bg-muted/40 flex flex-col items-start justify-between gap-4 rounded-xl border p-6 sm:flex-row sm:items-center"
-      >
-        <div>
-          <h2 class="py-1 text-xl leading-[1.8] font-bold">
-            مفت صحافتی تربیتی کورسز
-          </h2>
-          <p class="mt-1 leading-[2]">
-            موبائل جرنلزم، فیکٹ چیکنگ اور اردو کالم نگاری کے مفت آن لائن کورسز
-            میں آج ہی اپنا نام درج کروائیں۔
-          </p>
-        </div>
-        <a
-          href={`${getRelativeLocaleUrl(locale, "courses")}#signup`}
-          class="bg-accent text-accent-foreground hover:opacity-90 inline-flex shrink-0 items-center gap-2 rounded-lg px-5 py-2.5 text-sm leading-[1.8] font-semibold transition-opacity"
-        >
-          <span>{t.home.courseCta}</span>
-          <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
-        </a>
-      </div>
-    </section>
+      <!-- 8. Daily Quote & Utility Quick-Links Grid -->
+      <DailyUtilitiesGrid />
+    </div>
   </main>
+
   <Footer />
 </Layout>
 

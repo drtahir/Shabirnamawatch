@@ -1,0 +1,50 @@
+{
+  "heading": "کالمز اور اداریہ",
+  "subheading": "تجزیہ نگاروں اور سینئر صحافیوں کے خصوصی کالمز و آراء",
+  "items": [
+    {
+      "id": "col-1",
+      "title": "تحقیقی صحافت اور ڈیجیٹل دور کے تقاضے",
+      "excerpt": "تیز رفتار خبروں کی دوڑ میں شواہد، دستاویزی تصدیق اور ذمہ دارانہ رپورٹنگ کیوں ناگزیر ہے۔",
+      "authorName": "شبیر احمد",
+      "authorRole": "سینئر صحافی و کالم نگار",
+      "authorPhoto": "/journalist-photo.jpg",
+      "authorHref": "/author/",
+      "href": "/posts/tehqiqi-sahafat-aur-digital-daur/",
+      "date": "2026-12-11"
+    },
+    {
+      "id": "col-2",
+      "title": "معاشی بحران اور عام آدمی کی مشکلات",
+      "excerpt": "مہنگائی، توانائی کے نرخوں اور تنخواہ دار طبقے کے گھریلو بجٹ پر براہِ راست اثرات کا جائزہ۔",
+      "authorName": "شبیر احمد",
+      "authorRole": "معاشی تجزیہ کار",
+      "authorPhoto": "/journalist-photo.jpg",
+      "authorHref": "/author/",
+      "href": "/posts/maeeshat-aur-aam-aadmi/",
+      "date": "2026-11-28"
+    },
+    {
+      "id": "col-3",
+      "title": "مقامی حکومتیں اور عوامی مسائل کا حل",
+      "excerpt": "اختیارات کی نچلی سطح تک منتقلی کیوں جمہوری استحکام اور شہری سہولیات کے لیے بنیادی شرط ہے۔",
+      "authorName": "شبیر احمد",
+      "authorRole": "پارلیمانی نامہ نگار",
+      "authorPhoto": "/journalist-photo.jpg",
+      "authorHref": "/author/",
+      "href": "/posts/muqami-hukoomatein-aur-jamhooriyat/",
+      "date": "2026-11-02"
+    },
+    {
+      "id": "col-4",
+      "title": "موسمیاتی تبدیلی اور پاکستان کا زرعی مستقبل",
+      "excerpt": "بے وقت بارشوں، گرمی کی لہروں اور پانی کی کمی سے چھوٹے کاشتکاروں کو درپیش چیلنجز۔",
+      "authorName": "شبیر احمد",
+      "authorRole": "فیلڈ رپورٹر و مصنف",
+      "authorPhoto": "/journalist-photo.jpg",
+      "authorHref": "/author/",
+      "href": "/posts/mosmiyati-tabdeeli-aur-zaraat/",
+      "date": "2026-11-15"
+    }
+  ]
+}

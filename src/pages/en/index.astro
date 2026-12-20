@@ -1,0 +1,212 @@
+---
+import { getCollection } from "astro:content";
+import EnglishShell from "@/components/EnglishShell.astro";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getPostUrl } from "@/utils/getPostPaths";
+import ratesData from "@/data/rates.json";
+import config from "@/config";
+
+const posts = await getCollection("posts");
+const recentPosts = getSortedPosts(posts).slice(0, 6);
+const { site } = config;
+const currencyNamesEn: Record<string, string> = {
+  USD: "US Dollar",
+  SAR: "Saudi Riyal",
+  AED: "UAE Dirham",
+  GBP: "British Pound",
+  EUR: "Euro",
+};
+const ytHref = site.youtubeChannelUrl
+  ? `${site.youtubeChannelUrl}${site.youtubeChannelUrl.includes("?") ? "&" : "?"}sub_confirmation=1`
+  : "";
+const waHref = site.whatsappChannelUrl || "";
+---
+
+<EnglishShell
+  title={`${site.title} — English Edition`}
+  description="Independent news, market rates, analysis, and investigative journalism from Pakistan."
+  active="home"
+>
+  <section class="border-border from-accent/10 via-background to-muted/30 mb-8 rounded-2xl border bg-gradient-to-br p-6 sm:p-8">
+    <p class="text-accent mb-2 text-xs font-semibold tracking-wider uppercase">
+      English Edition
+    </p>
+    <h1 class="mb-3 text-3xl leading-tight font-bold sm:text-4xl">
+      Welcome to {site.title}
+    </h1>
+    <p class="text-muted-foreground mb-6 max-w-2xl text-base leading-relaxed">
+      Independent investigative reporting, public-interest journalism, daily market rates,
+      and commentary covering Pakistan and global affairs. Our primary newsroom publishes
+      in Urdu — switch anytime for full breaking coverage, video reports, and opinion columns.
+    </p>
+    <div class="flex flex-wrap items-center gap-3">
+      <a
+        href="/"
+        lang="ur"
+        dir="rtl"
+        class="bg-accent text-accent-foreground inline-flex min-h-11 items-center rounded-xl px-5 py-2 text-sm font-semibold hover:opacity-90"
+      >
+        اردو ایڈیشن پڑھیں
+      </a>
+      {
+        ytHref && (
+          <a
+            href={ytHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-11 items-center rounded-xl bg-[#cc0000] px-5 py-2 text-sm font-semibold text-white hover:opacity-90"
+          >
+            Subscribe on YouTube
+          </a>
+        )
+      }
+      {
+        waHref && (
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-11 items-center rounded-xl bg-[#15803d] px-5 py-2 text-sm font-semibold text-white hover:opacity-90"
+          >
+            WhatsApp Channel
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <div class="grid gap-8 lg:grid-cols-3">
+    <!-- Recent Reports (from live posts collection) -->
+    <section class="lg:col-span-2" aria-labelledby="en-latest-heading">
+      <div class="border-border mb-4 flex items-center justify-between border-b pb-2">
+        <h2 id="en-latest-heading" class="text-xl font-bold">
+          Latest Newsroom Reports
+        </h2>
+        <a href="/posts/" class="text-accent text-xs font-semibold hover:underline">
+          View all in Urdu →
+        </a>
+      </div>
+
+      <div class="divide-border divide-y">
+        {
+          recentPosts.map(post => {
+            const href = getPostUrl(post.id, post.filePath, "ur");
+            const dateStr = new Intl.DateTimeFormat("en-PK", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            }).format(post.data.updatedDate ?? post.data.publishDate);
+            return (
+              <article class="py-4">
+                <div class="text-muted-foreground mb-1 flex flex-wrap items-center gap-2 text-xs">
+                  <span class="text-accent font-semibold uppercase">
+                    {post.data.section}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <time datetime={(post.data.updatedDate ?? post.data.publishDate).toISOString()}>
+                    {dateStr}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <span>Urdu</span>
+                </div>
+                <h3 class="text-lg leading-relaxed font-semibold" dir="rtl" lang="ur">
+                  <a href={href} class="hover:text-accent transition-colors">
+                    {post.data.title}
+                  </a>
+                </h3>
+                <p class="text-muted-foreground mt-1 text-sm leading-relaxed" dir="rtl" lang="ur">
+                  {post.data.description}
+                </p>
+                <a
+                  href={href}
+                  class="text-accent mt-2 inline-block text-xs font-semibold hover:underline"
+                >
+                  Read full report in Urdu →
+                </a>
+              </article>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <!-- Live Market Rates Sidebar (from src/data/rates.json) -->
+    <aside aria-labelledby="en-rates-heading" class="space-y-6">
+      <div class="border-border bg-muted/20 rounded-2xl border p-5">
+        <div class="border-border mb-3 flex items-center justify-between border-b pb-2">
+          <h2 id="en-rates-heading" class="text-base font-bold">
+            Daily Pakistan Rates
+          </h2>
+          <span class="text-muted-foreground text-xs">{ratesData.lastUpdated}</span>
+        </div>
+
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-muted-foreground">Gold (24K / Tola)</span>
+            <strong class="tabular-nums">
+              PKR {ratesData.gold.perTola24k.toLocaleString("en-US")}
+            </strong>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-muted-foreground">Gold (24K / 10g)</span>
+            <strong class="tabular-nums">
+              PKR {ratesData.gold.per10Gram24k.toLocaleString("en-US")}
+            </strong>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-muted-foreground">Petrol (per Liter)</span>
+            <strong class="tabular-nums">
+              PKR {ratesData.fuel.petrolPerLiter.toFixed(2)}
+            </strong>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-muted-foreground">Diesel (per Liter)</span>
+            <strong class="tabular-nums">
+              PKR {ratesData.fuel.dieselPerLiter.toFixed(2)}
+            </strong>
+          </div>
+        </div>
+
+        <h3 class="border-border mt-4 mb-2 border-t pt-3 text-xs font-bold tracking-wider uppercase">
+          Currency Exchange (PKR)
+        </h3>
+        <div class="space-y-2 text-sm">
+          {
+            ratesData.currencies.map(curr => (
+              <div class="flex items-center justify-between">
+                <span class="text-muted-foreground">
+                  {currencyNamesEn[curr.code] ?? curr.code} ({curr.code})
+                </span>
+                <strong class="tabular-nums">{curr.ratePkr.toFixed(2)}</strong>
+              </div>
+            ))
+          }
+        </div>
+        <p class="text-muted-foreground mt-4 text-[11px] leading-relaxed">
+          Reference rates updated manually via newsroom desk. Verify official bank or market prices before transactions.
+        </p>
+      </div>
+
+      <div class="border-border rounded-2xl border p-5">
+        <h2 class="mb-2 text-base font-bold">Quick Links</h2>
+        <ul class="space-y-2 text-sm">
+          <li>
+            <a href="/videos/" class="text-accent hover:underline">Video Reports (Urdu)</a>
+          </li>
+          <li>
+            <a href="/gallery/" class="text-accent hover:underline">Photo Gallery</a>
+          </li>
+          <li>
+            <a href="/prize-bonds/" class="text-accent hover:underline">Prize Bond Schedule</a>
+          </li>
+          <li>
+            <a href="/en/about/" class="text-accent hover:underline">About the Newsroom</a>
+          </li>
+          <li>
+            <a href="/en/contact/" class="text-accent hover:underline">Contact & News Tips</a>
+          </li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</EnglishShell>

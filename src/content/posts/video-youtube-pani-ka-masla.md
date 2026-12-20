@@ -1,18 +1,21 @@
 ---
 title: "شہری پانی کا بحران: خصوصی ویڈیو رپورٹ"
 description: "بڑے شہروں میں پینے کے صاف پانی کی قلت، زیرِ زمین پانی کی گرتی سطح اور متبادل حل پر یوٹیوب دستاویزی رپورٹ۔"
-pubDatetime: 2026-12-08T14:00:00Z
+publishDate: 2026-12-08T14:00:00Z
+section: "videos"
 tags:
   - ویڈیو رپورٹ
   - ماحولیات
   - شہری مسائل
+author: "shabir-ahmed"
+coverImage: "/images/video-newsroom.jpg"
+coverImageAlt: "شہری پانی کے بحران پر یوٹیوب خصوصی ویڈیو رپورٹ"
+featured: true
+breaking: false
+draft: false
 type: video
 platform: youtube
 videoUrl: "https://www.youtube.com/watch?v=example-water-report"
-thumbnail: "/images/video-newsroom.jpg"
-thumbnailAlt: "شہری پانی کے بحران پر یوٹیوب خصوصی ویڈیو رپورٹ"
-featured: true
-draft: false
 ---
 
 اس خصوصی ویڈیو رپورٹ میں ملک کے بڑے شہری مراکز میں پینے کے صاف پانی کی فراہمی اور زیرِ زمین پانی کے تیزی سے گرتے ہوئے معیار کا تفصیلی جائزہ پیش کیا گیا ہے۔

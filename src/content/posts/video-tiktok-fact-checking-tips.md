@@ -1,17 +1,20 @@
 ---
 title: "سوشل میڈیا پر جعلی خبر پہچاننے کے 3 آسان طریقے"
 description: "وائرل ویڈیوز اور تصاویر کی اصل تاریخ، مقام اور ماخذ کی جانچ کے لیے مختصر اور کارآمد ٹک ٹاک رہنما ویڈیو۔"
-pubDatetime: 2026-10-25T12:00:00Z
+publishDate: 2026-10-25T12:00:00Z
+section: "technology"
 tags:
   - فیکٹ چیکنگ
   - ڈیجیٹل میڈیا
+author: "shabir-ahmed"
+coverImage: "/images/video-interview.jpg"
+coverImageAlt: "سوشل میڈیا پر فیکٹ چیکنگ کے تین بنیادی اصول ٹک ٹاک ویڈیو"
+featured: false
+breaking: false
+draft: false
 type: video
 platform: tiktok
 videoUrl: "https://www.tiktok.com/@examplejournalist/video/7000000000000000001"
-thumbnail: "/images/video-interview.jpg"
-thumbnailAlt: "سوشل میڈیا پر فیکٹ چیکنگ کے تین بنیادی اصول ٹک ٹاک ویڈیو"
-featured: false
-draft: false
 ---
 
 سوشل میڈیا پر ہر وائرل کلپ یا تصویر حال ہی کا واقعہ نہیں ہوتی۔ اس مختصر ٹک ٹاک ویڈیو میں چند سیکنڈ میں خبر کی صداقت پرکھنے کے تین آسان طریقے بیان کیے گئے ہیں۔

@@ -39,7 +39,7 @@ export function getTypeLabel(type?: PostData["type"]): string {
 }
 
 export function getThumbnailSrc(
-  thumbnail?: PostData["thumbnail"]
+  thumbnail?: PostData["coverImage"]
 ): string | undefined {
   if (!thumbnail) return undefined;
   return typeof thumbnail === "string" ? thumbnail : thumbnail.src;
@@ -82,7 +82,7 @@ export function getYouTubeThumbnailUrl(videoId: string): string {
 }
 
 export function getVideoThumbnailSrc(
-  thumbnail?: PostData["thumbnail"],
+  thumbnail?: PostData["coverImage"],
   platform?: PostData["platform"],
   videoUrl?: string
 ): string | undefined {

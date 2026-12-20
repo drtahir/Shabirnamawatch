@@ -1,0 +1,57 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import VideosDirectory, {
+  type VideoCategorySummary,
+} from "@/components/VideosDirectory.astro";
+import { slugifyStr } from "@/utils/slugify";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const allVideos = (await getCollection("videos")).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime()
+  );
+
+  const categoryMap = new Map<string, VideoCategorySummary>();
+  for (const video of allVideos) {
+    const slug = slugifyStr(video.data.category);
+    const existing = categoryMap.get(slug);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      categoryMap.set(slug, {
+        name: video.data.category,
+        slug,
+        count: 1,
+      });
+    }
+  }
+  const categories = Array.from(categoryMap.values());
+
+  return categories.flatMap(category => {
+    const filtered = allVideos.filter(
+      video => slugifyStr(video.data.category) === category.slug
+    );
+    return paginate(filtered, {
+      params: { category: category.slug },
+      pageSize: 4,
+      props: {
+        categories,
+        totalCount: allVideos.length,
+        activeCategory: {
+          name: category.name,
+          slug: category.slug,
+        },
+      },
+    });
+  });
+}) satisfies GetStaticPaths;
+
+const { page, categories, totalCount, activeCategory } = Astro.props;
+---
+
+<VideosDirectory
+  page={page}
+  categories={categories}
+  totalCount={totalCount}
+  activeCategory={activeCategory}
+/>

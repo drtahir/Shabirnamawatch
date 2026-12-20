@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>ایڈمن پینل — Shabir Naama Watch</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Urdu-friendly RTL & Nastaliq typography for Sveltia CMS editor & preview */
+      body {
+        font-family: "Noto Nastaliq Urdu", system-ui, -apple-system, sans-serif;
+      }
+
+      /* Apply comfortable RTL editing to text fields and rich-text markdown editor */
+      textarea,
+      [contenteditable="true"],
+      .cm-content,
+      input[type="text"],
+      input[type="search"] {
+        direction: rtl;
+        text-align: start;
+        line-height: 1.9;
+      }
+
+      /* Keep technical fields readable left-to-right */
+      input[type="url"],
+      input[type="email"],
+      input[type="tel"],
+      input[type="number"],
+      input[type="color"],
+      input[name*="slug"],
+      input[name*="Slug"],
+      input[name*="youtubeId"],
+      input[name*="code"],
+      input[name*="Code"],
+      input[name*="Id"] {
+        direction: ltr;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sveltia CMS (mobile-first, drop-in compatible with Decap CMS config.yml) -->
+    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+  </body>
+</html>

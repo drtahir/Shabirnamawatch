@@ -1,0 +1,95 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import ArticleCard from "@/components/ArticleCard.astro";
+import YouTubeEmbed from "@/components/YouTubeEmbed.astro";
+import YouTubeSubscribeButton from "@/components/YouTubeSubscribeButton.astro";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import type { ArticleCardItem } from "@/utils/articleCard";
+
+export interface VideoStripItem {
+  id: string;
+  title: string;
+  videoUrl: string;
+  thumbnailSrc?: string;
+  thumbnailAlt?: string;
+  dateText: string;
+  href: string;
+}
+
+type Props = {
+  videos: VideoStripItem[];
+  locale: string;
+};
+
+const { videos, locale } = Astro.props;
+const videosPageHref = getRelativeLocaleUrl(locale, "videos");
+
+const videoCards: Array<{ raw: VideoStripItem; card: ArticleCardItem }> =
+  videos.slice(0, 4).map(v => ({
+    raw: v,
+    card: {
+      id: v.id,
+      title: v.title,
+      href: v.href,
+      kicker: "یوٹیوب",
+      timestamp: v.dateText,
+      platform: "youtube",
+      type: "video",
+      externalVideoUrl: v.videoUrl,
+    },
+  }));
+---
+
+<section
+  id="video-strip"
+  aria-labelledby="video-strip-heading"
+  class="border-border border-t py-8 sm:py-10"
+>
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2
+        id="video-strip-heading"
+        class="text-foreground py-1 text-2xl leading-[1.8] font-bold"
+      >
+        ویڈیو اسٹوڈیو
+      </h2>
+      <p class="text-muted-foreground text-sm leading-[1.9]">
+        یوٹیوب ویڈیو رپورٹس اور مکالمے — ویڈیو چلانے کے لیے تصویر پر کلک کریں
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <YouTubeSubscribeButton size="sm" />
+      <a
+        href={videosPageHref}
+        class="text-accent hover:underline inline-flex items-center gap-1.5 text-sm leading-[1.8] font-semibold"
+      >
+        <span>تمام ویڈیوز دیکھیں</span>
+        <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      videoCards.map(({ raw, card }) => (
+        <ArticleCard
+          item={card}
+          variant="medium"
+          layout="vertical"
+          headingTag="h3"
+          showSummary={false}
+          showActions={false}
+        >
+          <YouTubeEmbed
+            slot="media"
+            videoUrl={raw.videoUrl}
+            title={raw.title}
+            thumbnailSrc={raw.thumbnailSrc}
+            thumbnailAlt={raw.thumbnailAlt}
+          />
+        </ArticleCard>
+      ))
+    }
+  </div>
+</section>

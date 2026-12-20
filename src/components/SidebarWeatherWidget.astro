@@ -1,0 +1,369 @@
+---
+import { PORTAL_CITIES } from "@/utils/widgetClient";
+import config from "@/config";
+
+const { provider, customEndpoint, defaultCity } = config.widgets.weather;
+const initialCity =
+  PORTAL_CITIES.find(c => c.slug === defaultCity)?.slug ?? "buner";
+---
+
+<section
+  id="weather-widget"
+  aria-labelledby="weather-widget-heading"
+  data-weather-provider={provider}
+  data-weather-custom-endpoint={customEndpoint}
+  data-weather-default-city={initialCity}
+  class="border-border rounded-xl border p-5"
+>
+  <div class="border-accent mb-4 flex items-center justify-between gap-2 border-b-2 pb-2">
+    <h2
+      id="weather-widget-heading"
+      class="text-foreground py-0.5 text-xl leading-[1.8] font-bold"
+    >
+      موسم کا حال
+    </h2>
+
+    <label for="weather-city-select" class="sr-only">شہر منتخب کریں</label>
+    <select
+      id="weather-city-select"
+      class="border-border bg-background text-foreground focus:border-accent min-h-9 rounded-lg border px-2.5 py-1 text-xs leading-[1.8] font-medium focus:outline-none"
+    >
+      {
+        PORTAL_CITIES.map(city => (
+          <option value={city.slug} selected={city.slug === initialCity}>
+            {city.nameUr}
+          </option>
+        ))
+      }
+    </select>
+  </div>
+
+  <!-- Deferred Display Body -->
+  <div id="weather-widget-body" aria-live="polite" class="min-h-24">
+    <p class="text-muted-foreground text-sm leading-[2]">
+      موسم کی تازہ صورتحال لوڈ کی جا رہی ہے...
+    </p>
+  </div>
+
+  <!-- Visible Last Updated Note & Refresh -->
+  <div
+    class="border-border text-muted-foreground mt-4 flex items-center justify-between gap-2 border-t pt-3 text-xs leading-[1.8]"
+  >
+    <span id="weather-last-updated">آخری اپڈیٹ: انتظار کریں</span>
+    <button
+      id="weather-refresh-btn"
+      type="button"
+      class="text-accent hover:underline font-semibold whitespace-nowrap"
+    >
+      تازہ کریں
+    </button>
+  </div>
+</section>
+
+<script>
+  import {
+    PORTAL_CITIES,
+    formatUpdatedTimeUr,
+    getSavedPreference,
+    readWidgetCache,
+    savePreference,
+    scheduleWhenVisible,
+    wmoCodeToUrdu,
+    writeWidgetCache,
+    type PortalCity,
+  } from "@/utils/widgetClient";
+
+  interface NormalizedWeather {
+    cityUr: string;
+    tempC: number;
+    feelsLikeC: number;
+    humidity: number;
+    windKmh: number;
+    conditionUr: string;
+    icon: "sun" | "partly" | "cloud" | "fog" | "rain" | "storm" | "snow";
+  }
+
+  function getWeatherSvg(icon: NormalizedWeather["icon"]): string {
+    switch (icon) {
+      case "sun":
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-accent size-10 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      case "rain":
+      case "storm":
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-accent size-10 shrink-0" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2M12 19v2M16 19v2"/></svg>';
+      case "cloud":
+      case "fog":
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-accent size-10 shrink-0" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
+      default:
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-accent size-10 shrink-0" aria-hidden="true"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>';
+    }
+  }
+
+  function translateWttrCondition(desc: string): {
+    label: string;
+    icon: NormalizedWeather["icon"];
+  } {
+    const lower = desc.toLowerCase();
+    if (lower.includes("thunder") || lower.includes("storm")) {
+      return { label: "گرج چمک کے ساتھ بارش", icon: "storm" };
+    }
+    if (lower.includes("rain") || lower.includes("drizzle") || lower.includes("shower")) {
+      return { label: "بارش", icon: "rain" };
+    }
+    if (lower.includes("fog") || lower.includes("mist") || lower.includes("haze")) {
+      return { label: "دھند / کہرا", icon: "fog" };
+    }
+    if (lower.includes("snow")) {
+      return { label: "برفباری", icon: "snow" };
+    }
+    if (lower.includes("overcast") || lower.includes("cloud")) {
+      return { label: "ابر آلود", icon: "cloud" };
+    }
+    if (lower.includes("partly")) {
+      return { label: "جزوی ابر آلود", icon: "partly" };
+    }
+    if (lower.includes("clear") || lower.includes("sunny")) {
+      return { label: "صاف آسمان", icon: "sun" };
+    }
+    return { label: "معتدل موسم", icon: "partly" };
+  }
+
+  async function fetchWeatherByProvider(
+    provider: string,
+    customEndpoint: string,
+    city: PortalCity
+  ): Promise<NormalizedWeather> {
+    const signal = AbortSignal.timeout(7000);
+
+    if (provider === "wttr") {
+      const res = await fetch(
+        `https://wttr.in/${encodeURIComponent(city.nameEn)}?format=j1`,
+        { signal }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = (await res.json()) as {
+        current_condition?: Array<{
+          temp_C?: string;
+          FeelsLikeC?: string;
+          humidity?: string;
+          windspeedKmph?: string;
+          weatherDesc?: Array<{ value?: string }>;
+        }>;
+      };
+      const cur = json.current_condition?.[0];
+      if (!cur) throw new Error("Empty wttr payload");
+      const mapped = translateWttrCondition(cur.weatherDesc?.[0]?.value ?? "");
+      return {
+        cityUr: city.nameUr,
+        tempC: Math.round(Number(cur.temp_C ?? 0)),
+        feelsLikeC: Math.round(Number(cur.FeelsLikeC ?? cur.temp_C ?? 0)),
+        humidity: Math.round(Number(cur.humidity ?? 0)),
+        windKmh: Math.round(Number(cur.windspeedKmph ?? 0)),
+        conditionUr: mapped.label,
+        icon: mapped.icon,
+      };
+    }
+
+    if (provider === "custom" && customEndpoint.trim() !== "") {
+      const url = customEndpoint
+        .replace("{lat}", String(city.lat))
+        .replace("{lon}", String(city.lon))
+        .replace("{city}", encodeURIComponent(city.nameEn));
+      const res = await fetch(url, { signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = (await res.json()) as Record<string, unknown>;
+      const code = Number(json.weather_code ?? json.code ?? 1);
+      const mapped = wmoCodeToUrdu(code);
+      return {
+        cityUr: city.nameUr,
+        tempC: Math.round(Number(json.temperature_2m ?? json.temp ?? 20)),
+        feelsLikeC: Math.round(Number(json.apparent_temperature ?? json.feelsLike ?? 20)),
+        humidity: Math.round(Number(json.relative_humidity_2m ?? json.humidity ?? 50)),
+        windKmh: Math.round(Number(json.wind_speed_10m ?? json.wind ?? 10)),
+        conditionUr:
+          typeof json.conditionUr === "string" ? json.conditionUr : mapped.label,
+        icon: mapped.icon,
+      };
+    }
+
+    // Default free CORS provider: Open-Meteo
+    const openMeteoUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FKarachi`;
+    const res = await fetch(openMeteoUrl, { signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = (await res.json()) as {
+      current?: {
+        temperature_2m?: number;
+        apparent_temperature?: number;
+        relative_humidity_2m?: number;
+        weather_code?: number;
+        wind_speed_10m?: number;
+      };
+    };
+    const cur = json.current;
+    if (!cur) throw new Error("Missing current weather");
+    const mapped = wmoCodeToUrdu(Number(cur.weather_code ?? 0));
+    return {
+      cityUr: city.nameUr,
+      tempC: Math.round(Number(cur.temperature_2m ?? 0)),
+      feelsLikeC: Math.round(Number(cur.apparent_temperature ?? 0)),
+      humidity: Math.round(Number(cur.relative_humidity_2m ?? 0)),
+      windKmh: Math.round(Number(cur.wind_speed_10m ?? 0)),
+      conditionUr: mapped.label,
+      icon: mapped.icon,
+    };
+  }
+
+  function renderWeather(
+    bodyEl: HTMLElement,
+    updatedEl: HTMLElement | null,
+    data: NormalizedWeather,
+    timestamp: number,
+    staleNote = false
+  ) {
+    bodyEl.innerHTML = "";
+
+    const topRow = document.createElement("div");
+    topRow.className = "flex items-center justify-between gap-4";
+
+    const tempWrap = document.createElement("div");
+    const tempVal = document.createElement("div");
+    tempVal.className = "text-foreground tabular-nums text-3xl leading-[1.3] font-bold";
+    tempVal.textContent = `${data.tempC}°C`;
+
+    const cond = document.createElement("div");
+    cond.className = "text-foreground mt-1 text-sm leading-[1.8] font-medium";
+    cond.textContent = `${data.cityUr} — ${data.conditionUr}`;
+
+    tempWrap.append(tempVal, cond);
+
+    const iconWrap = document.createElement("div");
+    iconWrap.innerHTML = getWeatherSvg(data.icon);
+
+    topRow.append(tempWrap, iconWrap);
+
+    const metrics = document.createElement("dl");
+    metrics.className =
+      "border-border mt-4 grid grid-cols-3 gap-2 border-t pt-3 text-xs leading-[1.8]";
+
+    const items: Array<[string, string]> = [
+      ["محسوس درجہ", `${data.feelsLikeC}°C`],
+      ["نمی", `${data.humidity}%`],
+      ["ہوا", `${data.windKmh} کلومیٹر`],
+    ];
+    for (const [label, value] of items) {
+      const item = document.createElement("div");
+      const dt = document.createElement("dt");
+      dt.className = "text-muted-foreground";
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      dd.className = "text-foreground tabular-nums font-semibold";
+      dd.textContent = value;
+      item.append(dt, dd);
+      metrics.append(item);
+    }
+
+    bodyEl.append(topRow, metrics);
+    if (updatedEl) {
+      const timeStr = formatUpdatedTimeUr(timestamp);
+      updatedEl.textContent = staleNote
+        ? `آخری اپڈیٹ: ${timeStr} (محفوظ شدہ)`
+        : `آخری اپڈیٹ: ${timeStr}`;
+    }
+  }
+
+  function renderWeatherFallback(
+    bodyEl: HTMLElement,
+    updatedEl: HTMLElement | null,
+    cityUr: string,
+    onRetry: () => void
+  ) {
+    bodyEl.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "bg-muted/40 rounded-lg p-3.5 text-sm leading-[1.9]";
+    const msg = document.createElement("p");
+    msg.className = "text-foreground font-medium";
+    msg.textContent = `${cityUr} کے موسم کی تازہ معلومات فی الحال دستیاب نہیں ہو سکیں۔`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "text-accent hover:underline mt-2 text-xs font-semibold";
+    btn.textContent = "دوبارہ کوشش کریں";
+    btn.addEventListener("click", onRetry);
+    box.append(msg, btn);
+    bodyEl.append(box);
+    if (updatedEl) {
+      updatedEl.textContent = `آخری اپڈیٹ: ${formatUpdatedTimeUr(Date.now())} (ناکام)`;
+    }
+  }
+
+  function initWeatherWidget() {
+    const root = document.getElementById("weather-widget");
+    const select = document.getElementById(
+      "weather-city-select"
+    ) as HTMLSelectElement | null;
+    const bodyEl = document.getElementById("weather-widget-body");
+    const updatedEl = document.getElementById("weather-last-updated");
+    const refreshBtn = document.getElementById("weather-refresh-btn");
+
+    if (!root || !select || !bodyEl || root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+
+    const provider = root.dataset.weatherProvider ?? "open-meteo";
+    const customEndpoint = root.dataset.weatherCustomEndpoint ?? "";
+    const defaultCity = root.dataset.weatherDefaultCity ?? "buner";
+    const prefKey = "shabir_pref_weather_city";
+
+    const savedCity = getSavedPreference(prefKey, defaultCity);
+    if (PORTAL_CITIES.some(c => c.slug === savedCity)) {
+      select.value = savedCity;
+    }
+
+    async function loadCityWeather(forceRefresh = false) {
+      const city =
+        PORTAL_CITIES.find(c => c.slug === select!.value) ?? PORTAL_CITIES[2];
+      const cacheKey = `shabir_weather_${provider}_${city.slug}`;
+      const cached = readWidgetCache<NormalizedWeather>(cacheKey);
+
+      if (!forceRefresh && cached?.isFresh) {
+        renderWeather(bodyEl!, updatedEl, cached.data, cached.timestamp, false);
+        return;
+      }
+
+      if (cached) {
+        renderWeather(bodyEl!, updatedEl, cached.data, cached.timestamp, true);
+      }
+
+      try {
+        const fresh = await fetchWeatherByProvider(
+          provider,
+          customEndpoint,
+          city
+        );
+        const ts = writeWidgetCache(cacheKey, fresh);
+        renderWeather(bodyEl!, updatedEl, fresh, ts, false);
+      } catch {
+        if (cached) {
+          renderWeather(bodyEl!, updatedEl, cached.data, cached.timestamp, true);
+        } else {
+          renderWeatherFallback(bodyEl!, updatedEl, city.nameUr, () => {
+            void loadCityWeather(true);
+          });
+        }
+      }
+    }
+
+    select.addEventListener("change", () => {
+      savePreference(prefKey, select.value);
+      void loadCityWeather(false);
+    });
+
+    refreshBtn?.addEventListener("click", () => {
+      void loadCityWeather(true);
+    });
+
+    scheduleWhenVisible(root, () => {
+      void loadCityWeather(false);
+    });
+  }
+
+  initWeatherWidget();
+  document.addEventListener("astro:page-load", initWeatherWidget);
+</script>

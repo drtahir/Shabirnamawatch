@@ -1,0 +1,186 @@
+---
+import type { PortalBreakingItem } from "@/data/portalHome";
+
+type Props = {
+  items: PortalBreakingItem[];
+};
+
+const { items } = Astro.props;
+---
+
+<section
+  aria-label="بریکنگ نیوز"
+  class="bg-ticker-bg text-ticker-text border-border border-b"
+>
+  <div class="portal-container">
+    <div
+      id="breaking-ticker-root"
+      class="flex items-stretch gap-3 py-1.5"
+    >
+      <!-- Static Broadcast Label (No decorative pulsing dots) -->
+      <div
+        class="border-ticker-text/25 flex shrink-0 items-center gap-2 border-e pe-3"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="size-4 shrink-0"
+          aria-hidden="true"
+        >
+          <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+        </svg>
+        <span class="text-xs leading-[1.8] font-bold whitespace-nowrap sm:text-sm">
+          بریکنگ نیوز
+        </span>
+      </div>
+
+      <!-- RTL Marquee Viewport -->
+      <div
+        class="ticker-viewport min-w-0 flex-1 overflow-hidden"
+        dir="rtl"
+      >
+        <div class="ticker-track flex w-max items-center">
+          <ul class="ticker-group flex shrink-0 items-center gap-6 pe-6">
+            {
+              items.map(item => (
+                <li class="flex shrink-0 items-center gap-3 py-0.5 whitespace-nowrap">
+                  <span class="text-ticker-text/75 text-xs leading-[1.8] font-semibold">
+                    [{item.sectionName}]
+                  </span>
+                  <a
+                    href={item.href}
+                    class="text-ticker-text hover:underline text-sm leading-[1.9] font-medium underline-offset-4 focus-visible:outline-white"
+                  >
+                    {item.title}
+                  </a>
+                  <span aria-hidden="true" class="text-ticker-text/45">
+                    ◆
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <ul
+            aria-hidden="true"
+            class="ticker-clone flex shrink-0 items-center gap-6 pe-6"
+          >
+            {
+              items.map(item => (
+                <li class="flex shrink-0 items-center gap-3 py-0.5 whitespace-nowrap">
+                  <span class="text-ticker-text/75 text-xs leading-[1.8] font-semibold">
+                    [{item.sectionName}]
+                  </span>
+                  <a
+                    href={item.href}
+                    tabindex="-1"
+                    class="text-ticker-text hover:underline text-sm leading-[1.9] font-medium underline-offset-4"
+                  >
+                    {item.title}
+                  </a>
+                  <span aria-hidden="true" class="text-ticker-text/45">
+                    ◆
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <!-- Accessible Pause / Resume Button -->
+      <button
+        id="breaking-ticker-toggle"
+        type="button"
+        aria-pressed="false"
+        aria-label="بریکنگ نیوز پٹی روکیں"
+        title="بریکنگ نیوز پٹی روکیں / چلائیں"
+        class="border-ticker-text/30 hover:bg-ticker-text/15 inline-flex min-h-9 shrink-0 items-center justify-center rounded-md border px-2.5 text-xs leading-[1.6] font-medium transition-colors"
+      >
+        <span data-ticker-pause-label>توقف</span>
+        <span data-ticker-play-label class="hidden">چلائیں</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  @keyframes portal-rtl-marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(50%);
+    }
+  }
+
+  .ticker-track {
+    animation: portal-rtl-marquee 42s linear infinite;
+    will-change: transform;
+  }
+
+  .ticker-viewport:hover .ticker-track,
+  .ticker-viewport:focus-within .ticker-track,
+  #breaking-ticker-root.is-paused .ticker-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+      animation: none;
+      transform: none;
+      width: auto;
+    }
+
+    .ticker-group {
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      padding-inline-end: 0;
+    }
+
+    .ticker-group li {
+      white-space: normal;
+    }
+
+    .ticker-clone {
+      display: none;
+    }
+
+    #breaking-ticker-toggle {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  function initBreakingTicker() {
+    const root = document.getElementById("breaking-ticker-root");
+    const btn = document.getElementById(
+      "breaking-ticker-toggle"
+    ) as HTMLButtonElement | null;
+    if (!root || !btn || btn.dataset.bound === "true") return;
+
+    btn.dataset.bound = "true";
+    const pauseLabel = btn.querySelector("[data-ticker-pause-label]");
+    const playLabel = btn.querySelector("[data-ticker-play-label]");
+
+    btn.addEventListener("click", () => {
+      const paused = root.classList.toggle("is-paused");
+      btn.setAttribute("aria-pressed", paused ? "true" : "false");
+      btn.setAttribute(
+        "aria-label",
+        paused ? "بریکنگ نیوز پٹی چلائیں" : "بریکنگ نیوز پٹی روکیں"
+      );
+      pauseLabel?.classList.toggle("hidden", paused);
+      playLabel?.classList.toggle("hidden", !paused);
+    });
+  }
+
+  initBreakingTicker();
+  document.addEventListener("astro:page-load", initBreakingTicker);
+</script>

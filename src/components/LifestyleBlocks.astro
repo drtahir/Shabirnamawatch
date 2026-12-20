@@ -1,0 +1,174 @@
+---
+import lifestyleData from "@/data/lifestyle.json";
+
+const { heading, subheading, poetry, recipes, islam, horoscope } =
+  lifestyleData;
+const coupletLines = poetry.couplet.split("\n").filter(Boolean);
+const defaultSign = horoscope.signs[0];
+---
+
+<section
+  id="lifestyle-blocks"
+  aria-labelledby="lifestyle-blocks-heading"
+  class="border-border border-t py-8 sm:py-10"
+>
+  <div class="border-border mb-6 border-b pb-3">
+    <h2
+      id="lifestyle-blocks-heading"
+      class="text-foreground py-0.5 text-2xl leading-[1.8] font-bold"
+    >
+      {heading || "ادب، ذائقہ اور روزمرہ زندگی"}
+    </h2>
+    {subheading && (
+      <p class="text-muted-foreground text-sm leading-[1.9]">{subheading}</p>
+    )}
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+    <!-- 1. Poetry Corner (شاعری) -->
+    <article class="border-border bg-muted/20 flex flex-col rounded-xl border p-5 sm:p-6">
+      <div class="border-accent mb-4 flex items-baseline justify-between gap-2 border-b-2 pb-2">
+        <h3 class="text-foreground py-0.5 text-xl leading-[1.8] font-bold">
+          {poetry.title}
+        </h3>
+        <a
+          href={poetry.href}
+          class="text-accent text-xs leading-[1.8] font-semibold hover:underline"
+        >
+          {poetry.linkText}
+        </a>
+      </div>
+
+      <blockquote class="flex-1 space-y-2 py-2 text-center">
+        {coupletLines.map(line => (
+          <p class="text-foreground text-lg leading-[2.2] font-semibold sm:text-xl">
+            {line}
+          </p>
+        ))}
+        <footer class="text-accent pt-2 text-sm leading-[1.8] font-bold">
+          — {poetry.poet}
+        </footer>
+      </blockquote>
+    </article>
+
+    <!-- 2. Islamic Corner (اسلامی گوشہ) -->
+    <article class="border-border bg-muted/20 flex flex-col rounded-xl border p-5 sm:p-6">
+      <div class="border-accent mb-4 flex items-baseline justify-between gap-2 border-b-2 pb-2">
+        <h3 class="text-foreground py-0.5 text-xl leading-[1.8] font-bold">
+          {islam.title}
+        </h3>
+        <a
+          href={islam.href}
+          class="text-accent text-xs leading-[1.8] font-semibold hover:underline"
+        >
+          {islam.linkText}
+        </a>
+      </div>
+
+      <blockquote class="flex-1 space-y-2.5">
+        <p class="text-foreground text-base leading-[2.1] font-semibold sm:text-lg">
+          {islam.quote}
+        </p>
+        <footer class="text-accent text-xs leading-[1.8] font-bold">
+          {islam.source}
+        </footer>
+        {islam.note && (
+          <p class="text-muted-foreground pt-1 text-sm leading-[1.95]">
+            {islam.note}
+          </p>
+        )}
+      </blockquote>
+    </article>
+
+    <!-- 3. Cooking Recipes (پکوان) -->
+    <article class="border-border flex flex-col rounded-xl border p-5 sm:p-6">
+      <div class="border-accent mb-4 flex items-baseline justify-between gap-2 border-b-2 pb-2">
+        <h3 class="text-foreground py-0.5 text-xl leading-[1.8] font-bold">
+          {recipes.title}
+        </h3>
+        <a
+          href={recipes.href}
+          class="text-accent text-xs leading-[1.8] font-semibold hover:underline"
+        >
+          {recipes.linkText}
+        </a>
+      </div>
+
+      <ul class="divide-border flex-1 divide-y">
+        {recipes.items.map(item => (
+          <li class="py-3 first:pt-1 last:pb-1">
+            <a href={item.href} class="group block">
+              <div class="text-foreground group-hover:text-accent text-base leading-[1.85] font-bold transition-colors">
+                {item.name}
+              </div>
+              <div class="text-muted-foreground text-xs leading-[1.8]">
+                {item.meta}
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </article>
+
+    <!-- 4. Daily Horoscope (ستاروں کا حال) -->
+    <article
+      id="horoscope-widget"
+      class="border-border flex flex-col rounded-xl border p-5 sm:p-6"
+    >
+      <div class="border-accent mb-4 flex items-baseline justify-between gap-2 border-b-2 pb-2">
+        <h3 class="text-foreground py-0.5 text-xl leading-[1.8] font-bold">
+          {horoscope.title}
+        </h3>
+        <span class="text-muted-foreground text-xs leading-[1.8]">
+          {horoscope.dateNote}
+        </span>
+      </div>
+
+      <label for="horoscope-sign-select" class="sr-only">
+        اپنا برج منتخب کریں
+      </label>
+      <select
+        id="horoscope-sign-select"
+        class="border-border bg-muted/30 text-foreground focus:border-accent min-h-11 w-full rounded-lg border px-3 py-2 text-sm leading-[1.8] font-semibold focus:outline-none"
+      >
+        {horoscope.signs.map((sign, idx) => (
+          <option
+            value={sign.slug}
+            data-text={sign.text}
+            selected={idx === 0}
+          >
+            {sign.name}
+          </option>
+        ))}
+      </select>
+
+      <div
+        id="horoscope-output"
+        aria-live="polite"
+        class="border-border/70 bg-muted/20 text-foreground mt-4 flex-1 rounded-lg border p-4 text-sm leading-[2.05] sm:text-base"
+      >
+        {defaultSign?.text}
+      </div>
+    </article>
+  </div>
+</section>
+
+<script>
+  function initHoroscopeWidget() {
+    const select = document.getElementById(
+      "horoscope-sign-select"
+    ) as HTMLSelectElement | null;
+    const output = document.getElementById("horoscope-output");
+    if (!select || !output || select.dataset.bound === "true") return;
+
+    select.dataset.bound = "true";
+    select.addEventListener("change", () => {
+      const selected = select.options[select.selectedIndex];
+      const text = selected?.dataset.text ?? "";
+      if (text) output.textContent = text;
+    });
+  }
+
+  initHoroscopeWidget();
+  document.addEventListener("astro:page-load", initHoroscopeWidget);
+</script>

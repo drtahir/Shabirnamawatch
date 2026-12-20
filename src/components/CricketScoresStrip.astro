@@ -1,0 +1,91 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import cricketData from "@/data/cricket.json";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const sportsHref = getRelativeLocaleUrl(locale, "sections/sports");
+const matches = Array.isArray(cricketData.matches)
+  ? cricketData.matches
+  : [];
+---
+
+{
+  matches.length > 0 && (
+    <section
+      aria-labelledby="cricket-scores-heading"
+      class="border-border border-t py-6"
+    >
+      <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2
+            id="cricket-scores-heading"
+            class="text-foreground py-0.5 text-xl leading-[1.8] font-bold sm:text-2xl"
+          >
+            {cricketData.heading || "کھیل اور کرکٹ اپڈیٹس"}
+          </h2>
+          <p class="text-muted-foreground text-xs leading-[1.8]">
+            آخری اپڈیٹ:{" "}
+            <time datetime={cricketData.lastUpdated} dir="ltr" class="tabular-nums">
+              {cricketData.lastUpdated}
+            </time>
+            {cricketData.sourceNote && ` · ${cricketData.sourceNote}`}
+          </p>
+        </div>
+
+        <a
+          href={sportsHref}
+          class="text-accent hover:underline inline-flex items-center gap-1.5 text-sm leading-[1.8] font-semibold"
+        >
+          <span>کھیلوں کا صفحہ</span>
+          <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {matches.map(match => {
+          const isUpcoming = match.status.includes("آئندہ");
+          return (
+            <article class="border-border bg-muted/20 hover:border-accent/60 flex flex-col rounded-xl border p-4 transition-colors">
+              <div class="mb-2.5 flex items-center justify-between gap-2 text-xs leading-[1.7]">
+                <span class="text-muted-foreground truncate font-medium">
+                  {match.series}
+                </span>
+                <span
+                  class:list={[
+                    "shrink-0 rounded px-2 py-0.5 font-bold whitespace-nowrap",
+                    isUpcoming
+                      ? "bg-accent/15 text-accent"
+                      : "bg-foreground/10 text-foreground",
+                  ]}
+                >
+                  {match.status}
+                </span>
+              </div>
+
+              <div class="space-y-1.5 text-sm leading-[1.85]">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-foreground font-bold">{match.teamA}</span>
+                  <span dir="ltr" class="text-foreground tabular-nums font-bold">
+                    {match.scoreA}
+                  </span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-foreground font-bold">{match.teamB}</span>
+                  <span dir="ltr" class="text-foreground tabular-nums font-bold">
+                    {match.scoreB}
+                  </span>
+                </div>
+              </div>
+
+              <p class="border-border/70 text-muted-foreground mt-3 border-t pt-2 text-xs leading-[1.8]">
+                {match.summary}
+              </p>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )
+}

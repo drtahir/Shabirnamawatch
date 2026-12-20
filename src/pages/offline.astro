@@ -1,0 +1,72 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+---
+
+<Layout
+  title={`انٹرنیٹ رابطہ منقطع — ${config.site.title}`}
+  description="آپ اس وقت آف لائن ہیں۔ براہ کرم انٹرنیٹ کنکشن بحال کر کے دوبارہ کوشش کریں۔"
+>
+  <Header />
+  <main id="main-content" class="portal-container flex flex-1 items-center justify-center py-16">
+    <section class="border-border bg-muted/25 mx-auto max-w-lg rounded-2xl border p-8 text-center">
+      <div
+        class="bg-accent/10 text-accent mx-auto mb-5 flex size-16 items-center justify-center rounded-2xl"
+        aria-hidden="true"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="size-8"
+        >
+          <path d="M12 20h.01" />
+          <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+          <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+          <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+          <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+          <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+          <path d="m2 2 20 20" />
+        </svg>
+      </div>
+
+      <h1 class="mb-3 text-2xl leading-[1.8] font-bold sm:text-3xl">
+        انٹرنیٹ رابطہ دستیاب نہیں
+      </h1>
+      <p class="text-muted-foreground mb-6 text-base leading-[2.1]">
+        اس وقت آپ کا انٹرنیٹ منقطع ہے۔ پہلے سے دیکھے گئے صفحات آف لائن دستیاب رہ
+        سکتے ہیں۔ تازہ ترین خبریں پڑھنے کے لیے کنکشن بحال کر کے دوبارہ کوشش کریں۔
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button
+          id="offline-retry-btn"
+          type="button"
+          class="bg-accent text-accent-foreground hover:opacity-90 inline-flex min-h-11 items-center justify-center rounded-xl px-6 py-2 text-sm leading-[1.8] font-semibold transition-opacity"
+        >
+          دوبارہ کوشش کریں
+        </button>
+        <a
+          href="/"
+          class="border-border hover:border-accent hover:text-accent inline-flex min-h-11 items-center justify-center rounded-xl border px-6 py-2 text-sm leading-[1.8] font-semibold transition-colors"
+        >
+          صفحہ اول پر جائیں
+        </a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  const btn = document.getElementById("offline-retry-btn");
+  btn?.addEventListener("click", () => {
+    window.location.reload();
+  });
+</script>

@@ -1,0 +1,737 @@
+# Sveltia CMS Configuration (Decap CMS compatible)
+# Edit the 3 placeholders below before deploying:
+#   repo: [USERNAME/REPO]      -> e.g. yourname/shabirnamawatch
+#   base_url: [OAUTH_PROXY_URL] -> e.g. https://oauth-proxy.yourname.workers.dev
+
+backend:
+  name: github
+  repo: "[USERNAME/REPO]"
+  branch: main
+  base_url: "[OAUTH_PROXY_URL]"
+
+locale: en
+site_url: "https://example.com"
+display_url: "https://example.com"
+
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+slug:
+  encoding: "unicode"
+  clean_accents: false
+
+editor:
+  preview: true
+
+collections:
+  # 1) مضامین و خبریں (Posts)
+  - name: "posts"
+    label: "مضامین و خبریں"
+    label_singular: "مضمون"
+    folder: "src/content/posts"
+    extension: "md"
+    format: "frontmatter"
+    create: true
+    delete: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} — {{publishDate | date('YYYY-MM-DD')}}"
+    sortable_fields: ["publishDate", "updatedDate", "title"]
+    fields:
+      - { label: "عنوان", name: "title", widget: "string", required: true }
+      - {
+          label: "مختصر تفصیل (SEO)",
+          name: "description",
+          widget: "text",
+          required: true,
+        }
+      - {
+          label: "اشاعت کی تاریخ",
+          name: "publishDate",
+          widget: "datetime",
+          required: true,
+        }
+      - {
+          label: "تجدید کی تاریخ",
+          name: "updatedDate",
+          widget: "datetime",
+          required: false,
+        }
+      - label: "شعبہ (Section)"
+        name: "section"
+        widget: "relation"
+        collection: "settings"
+        file: "menu"
+        search_fields: ["sections.*.name", "sections.*.slug"]
+        display_fields: ["sections.*.name"]
+        value_field: "sections.*.slug"
+        default: "pakistan"
+      - {
+          label: "ٹیگز",
+          name: "tags",
+          widget: "list",
+          default: ["عام"],
+          required: false,
+        }
+      - label: "مصنف"
+        name: "author"
+        widget: "relation"
+        collection: "authors"
+        search_fields: ["name"]
+        display_fields: ["name"]
+        value_field: "{{slug}}"
+        default: "shabir-ahmed"
+      - {
+          label: "کور تصویر",
+          name: "coverImage",
+          widget: "image",
+          required: false,
+        }
+      - {
+          label: "کور تصویر کا متبادل متن (Alt)",
+          name: "coverImageAlt",
+          widget: "string",
+          required: false,
+        }
+      - {
+          label: "تصویر کا کریڈٹ",
+          name: "imageCredit",
+          widget: "string",
+          required: false,
+        }
+      - {
+          label: "نمایاں تحریر (Featured)",
+          name: "featured",
+          widget: "boolean",
+          default: false,
+          required: false,
+        }
+      - {
+          label: "بریکنگ نیوز ٹکر میں دکھائیں",
+          name: "breaking",
+          widget: "boolean",
+          default: false,
+          required: false,
+        }
+      - {
+          label: "ڈرافٹ (شائع نہ کریں)",
+          name: "draft",
+          widget: "boolean",
+          default: false,
+          required: false,
+        }
+      - label: "پوسٹ کی قسم"
+        name: "type"
+        widget: "select"
+        options:
+          - { label: "مضمون", value: "article" }
+          - { label: "ویڈیو پوسٹ", value: "video" }
+        default: "article"
+        required: false
+      - label: "ویڈیو پلیٹ فارم (اختیاری)"
+        name: "platform"
+        widget: "select"
+        options:
+          - { label: "کوئی نہیں", value: "none" }
+          - { label: "یوٹیوب", value: "youtube" }
+          - { label: "فیس بک", value: "facebook" }
+          - { label: "ٹک ٹاک", value: "tiktok" }
+        default: "none"
+        required: false
+      - {
+          label: "ویڈیو لنک (اختیاری)",
+          name: "videoUrl",
+          widget: "string",
+          required: false,
+        }
+      - { label: "مضمون کا متن", name: "body", widget: "markdown" }
+
+  # 2) ویڈیوز (Videos)
+  - name: "videos"
+    label: "ویڈیوز"
+    label_singular: "ویڈیو"
+    folder: "src/content/videos"
+    extension: "md"
+    format: "frontmatter"
+    create: true
+    delete: true
+    summary: "{{title}} — {{category}}"
+    sortable_fields: ["date", "title"]
+    fields:
+      - { label: "عنوان", name: "title", widget: "string", required: true }
+      - { label: "تاریخ", name: "date", widget: "datetime", required: true }
+      - {
+          label: "یوٹیوب ویڈیو آئی ڈی (YouTube ID)",
+          name: "youtubeId",
+          widget: "string",
+          hint: "مثال: dQw4w9WgXcQ (صرف 11 حروف کا ID)",
+          required: true,
+        }
+      - { label: "زمرہ", name: "category", widget: "string", required: true }
+      - {
+          label: "تفصیل",
+          name: "description",
+          widget: "text",
+          required: true,
+        }
+      - {
+          label: "تھمب نیل تصویر (اختیاری)",
+          name: "thumbnail",
+          widget: "image",
+          required: false,
+        }
+
+  # 3) تصویری گیلری (Gallery)
+  - name: "gallery"
+    label: "تصویری گیلری"
+    label_singular: "گیلری"
+    folder: "src/content/gallery"
+    extension: "md"
+    format: "frontmatter"
+    create: true
+    delete: true
+    summary: "{{title}} — {{date | date('YYYY-MM-DD')}}"
+    sortable_fields: ["date", "title"]
+    fields:
+      - { label: "عنوان", name: "title", widget: "string", required: true }
+      - { label: "تاریخ", name: "date", widget: "datetime", required: true }
+      - {
+          label: "مختصر تعارف",
+          name: "description",
+          widget: "text",
+          required: false,
+        }
+      - label: "تصاویر"
+        name: "images"
+        widget: "list"
+        label_singular: "تصویر"
+        min: 1
+        fields:
+          - { label: "تصویر", name: "image", widget: "image", required: true }
+          - {
+              label: "متبادل متن (Alt)",
+              name: "alt",
+              widget: "string",
+              required: false,
+            }
+          - {
+              label: "کیپشن",
+              name: "caption",
+              widget: "text",
+              required: true,
+            }
+          - {
+              label: "تصویر کا کریڈٹ",
+              name: "credit",
+              widget: "string",
+              required: true,
+            }
+
+  # 4) صفحات (Pages)
+  - name: "pages"
+    label: "صفحات"
+    files:
+      - name: "about"
+        label: "تعارف (About)"
+        file: "src/content/pages/about.md"
+        fields:
+          - { label: "عنوان", name: "title", widget: "string" }
+          - { label: "تفصیل", name: "description", widget: "text", required: false }
+          - { label: "متن", name: "body", widget: "markdown" }
+      - name: "contact"
+        label: "رابطہ (Contact)"
+        file: "src/content/pages/contact.md"
+        fields:
+          - { label: "عنوان", name: "title", widget: "string" }
+          - { label: "تفصیل", name: "description", widget: "text", required: false }
+          - { label: "متن", name: "body", widget: "markdown" }
+      - name: "privacy"
+        label: "رازداری کی پالیسی (Privacy)"
+        file: "src/content/pages/privacy.md"
+        fields:
+          - { label: "عنوان", name: "title", widget: "string" }
+          - { label: "تفصیل", name: "description", widget: "text", required: false }
+          - { label: "متن", name: "body", widget: "markdown" }
+      - name: "terms"
+        label: "شرائط و ضوابط (Terms)"
+        file: "src/content/pages/terms.md"
+        fields:
+          - { label: "عنوان", name: "title", widget: "string" }
+          - { label: "تفصیل", name: "description", widget: "text", required: false }
+          - { label: "متن", name: "body", widget: "markdown" }
+      - name: "advertise"
+        label: "ہمارے ساتھ اشتہار دیں (Advertise)"
+        file: "src/content/pages/advertise.md"
+        fields:
+          - { label: "عنوان", name: "title", widget: "string" }
+          - { label: "تفصیل", name: "description", widget: "text", required: false }
+          - { label: "متن", name: "body", widget: "markdown" }
+
+  # 5) مصنفین (Authors)
+  - name: "authors"
+    label: "مصنفین"
+    label_singular: "مصنف"
+    folder: "src/content/authors"
+    extension: "md"
+    format: "frontmatter"
+    create: true
+    delete: true
+    identifier_field: "name"
+    fields:
+      - { label: "نام", name: "name", widget: "string", required: true }
+      - { label: "عہدہ", name: "role", widget: "string", required: true }
+      - { label: "مختصر تعارف", name: "bio", widget: "text", required: true }
+      - { label: "تصویر", name: "photo", widget: "image", required: true }
+      - { label: "ای میل", name: "email", widget: "string", required: false }
+      - {
+          label: "واٹس ایپ نمبر",
+          name: "whatsapp",
+          widget: "string",
+          required: false,
+        }
+      - { label: "مقام", name: "location", widget: "string", required: false }
+
+  # 6) سیٹنگز (Settings JSON files in src/data)
+  - name: "settings"
+    label: "سیٹنگز"
+    files:
+      - name: "site"
+        label: "سائٹ کی معلومات (site.json)"
+        file: "src/data/site.json"
+        fields:
+          - { label: "سائٹ کا نام", name: "name", widget: "string" }
+          - { label: "ٹیگ لائن / تفصیل", name: "tagline", widget: "text" }
+          - { label: "ویب سائٹ URL", name: "url", widget: "string" }
+          - { label: "لوگو تصویر", name: "logo", widget: "image", required: false }
+          - {
+              label: "لوگو متبادل متن",
+              name: "logoAlt",
+              widget: "string",
+              required: false,
+            }
+          - {
+              label: "لوگو کے ساتھ نام دکھائیں",
+              name: "showTextWithLogo",
+              widget: "boolean",
+              default: true,
+            }
+          - {
+              label: "فیوآئیکن (Favicon)",
+              name: "favicon",
+              widget: "image",
+              required: false,
+            }
+          - {
+              label: "ڈیفالٹ OG تصویر",
+              name: "ogImage",
+              widget: "string",
+              required: false,
+            }
+          - {
+              label: "یوٹیوب چینل لنک (سبسکرائب بٹن کے لیے)",
+              name: "youtubeChannelUrl",
+              widget: "string",
+              required: false,
+            }
+          - {
+              label: "واٹس ایپ چینل لنک (جوائن بینر کے لیے)",
+              name: "whatsappChannelUrl",
+              widget: "string",
+              required: false,
+            }
+          - label: "رنگ (Colors)"
+            name: "colors"
+            widget: "object"
+            fields:
+              - { label: "پرائمری رنگ (Primary)", name: "primary", widget: "color" }
+              - { label: "ایکسنٹ رنگ (لائٹ موڈ)", name: "accent", widget: "color" }
+              - {
+                  label: "ایکسنٹ رنگ (ڈارک موڈ)",
+                  name: "accentDark",
+                  widget: "color",
+                }
+              - { label: "پسِ منظر (لائٹ)", name: "background", widget: "color" }
+              - { label: "متن کا رنگ (لائٹ)", name: "foreground", widget: "color" }
+              - { label: "ہلکا پسِ منظر (Muted)", name: "muted", widget: "color" }
+              - {
+                  label: "ثانوی متن (Muted Text)",
+                  name: "mutedForeground",
+                  widget: "color",
+                }
+              - { label: "بارڈر رنگ (لائٹ)", name: "border", widget: "color" }
+              - { label: "پسِ منظر (ڈارک)", name: "backgroundDark", widget: "color" }
+              - { label: "متن کا رنگ (ڈارک)", name: "foregroundDark", widget: "color" }
+              - { label: "ہلکا پسِ منظر (ڈارک)", name: "mutedDark", widget: "color" }
+              - {
+                  label: "ثانوی متن (ڈارک)",
+                  name: "mutedForegroundDark",
+                  widget: "color",
+                }
+              - { label: "بارڈر رنگ (ڈارک)", name: "borderDark", widget: "color" }
+              - { label: "ٹکر پسِ منظر", name: "tickerBg", widget: "color" }
+              - { label: "ٹکر متن رنگ", name: "tickerText", widget: "color" }
+          - { label: "رابطہ ای میل", name: "contactEmail", widget: "string" }
+          - { label: "واٹس ایپ نمبر", name: "whatsapp", widget: "string" }
+          - { label: "شہر / بیورو مقام", name: "location", widget: "string" }
+          - { label: "فوٹر متن", name: "footerText", widget: "string" }
+          - label: "سوشل میڈیا روابط"
+            name: "socials"
+            widget: "list"
+            label_singular: "سوشل لنک"
+            fields:
+              - label: "پلیٹ فارم"
+                name: "name"
+                widget: "select"
+                options:
+                  [
+                    "x",
+                    "facebook",
+                    "linkedin",
+                    "telegram",
+                    "whatsapp",
+                    "mail",
+                    "github",
+                    "instagram",
+                    "youtube",
+                  ]
+              - { label: "لنک (URL)", name: "url", widget: "string" }
+              - { label: "عنوان (Tooltip)", name: "linkTitle", widget: "string" }
+          - label: "گوگل ایڈ سینس آئی ڈیز (محفوظ سیٹنگز)"
+            name: "ads"
+            widget: "object"
+            fields:
+              - {
+                  label: "Publisher ID (ca-pub-...)",
+                  name: "publisherId",
+                  widget: "string",
+                  required: false,
+                }
+              - {
+                  label: "Header Slot ID",
+                  name: "headerSlotId",
+                  widget: "string",
+                  required: false,
+                }
+              - {
+                  label: "Sidebar Slot ID",
+                  name: "sidebarSlotId",
+                  widget: "string",
+                  required: false,
+                }
+              - {
+                  label: "In-Article Slot ID",
+                  name: "inArticleSlotId",
+                  widget: "string",
+                  required: false,
+                }
+          - label: "تبصرے اور پش نوٹیفکیشنز (اختیاری)"
+            name: "engagement"
+            widget: "object"
+            fields:
+              - {
+                  label: "Giscus Repo (owner/repo)",
+                  name: "giscusRepo",
+                  widget: "string",
+                  required: false,
+                }
+              - {
+                  label: "Giscus Repo ID",
+                  name: "giscusRepoId",
+                  widget: "string",
+                  required: false,
+                }
+              - {
+                  label: "Giscus Category",
+                  name: "giscusCategory",
+                  widget: "string",
+                  required: false,
+                }
+              - {
+                  label: "Giscus Category ID",
+                  name: "giscusCategoryId",
+                  widget: "string",
+                  required: false,
+                }
+              - {
+                  label: "Disqus Shortname (اگر Giscus خالی ہو)",
+                  name: "disqusShortname",
+                  widget: "string",
+                  required: false,
+                }
+              - {
+                  label: "OneSignal App ID (UUID)",
+                  name: "oneSignalAppId",
+                  widget: "string",
+                  required: false,
+                }
+
+      - name: "menu"
+        label: "مینو اور شعبہ جات (menu.json)"
+        file: "src/data/menu.json"
+        fields:
+          - label: "شعبہ جات (Sections)"
+            name: "sections"
+            widget: "list"
+            label_singular: "شعبہ"
+            fields:
+              - { label: "نام (اردو)", name: "name", widget: "string" }
+              - { label: "سلگ (URL slug)", name: "slug", widget: "string" }
+              - {
+                  label: "مین مینو میں دکھائیں (ورنہ مزید میں)",
+                  name: "inMainMenu",
+                  widget: "boolean",
+                  default: true,
+                }
+              - {
+                  label: "ہوم پیج پر بلاک دکھائیں",
+                  name: "featuredOnHome",
+                  widget: "boolean",
+                  default: false,
+                }
+              - {
+                  label: "مختصر تفصیل",
+                  name: "description",
+                  widget: "text",
+                  required: false,
+                }
+              - label: "ذیلی زمرہ جات"
+                name: "subCategories"
+                widget: "list"
+                required: false
+                fields:
+                  - { label: "نام", name: "name", widget: "string" }
+                  - { label: "سلگ", name: "slug", widget: "string" }
+              - {
+                  label: "متعلقہ ٹیگز",
+                  name: "matchTags",
+                  widget: "list",
+                  required: false,
+                }
+
+      - name: "homepage"
+        label: "ہوم پیج ترتیب (homepage.json)"
+        file: "src/data/homepage.json"
+        fields:
+          - label: "ہیرو اسٹوری منتخب کریں"
+            name: "heroPostSlug"
+            widget: "relation"
+            collection: "posts"
+            search_fields: ["title"]
+            display_fields: ["title"]
+            value_field: "{{slug}}"
+            required: false
+          - label: "ہوم پیج شعبہ جات بلاکس (ترتیب کے ساتھ)"
+            name: "featuredSections"
+            widget: "list"
+            label_singular: "شعبہ سلگ"
+            field:
+              label: "شعبہ"
+              name: "slug"
+              widget: "relation"
+              collection: "settings"
+              file: "menu"
+              search_fields: ["sections.*.name", "sections.*.slug"]
+              display_fields: ["sections.*.name"]
+              value_field: "sections.*.slug"
+          - label: "بریکنگ نیوز ٹکر آئٹمز"
+            name: "breakingTicker"
+            widget: "list"
+            label_singular: "خبر"
+            fields:
+              - { label: "آئی ڈی", name: "id", widget: "string" }
+              - { label: "سرخی", name: "title", widget: "string" }
+              - { label: "شعبہ نام", name: "sectionName", widget: "string" }
+              - { label: "لنک (URL)", name: "href", widget: "string" }
+
+      - name: "rates"
+        label: "سونا، ڈالر اور پیٹرول نرخ (rates.json)"
+        file: "src/data/rates.json"
+        fields:
+          - {
+              label: "آخری اپڈیٹ کی تاریخ (YYYY-MM-DD)",
+              name: "lastUpdated",
+              widget: "string",
+            }
+          - {
+              label: "ذریعہ نوٹ",
+              name: "sourceNote",
+              widget: "string",
+              required: false,
+            }
+          - label: "سونے کے نرخ"
+            name: "gold"
+            widget: "object"
+            fields:
+              - { label: "فی تولہ 24 قیراط", name: "perTola24k", widget: "number", value_type: "float" }
+              - { label: "فی 10 گرام 24 قیراط", name: "per10Gram24k", widget: "number", value_type: "float" }
+              - { label: "فی تولہ 22 قیراط", name: "perTola22k", widget: "number", value_type: "float" }
+          - label: "ایندھن کے نرخ"
+            name: "fuel"
+            widget: "object"
+            fields:
+              - { label: "پیٹرول فی لیٹر", name: "petrolPerLiter", widget: "number", value_type: "float" }
+              - { label: "ڈیزل فی لیٹر", name: "dieselPerLiter", widget: "number", value_type: "float" }
+          - label: "کرنسی ریٹس"
+            name: "currencies"
+            widget: "list"
+            label_singular: "کرنسی"
+            fields:
+              - { label: "کوڈ (مثال: USD)", name: "code", widget: "string" }
+              - { label: "اردو نام", name: "nameUr", widget: "string" }
+              - { label: "پاکستانی روپے ریٹ", name: "ratePkr", widget: "number", value_type: "float" }
+
+      - name: "columns"
+        label: "کالمز اور اداریہ (columns.json)"
+        file: "src/data/columns.json"
+        fields:
+          - { label: "عنوان", name: "heading", widget: "string" }
+          - { label: "ذیلی وضاحت", name: "subheading", widget: "string", required: false }
+          - label: "کالمز کی فہرست"
+            name: "items"
+            widget: "list"
+            label_singular: "کالم"
+            fields:
+              - { label: "آئی ڈی", name: "id", widget: "string" }
+              - { label: "کالم کا عنوان", name: "title", widget: "string" }
+              - { label: "مختصر اقتباس", name: "excerpt", widget: "text" }
+              - { label: "مصنف کا نام", name: "authorName", widget: "string" }
+              - { label: "مصنف کا عہدہ", name: "authorRole", widget: "string", required: false }
+              - { label: "مصنف کی تصویر", name: "authorPhoto", widget: "image", required: false }
+              - { label: "مصنف صفحہ لنک", name: "authorHref", widget: "string", required: false }
+              - { label: "کالم لنک (URL)", name: "href", widget: "string" }
+              - { label: "تاریخ (YYYY-MM-DD)", name: "date", widget: "string", required: false }
+
+      - name: "regional"
+        label: "شہری و صوبائی خبریں (regional.json)"
+        file: "src/data/regional.json"
+        fields:
+          - { label: "عنوان", name: "heading", widget: "string" }
+          - { label: "ذیلی وضاحت", name: "subheading", widget: "string", required: false }
+          - label: "شہروں کی فہرست"
+            name: "cities"
+            widget: "list"
+            label_singular: "شہر"
+            fields:
+              - { label: "سلگ (مثال: lahore)", name: "slug", widget: "string" }
+              - { label: "شہر کا نام", name: "name", widget: "string" }
+              - { label: "صوبہ / خطہ", name: "province", widget: "string", required: false }
+              - label: "مقامی سرخیاں"
+                name: "items"
+                widget: "list"
+                label_singular: "خبر"
+                fields:
+                  - { label: "سرخی", name: "title", widget: "string" }
+                  - { label: "وقت / تاریخ", name: "timestamp", widget: "string", required: false }
+                  - { label: "لنک (URL)", name: "href", widget: "string" }
+
+      - name: "cricket"
+        label: "کرکٹ اسکورز اور شیڈول (cricket.json)"
+        file: "src/data/cricket.json"
+        fields:
+          - { label: "عنوان", name: "heading", widget: "string" }
+          - { label: "آخری اپڈیٹ (YYYY-MM-DD)", name: "lastUpdated", widget: "string" }
+          - { label: "ذریعہ نوٹ", name: "sourceNote", widget: "string", required: false }
+          - label: "میچز"
+            name: "matches"
+            widget: "list"
+            label_singular: "میچ"
+            fields:
+              - { label: "آئی ڈی", name: "id", widget: "string" }
+              - { label: "سیریز / ٹورنامنٹ", name: "series", widget: "string" }
+              - { label: "حالت (نتیجہ / لائیو / آئندہ میچ)", name: "status", widget: "string" }
+              - { label: "ٹیم A", name: "teamA", widget: "string" }
+              - { label: "اسکور A", name: "scoreA", widget: "string" }
+              - { label: "ٹیم B", name: "teamB", widget: "string" }
+              - { label: "اسکور B", name: "scoreB", widget: "string" }
+              - { label: "خلاصہ / وقت", name: "summary", widget: "string" }
+              - { label: "لنک (URL)", name: "href", widget: "string", required: false }
+
+      - name: "lifestyle"
+        label: "ادب، پکوان، اسلام اور ستاروں کا حال (lifestyle.json)"
+        file: "src/data/lifestyle.json"
+        fields:
+          - { label: "عنوان", name: "heading", widget: "string" }
+          - { label: "ذیلی وضاحت", name: "subheading", widget: "string", required: false }
+          - label: "آج کا شعر"
+            name: "poetry"
+            widget: "object"
+            fields:
+              - { label: "عنوان", name: "title", widget: "string" }
+              - { label: "شعر", name: "couplet", widget: "text" }
+              - { label: "شاعر", name: "poet", widget: "string" }
+              - { label: "لنک متن", name: "linkText", widget: "string" }
+              - { label: "لنک (URL)", name: "href", widget: "string" }
+          - label: "پکوان"
+            name: "recipes"
+            widget: "object"
+            fields:
+              - { label: "عنوان", name: "title", widget: "string" }
+              - label: "تراکیب"
+                name: "items"
+                widget: "list"
+                fields:
+                  - { label: "نام", name: "name", widget: "string" }
+                  - { label: "مختصر تفصیل", name: "meta", widget: "string" }
+                  - { label: "لنک (URL)", name: "href", widget: "string" }
+              - { label: "لنک متن", name: "linkText", widget: "string" }
+              - { label: "لنک (URL)", name: "href", widget: "string" }
+          - label: "اسلامی گوشہ"
+            name: "islam"
+            widget: "object"
+            fields:
+              - { label: "عنوان", name: "title", widget: "string" }
+              - { label: "آیت / حدیث / قول", name: "quote", widget: "text" }
+              - { label: "حوالہ", name: "source", widget: "string" }
+              - { label: "وضاحت", name: "note", widget: "text", required: false }
+              - { label: "لنک متن", name: "linkText", widget: "string" }
+              - { label: "لنک (URL)", name: "href", widget: "string" }
+          - label: "ستاروں کا حال"
+            name: "horoscope"
+            widget: "object"
+            fields:
+              - { label: "عنوان", name: "title", widget: "string" }
+              - { label: "تاریخ / نوٹ", name: "dateNote", widget: "string" }
+              - label: "بروج"
+                name: "signs"
+                widget: "list"
+                fields:
+                  - { label: "سلگ", name: "slug", widget: "string" }
+                  - { label: "نام", name: "name", widget: "string" }
+                  - { label: "تفصیل", name: "text", widget: "text" }
+
+      - name: "utilities"
+        label: "روزمرہ سہولیات اور پرائز بانڈ (utilities.json)"
+        file: "src/data/utilities.json"
+        fields:
+          - { label: "عنوان", name: "heading", widget: "string" }
+          - label: "آج کی بات"
+            name: "dailyQuote"
+            widget: "object"
+            fields:
+              - { label: "لیبل", name: "label", widget: "string" }
+              - { label: "قول", name: "text", widget: "text" }
+              - { label: "حوالہ", name: "author", widget: "string", required: false }
+          - label: "فوری کارڈز"
+            name: "cards"
+            widget: "list"
+            fields:
+              - { label: "آئی ڈی", name: "id", widget: "string" }
+              - { label: "عنوان", name: "title", widget: "string" }
+              - { label: "تفصیل", name: "description", widget: "text" }
+              - { label: "لنک (URL)", name: "href", widget: "string" }
+              - { label: "بٹن متن", name: "cta", widget: "string" }
+          - label: "پرائز بانڈ شیڈول"
+            name: "prizeBonds"
+            widget: "object"
+            fields:
+              - { label: "آخری اپڈیٹ (YYYY-MM-DD)", name: "lastUpdated", widget: "string" }
+              - { label: "وضاحتی نوٹ", name: "disclaimer", widget: "text" }
+              - label: "شیڈول"
+                name: "schedule"
+                widget: "list"
+                fields:
+                  - { label: "مالیت", name: "denomination", widget: "string" }
+                  - { label: "اگلی قرعہ اندازی", name: "nextDrawDate", widget: "string" }
+                  - { label: "شہر", name: "city", widget: "string" }
+                  - { label: "پہلا انعام", name: "firstPrize", widget: "string" }
+
+

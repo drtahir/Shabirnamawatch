@@ -2,7 +2,7 @@
 import Layout from "./Layout.astro";
 import config from "@/config";
 import {
-  buildArticleJsonLd,
+  buildNewsArticleJsonLd,
   buildVideoObjectJsonLd,
   safeJsonLd,
 } from "@/utils/jsonLd";
@@ -51,7 +51,7 @@ const structuredData =
         videoUrl,
         platform,
       })
-    : buildArticleJsonLd({
+    : buildNewsArticleJsonLd({
         title: itemTitle,
         description,
         url: canonicalURL,
@@ -59,6 +59,7 @@ const structuredData =
         pubDatetime,
         modDatetime,
         tags,
+        articleSection: tags[0],
       });
 
 const structuredDataJson = safeJsonLd(structuredData);

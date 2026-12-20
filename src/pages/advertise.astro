@@ -1,0 +1,144 @@
+---
+import { getEntry, render } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import IconMail from "@/assets/icons/socials/mail.svg";
+import IconWhatsapp from "@/assets/icons/socials/whatsapp.svg";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+const { site, journalist } = config;
+const whatsappDigits = journalist.whatsapp.replace(/[^\d]/g, "");
+const whatsappUrl = `https://wa.me/${whatsappDigits}`;
+const termsHref = getRelativeLocaleUrl(locale, "terms");
+
+const advertiseEntry = await getEntry("pages", "advertise");
+const renderedAdvertise = advertiseEntry ? await render(advertiseEntry) : null;
+const AdvertiseContent = renderedAdvertise?.Content;
+const pageTitle = advertiseEntry?.data.title ?? t.pages.advertiseTitle;
+const pageDesc = advertiseEntry?.data.description ?? t.pages.advertiseDesc;
+
+const adPlacements = [
+  {
+    title: "ہیڈر بینر (Leaderboard)",
+    size: "970×90 / 728×90 ڈیسک ٹاپ · 320×50 موبائل",
+    description:
+      "ہوم پیج، شعبہ جات اور مضامین کے اوپری حصے میں زیادہ سے زیادہ وزیبلٹی کے لیے مخصوص جگہ۔",
+  },
+  {
+    title: "سائیڈ بار اشتہار (Medium Rectangle)",
+    size: "300×250 پکسلز",
+    description:
+      "تازہ ترین اور مقبول ترین خبروں کے ساتھ مستقل سائیڈ بار پلیسمنٹ جو ڈیسک ٹاپ قارئین کو مسلسل نظر آتی ہے۔",
+  },
+  {
+    title: "مضمون کے اندر اشتہار (In-Article)",
+    size: "ریسپانسیو · کم از کم اونچائی 280px",
+    description:
+      "خبروں اور تحقیقی رپورٹس کے قارئین تک بغیر لے آؤٹ شفٹ (Zero CLS) کے مؤثر رسائی۔",
+  },
+];
+---
+
+<Layout title={`${pageTitle} | ${site.title}`} description={pageDesc}>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={pageTitle} pageDesc={pageDesc}>
+    <div class="space-y-8">
+      <section class="border-border bg-muted/25 rounded-xl border p-6">
+        <h2 class="text-foreground py-1 text-2xl leading-[1.8] font-bold">
+          {site.title} پر اشتہار کیوں دیں؟
+        </h2>
+        <div class="app-prose text-muted-foreground mt-2 max-w-none">
+          {AdvertiseContent && <AdvertiseContent />}
+        </div>
+      </section>
+
+      <section aria-labelledby="ad-placements-heading">
+        <h2
+          id="ad-placements-heading"
+          class="text-foreground mb-4 py-1 text-2xl leading-[1.8] font-bold"
+        >
+          دستیاب اشتہاری جگہیں
+        </h2>
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {
+            adPlacements.map(slot => (
+              <article class="border-border flex flex-col rounded-xl border p-5">
+                <h3 class="text-foreground py-0.5 text-lg leading-[1.8] font-bold">
+                  {slot.title}
+                </h3>
+                <p
+                  dir="ltr"
+                  class="text-accent mt-1 text-start text-xs leading-[1.8] font-semibold"
+                >
+                  {slot.size}
+                </p>
+                <p class="text-muted-foreground mt-2 text-sm leading-[2]">
+                  {slot.description}
+                </p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="border-border rounded-xl border p-6">
+        <h2 class="text-foreground py-1 text-xl leading-[1.8] font-bold">
+          اشتہاری رہنما اصول
+        </h2>
+        <ul class="marker:text-accent text-muted-foreground mt-3 list-disc space-y-2 ps-5 leading-[2]">
+          <li>
+            تمام اسپانسرڈ یا تشہیری مواد پر واضح طور پر "اشتہار" یا "اسپانسرڈ" کا
+            لیبل لگایا جاتا ہے تاکہ صحافتی شفافیت برقرار رہے۔
+          </li>
+          <li>
+            غیر قانونی، گمراہ کن یا نقصان دہ مصنوعات کے اشتہارات قبول نہیں کیے
+            جاتے۔
+          </li>
+          <li>
+            مزید تفصیلات کے لیے ہماری <a href={termsHref} class="text-accent underline">شرائط و ضوابط</a> ملاحظہ کریں۔
+          </li>
+        </ul>
+      </section>
+
+      <section class="border-border bg-muted/25 rounded-xl border p-6">
+        <h2 class="text-foreground py-1 text-xl leading-[1.8] font-bold">
+          اشتہاری بکنگ کے لیے رابطہ کریں
+        </h2>
+        <p class="text-muted-foreground mt-2 leading-[2]">
+          ماہانہ پیکجز، خصوصی مہمات یا میڈیا کٹ حاصل کرنے کے لیے ای میل یا واٹس
+          ایپ کے ذریعے براہِ راست رابطہ کریں:
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a
+            href={`mailto:${journalist.email}?subject=Advertising%20Inquiry`}
+            class="bg-accent text-accent-foreground hover:opacity-90 inline-flex min-h-11 items-center gap-2 rounded-lg px-5 py-2.5 text-sm leading-[1.8] font-semibold transition-opacity"
+          >
+            <IconMail class="size-4" aria-hidden="true" />
+            <span>ای میل بھیجیں</span>
+          </a>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="border-border hover:border-accent hover:text-accent inline-flex min-h-11 items-center gap-2 rounded-lg border px-5 py-2.5 text-sm leading-[1.8] font-semibold transition-colors"
+          >
+            <IconWhatsapp class="size-4" aria-hidden="true" />
+            <span>واٹس ایپ رابطہ</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </Main>
+
+  <Footer />
+</Layout>

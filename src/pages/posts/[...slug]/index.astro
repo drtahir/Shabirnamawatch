@@ -1,7 +1,15 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
+import {
+  type CollectionEntry,
+  getCollection,
+  getEntry,
+  render,
+} from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import PostLayout from "@/layouts/PostLayout.astro";
 import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import AdSlot from "@/components/AdSlot.astro";
 import Footer from "@/components/Footer.astro";
 import Datetime from "@/components/Datetime.astro";
 import Tag from "@/components/Tag.astro";
@@ -25,6 +33,7 @@ import BackToTopButton from "./_components/BackToTopButton.astro";
 import AdjacentPostNav from "./_components/AdjacentPostNav.astro";
 import PostToc from "./_components/PostToc.astro";
 import PostEnd from "@/custom/PostEnd.astro";
+import { getSectionBySlug } from "@/config/sections";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -77,20 +86,27 @@ const t = useTranslations(locale);
 const {
   title,
   description,
-  pubDatetime,
-  modDatetime,
+  publishDate,
+  updatedDate,
+  section,
   tags,
+  author,
   type,
   platform,
   videoUrl,
-  thumbnail,
-  thumbnailAlt,
+  coverImage,
+  coverImageAlt,
+  imageCredit,
 } = post.data;
+
+const authorEntry = author ? await getEntry("authors", author) : undefined;
+const authorName = authorEntry?.data.name ?? config.journalist.name;
+const sectionInfo = getSectionBySlug(section);
 
 const { Content, headings } = await render(post);
 const tocHeadings = config.features.toc ? headings : [];
 
-const thumbnailSrc = getVideoThumbnailSrc(thumbnail, platform, videoUrl);
+const thumbnailSrc = getVideoThumbnailSrc(coverImage, platform, videoUrl);
 const platformLabel = getPlatformLabel(platform);
 const watchLabel = getWatchOnPlatformLabel(platform);
 const typeLabel = getTypeLabel(type);
@@ -120,14 +136,31 @@ const ogImage = ogImageUrl
   headline={title}
   description={description}
   ogImage={ogImage}
-  pubDatetime={pubDatetime}
-  modDatetime={modDatetime}
+  pubDatetime={publishDate}
+  modDatetime={updatedDate}
   type={type}
   platform={platform}
   videoUrl={videoUrl}
   tags={tags}
 >
   <Header />
+
+  <div class="portal-container">
+    <AdSlot variant="header" />
+  </div>
+
+  <Breadcrumb
+    items={[
+      { label: t.nav.home, href: getRelativeLocaleUrl(locale, "") },
+      sectionInfo
+        ? {
+            label: sectionInfo.name,
+            href: getRelativeLocaleUrl(locale, `sections/${sectionInfo.slug}`),
+          }
+        : { label: t.nav.posts, href: getRelativeLocaleUrl(locale, "posts") },
+      { label: title },
+    ]}
+  />
 
   <BackButton />
 
@@ -164,8 +197,15 @@ const ogImage = ogImageUrl
       {title}
     </h1>
 
-    <div class="my-2 flex items-center gap-2">
-      <Datetime {pubDatetime} {modDatetime} size="lg" />
+    <div class="my-2 flex flex-wrap items-center gap-2 text-sm">
+      <a
+        href={getRelativeLocaleUrl(locale, "author")}
+        class="text-foreground hover:text-accent font-semibold transition-colors"
+      >
+        {authorName}
+      </a>
+      <span aria-hidden="true" class="text-muted-foreground">·</span>
+      <Datetime pubDatetime={publishDate} modDatetime={updatedDate} size="lg" />
       <span
         aria-hidden="true"
         class:list={[
@@ -183,13 +223,18 @@ const ogImage = ogImageUrl
         <figure class="my-6">
           <img
             src={thumbnailSrc}
-            alt={thumbnailAlt ?? title}
+            alt={coverImageAlt ?? title}
             width={1200}
             height={675}
             decoding="async"
             fetchpriority="high"
             class="border-border aspect-video w-full rounded-xl border object-cover"
           />
+          {imageCredit && (
+            <figcaption class="text-muted-foreground mt-2 text-xs leading-[1.8]">
+              تصویر: {imageCredit}
+            </figcaption>
+          )}
         </figure>
       )
     }
@@ -201,7 +246,7 @@ const ogImage = ogImageUrl
             videoUrl={videoUrl}
             title={title}
             thumbnailSrc={thumbnailSrc}
-            thumbnailAlt={thumbnailAlt}
+            thumbnailAlt={coverImageAlt}
             eager={true}
             class="border-border rounded-xl border"
           />
@@ -235,7 +280,7 @@ const ogImage = ogImageUrl
           >
             <img
               src={thumbnailSrc ?? "/images/video-newsroom.jpg"}
-              alt={thumbnailAlt ?? title}
+              alt={coverImageAlt ?? title}
               width={1200}
               height={675}
               decoding="async"
@@ -250,7 +295,7 @@ const ogImage = ogImageUrl
                 <span class="text-accent">{platformLabel}</span>
               </div>
               <h2 class="text-lg leading-[1.8] font-bold">{title}</h2>
-              <Datetime {pubDatetime} {modDatetime} />
+              <Datetime pubDatetime={publishDate} modDatetime={updatedDate} />
             </div>
             <a
               href={videoUrl}
@@ -303,6 +348,9 @@ const ogImage = ogImageUrl
       </article>
     </div>
 
+    <!-- Reserved In-Article Ad Slot (Zero CLS) -->
+    <AdSlot variant="in-article" />
+
     <hr class="my-8 border-dashed" />
 
     <BackToTopButton headings={tocHeadings} />
@@ -335,6 +383,7 @@ const ogImage = ogImageUrl
 
 <script is:inline data-astro-rerun>
   function createProgressBar() {
+    if (document.getElementById("myBar")) return;
     const progressContainer = document.createElement("div");
     progressContainer.className =
       "progress-container fixed top-0 z-10 h-1 w-full bg-background";
@@ -349,20 +398,30 @@ const ogImage = ogImageUrl
   createProgressBar();
 
   function updateScrollProgress() {
-    document.addEventListener("scroll", () => {
-      const winScroll =
-        document.body.scrollTop || document.documentElement.scrollTop;
-      const height =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-      const scrolled = (winScroll / height) * 100;
-      if (document) {
-        const myBar = document.getElementById("myBar");
-        if (myBar) {
-          myBar.style.width = scrolled + "%";
-        }
-      }
-    });
+    if (window.__scrollProgressBound) return;
+    window.__scrollProgressBound = true;
+    let ticking = false;
+    document.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const winScroll =
+            document.body.scrollTop || document.documentElement.scrollTop;
+          const height =
+            document.documentElement.scrollHeight -
+            document.documentElement.clientHeight;
+          const myBar = document.getElementById("myBar");
+          if (myBar) {
+            const scrolled = height > 0 ? Math.min(100, (winScroll / height) * 100) : 0;
+            myBar.style.width = scrolled + "%";
+          }
+          ticking = false;
+        });
+      },
+      { passive: true }
+    );
   }
   updateScrollProgress();
 

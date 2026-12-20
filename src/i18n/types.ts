@@ -7,9 +7,13 @@ export interface UIStrings {
     archives: string;
     search: string;
     videos?: string;
+    gallery?: string;
     courses?: string;
     contact?: string;
     privacy?: string;
+    terms?: string;
+    advertise?: string;
+    author?: string;
   };
   post: {
     publishedAt: string;
@@ -74,8 +78,14 @@ export interface UIStrings {
     aboutTitle?: string;
     aboutDesc?: string;
 
+    authorTitle?: string;
+    authorDesc?: string;
+
     videosTitle?: string;
     videosDesc?: string;
+
+    galleryTitle?: string;
+    galleryDesc?: string;
 
     coursesTitle?: string;
     coursesDesc?: string;
@@ -85,6 +95,12 @@ export interface UIStrings {
 
     privacyTitle?: string;
     privacyDesc?: string;
+
+    termsTitle?: string;
+    termsDesc?: string;
+
+    advertiseTitle?: string;
+    advertiseDesc?: string;
   };
   a11y: {
     skipToContent: string;

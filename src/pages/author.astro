@@ -1,0 +1,226 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Footer from "@/components/Footer.astro";
+import Socials from "@/components/Socials.astro";
+import ArticleCard from "@/components/ArticleCard.astro";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getUniqueTags } from "@/utils/getUniqueTags";
+import { postEntryToCardItem } from "@/utils/articleCard";
+import { buildPersonJsonLd, safeJsonLd } from "@/utils/jsonLd";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const { site, journalist: fallbackJournalist, biography } = config;
+const primaryAuthorEntry = await getEntry("authors", "shabir-ahmed");
+const journalist = {
+  ...fallbackJournalist,
+  name: primaryAuthorEntry?.data.name ?? fallbackJournalist.name,
+  role: primaryAuthorEntry?.data.role ?? fallbackJournalist.role,
+  shortBio: primaryAuthorEntry?.data.bio ?? fallbackJournalist.shortBio,
+  photo:
+    typeof primaryAuthorEntry?.data.photo === "string"
+      ? primaryAuthorEntry.data.photo
+      : fallbackJournalist.photo,
+  location: primaryAuthorEntry?.data.location ?? fallbackJournalist.location,
+};
+const locale = Astro.currentLocale ?? site.lang;
+const t = useTranslations(locale);
+
+const posts = getSortedPosts(
+  await getCollection("posts", ({ data }) => !data.draft)
+);
+const articleCount = posts.filter(p => p.data.type !== "video").length;
+const videoCount = posts.filter(p => p.data.type === "video").length;
+const tags = getUniqueTags(posts);
+
+const authorCards = posts.map(post =>
+  postEntryToCardItem(post, locale, {
+    timeZone: site.timezone,
+    includeTime: false,
+  })
+);
+
+const personJsonLd = safeJsonLd(buildPersonJsonLd());
+const pageTitle = `${journalist.name} — ${t.pages.authorTitle} | ${site.title}`;
+const pageDesc = journalist.shortBio;
+---
+
+<Layout title={pageTitle} description={pageDesc}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={personJsonLd} />
+  </Fragment>
+
+  <Header />
+
+  <Breadcrumb />
+
+  <main id="main-content" class="portal-container flex-1 py-4 sm:py-6">
+    <!-- Author Hero Card -->
+    <section
+      aria-labelledby="author-name-heading"
+      class="border-border bg-muted/25 mb-10 rounded-xl border p-6 sm:p-8"
+    >
+      <div class="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+        <img
+          src={journalist.photo}
+          alt={journalist.name}
+          width={160}
+          height={160}
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+          class="border-border size-32 shrink-0 rounded-2xl border object-cover sm:size-40"
+        />
+
+        <div class="min-w-0 flex-1">
+          <div class="text-accent text-xs leading-[1.8] font-bold">
+            {t.pages.authorTitle} · {journalist.location}
+          </div>
+          <h1
+            id="author-name-heading"
+            class="text-foreground mt-1 py-0.5 text-3xl leading-[1.8] font-bold sm:text-4xl"
+          >
+            {journalist.name}
+          </h1>
+          <p class="text-foreground/90 text-base leading-[1.8] font-medium">
+            {journalist.role}
+          </p>
+          <p class="text-muted-foreground mt-2 max-w-3xl text-sm leading-[2] sm:text-base">
+            {journalist.shortBio}
+          </p>
+
+          <dl class="border-border mt-5 flex flex-wrap gap-x-8 gap-y-2 border-t pt-4 text-sm leading-[1.8]">
+            <div>
+              <dt class="text-muted-foreground inline">شائع مضامین: </dt>
+              <dd class="text-foreground tabular-nums inline font-bold">
+                {articleCount}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-muted-foreground inline">ویڈیو رپورٹس: </dt>
+              <dd class="text-foreground tabular-nums inline font-bold">
+                {videoCount}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-muted-foreground inline">موضوعات: </dt>
+              <dd class="text-foreground tabular-nums inline font-bold">
+                {tags.length}
+              </dd>
+            </div>
+          </dl>
+
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <a
+              href={getRelativeLocaleUrl(locale, "about")}
+              class="bg-accent text-accent-foreground hover:opacity-90 inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm leading-[1.8] font-semibold transition-opacity"
+            >
+              مکمل سوانح حیات اور ایوارڈز
+            </a>
+            <a
+              href={getRelativeLocaleUrl(locale, "contact")}
+              class="border-border hover:border-accent hover:text-accent inline-flex min-h-10 items-center rounded-lg border px-4 py-2 text-sm leading-[1.8] font-medium transition-colors"
+            >
+              {t.nav.contact}
+            </a>
+            <Socials />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2-Column Content: All Author Publications + Sidebar -->
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <section
+        aria-labelledby="author-works-heading"
+        class="min-w-0 lg:col-span-8"
+      >
+        <div
+          class="border-border mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b pb-2.5"
+        >
+          <h2
+            id="author-works-heading"
+            class="text-foreground py-0.5 text-2xl leading-[1.8] font-bold"
+          >
+            {journalist.name} کی تمام تحریریں اور ویڈیوز
+          </h2>
+          <span class="text-muted-foreground tabular-nums text-sm leading-[1.8]">
+            کل: {authorCards.length}
+          </span>
+        </div>
+
+        <div class="space-y-4">
+          {
+            authorCards.map(card => (
+              <ArticleCard
+                item={card}
+                variant="medium"
+                headingTag="h3"
+                showActions={true}
+              />
+            ))
+          }
+        </div>
+      </section>
+
+      <aside aria-label="مصنف سائیڈ بار" class="space-y-6 lg:col-span-4">
+        {
+          biography.achievements.length > 0 && (
+            <section
+              aria-labelledby="author-achievements-heading"
+              class="border-border rounded-xl border p-5"
+            >
+              <div class="border-accent mb-3 border-b-2 pb-2">
+                <h2
+                  id="author-achievements-heading"
+                  class="text-foreground py-0.5 text-lg leading-[1.8] font-bold"
+                >
+                  نمایاں صحافتی خدمات
+                </h2>
+              </div>
+              <ul class="marker:text-accent list-disc space-y-2.5 ps-5 text-sm leading-[2]">
+                {biography.achievements.map(item => (
+                  <li class="text-muted-foreground">{item}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          tags.length > 0 && (
+            <section
+              aria-labelledby="author-topics-heading"
+              class="border-border rounded-xl border p-5"
+            >
+              <div class="border-accent mb-3 border-b-2 pb-2">
+                <h2
+                  id="author-topics-heading"
+                  class="text-foreground py-0.5 text-lg leading-[1.8] font-bold"
+                >
+                  بنیادی موضوعات
+                </h2>
+              </div>
+              <div class="flex flex-wrap gap-x-3 gap-y-2 text-sm leading-[1.9]">
+                {tags.map(({ tag, tagName }) => (
+                  <a
+                    href={getRelativeLocaleUrl(locale, `tags/${tag}/`)}
+                    class="text-muted-foreground hover:text-accent underline decoration-dashed underline-offset-4 transition-colors"
+                  >
+                    #{tagName}
+                  </a>
+                ))}
+              </div>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

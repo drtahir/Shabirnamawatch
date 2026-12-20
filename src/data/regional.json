@@ -1,0 +1,182 @@
+{
+  "heading": "شہری و صوبائی خبریں",
+  "subheading": "اپنا شہر منتخب کریں اور مقامی سرخیوں پر ایک نظر ڈالیں",
+  "cities": [
+    {
+      "slug": "islamabad",
+      "name": "اسلام آباد",
+      "province": "وفاقی دارالحکومت",
+      "items": [
+        {
+          "title": "پارلیمانی کمیٹی نے بڑے شہروں میں زیرِ زمین پانی کی گرتی سطح پر ہنگامی رپورٹ طلب کر لی",
+          "timestamp": "تازہ اپڈیٹ",
+          "href": "/posts/video-youtube-pani-ka-masla/"
+        },
+        {
+          "title": "وفاقی دارالحکومت میں ڈیجیٹل صحافت اور فیکٹ چیکنگ کی مفت تربیتی نشست کا اعلان",
+          "timestamp": "آج",
+          "href": "/courses/#signup"
+        },
+        {
+          "title": "قومی اقتصادی رابطہ کمیٹی کے اجلاس میں توانائی نرخوں اور برآمدی سہولیات کا جائزہ",
+          "timestamp": "گزشتہ روز",
+          "href": "/posts/maeeshat-aur-aam-aadmi/"
+        }
+      ]
+    },
+    {
+      "slug": "lahore",
+      "name": "لاہور",
+      "province": "پنجاب",
+      "items": [
+        {
+          "title": "موسمِ سرما میں دھند اور اسموگ سے بچاؤ کے لیے ٹریفک اور صحت کی خصوصی ہدایات",
+          "timestamp": "تازہ اپڈیٹ",
+          "href": "/sections/health/"
+        },
+        {
+          "title": "لاہور کے قدیم دروازے اور تاریخی مساجد: سیاحوں کے لیے ایک روزہ ثقافتی رہنمائی",
+          "timestamp": "آج",
+          "href": "/sections/tourism/"
+        },
+        {
+          "title": "قومی کرکٹ سیریز کے لیے قذافی اسٹیڈیم کے کیمپ میں کھلاڑیوں کی تیاریوں کا آغاز",
+          "timestamp": "گزشتہ روز",
+          "href": "/sections/sports/"
+        }
+      ]
+    },
+    {
+      "slug": "karachi",
+      "name": "کراچی",
+      "province": "سندھ",
+      "items": [
+        {
+          "title": "صرافہ مارکیٹ اور انٹربینک میں سونے اور امریکی ڈالر کے آج کے تازہ نرخ",
+          "timestamp": "تازہ اپڈیٹ",
+          "href": "/#rates-widget"
+        },
+        {
+          "title": "کراچی میں پینے کے صاف پانی کی فراہمی اور شہری انفراسٹرکچر پر خصوصی رپورٹ",
+          "timestamp": "آج",
+          "href": "/posts/video-youtube-pani-ka-masla/"
+        },
+        {
+          "title": "مقامی بلدیاتی اداروں کی مالی خودمختاری اور شہری سہولیات کی بہتری پر مباحثہ",
+          "timestamp": "گزشتہ روز",
+          "href": "/posts/muqami-hukoomatein-aur-jamhooriyat/"
+        }
+      ]
+    },
+    {
+      "slug": "peshawar",
+      "name": "پشاور",
+      "province": "خیبر پختونخوا",
+      "items": [
+        {
+          "title": "خیبر پختونخوا میں زرعی پالیسی اور موسمیاتی مزاحمت والے بیجوں کی فراہمی پر پیش رفت",
+          "timestamp": "تازہ اپڈیٹ",
+          "href": "/posts/mosmiyati-tabdeeli-aur-zaraat/"
+        },
+        {
+          "title": "پشاور کی جامعات میں ڈیجیٹل لائبریریوں اور صحافتی تربیت کے نئے پروگرام",
+          "timestamp": "آج",
+          "href": "/sections/education/"
+        },
+        {
+          "title": "روایتی مہمان نوازی اور پشاوری ذائقوں کی ثقافتی جھلکیاں",
+          "timestamp": "گزشتہ روز",
+          "href": "/sections/recipes/"
+        }
+      ]
+    },
+    {
+      "slug": "quetta",
+      "name": "کوئٹہ",
+      "province": "بلوچستان",
+      "items": [
+        {
+          "title": "بلوچستان میں آبی ذخائر اور دیہی زراعت کے تحفظ سے متعلق ماہرین کی سفارشات",
+          "timestamp": "تازہ اپڈیٹ",
+          "href": "/posts/mosmiyati-tabdeeli-aur-zaraat/"
+        },
+        {
+          "title": "سرد موسم کے دوران کوئٹہ سمیت بالائی علاقوں میں توانائی اور گیس کی فراہمی کا جائزہ",
+          "timestamp": "آج",
+          "href": "/posts/maeeshat-aur-aam-aadmi/"
+        },
+        {
+          "title": "نوجوانوں کے لیے موبائل جرنلزم اور آن لائن فیکٹ چیکنگ کے مفت تربیتی وسائل",
+          "timestamp": "گزشتہ روز",
+          "href": "/posts/video-youtube-mobile-journalism/"
+        }
+      ]
+    },
+    {
+      "slug": "multan",
+      "name": "ملتان",
+      "province": "جنوبی پنجاب",
+      "items": [
+        {
+          "title": "جنوبی پنجاب میں گندم اور کپاس کی پیداوار پر موسمیاتی تبدیلیوں کے اثرات کی رپورٹ",
+          "timestamp": "تازہ اپڈیٹ",
+          "href": "/posts/mosmiyati-tabdeeli-aur-zaraat/"
+        },
+        {
+          "title": "دیہی خواتین کا زرعی اور گھریلو معیشت میں نمایاں کردار اور ہنر مندی کے مواقع",
+          "timestamp": "آج",
+          "href": "/sections/women/"
+        },
+        {
+          "title": "مقامی مارکیٹوں میں اشیائے ضروریہ اور توانائی کے نرخوں پر تازہ جائزہ",
+          "timestamp": "گزشتہ روز",
+          "href": "/sections/business/"
+        }
+      ]
+    },
+    {
+      "slug": "faisalabad",
+      "name": "فیصل آباد",
+      "province": "پنجاب",
+      "items": [
+        {
+          "title": "صنعتی شعبے، برآمدات اور توانائی نرخوں میں توازن پر کاروباری حلقوں کی آراء",
+          "timestamp": "تازہ اپڈیٹ",
+          "href": "/posts/maeeshat-aur-aam-aadmi/"
+        },
+        {
+          "title": "ٹیکنالوجی اور ڈیجیٹل کامرس سے مقامی کاروبار میں بہتری کے امکانات",
+          "timestamp": "آج",
+          "href": "/sections/technology/"
+        },
+        {
+          "title": "شہری آبادی میں اضافہ اور صاف پانی کی پائیدار فراہمی سے متعلق تجزیہ",
+          "timestamp": "گزشتہ روز",
+          "href": "/posts/video-youtube-pani-ka-masla/"
+        }
+      ]
+    },
+    {
+      "slug": "buner",
+      "name": "بونیر",
+      "province": "خیبر پختونخوا",
+      "items": [
+        {
+          "title": "بونیر اور سوات کے تاریخی آثار و قدرتی مناظر میں سیاحتی دلچسپی میں اضافہ",
+          "timestamp": "تازہ اپڈیٹ",
+          "href": "/sections/tourism/"
+        },
+        {
+          "title": "مقامی سطح پر شفاف بلدیاتی نظام اور عوامی سہولیات کی بہتری کے تقاضے",
+          "timestamp": "آج",
+          "href": "/posts/muqami-hukoomatein-aur-jamhooriyat/"
+        },
+        {
+          "title": "نوجوان رپورٹرز کے لیے اسمارٹ فون سے معیاری ویڈیو رپورٹنگ کی مفت رہنمائی",
+          "timestamp": "گزشتہ روز",
+          "href": "/posts/video-youtube-mobile-journalism/"
+        }
+      ]
+    }
+  ]
+}

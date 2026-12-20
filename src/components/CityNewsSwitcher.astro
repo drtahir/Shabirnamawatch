@@ -1,0 +1,190 @@
+---
+import regionalData from "@/data/regional.json";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const cities = Array.isArray(regionalData.cities) ? regionalData.cities : [];
+const searchBaseHref = getRelativeLocaleUrl(locale, "search");
+---
+
+{
+  cities.length > 0 && (
+    <section
+      id="city-news-switcher"
+      aria-labelledby="city-news-heading"
+      class="border-border border-t pt-8"
+    >
+      <div class="border-border mb-4 border-b pb-3">
+        <h2
+          id="city-news-heading"
+          class="text-foreground py-0.5 text-2xl leading-[1.8] font-bold"
+        >
+          {regionalData.heading || "شہری و صوبائی خبریں"}
+        </h2>
+        {regionalData.subheading && (
+          <p class="text-muted-foreground text-sm leading-[1.9]">
+            {regionalData.subheading}
+          </p>
+        )}
+      </div>
+
+      <div
+        role="tablist"
+        aria-label="شہروں کا انتخاب"
+        class="border-border mb-5 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]"
+        data-city-tablist
+      >
+        {cities.map((city, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`city-tab-${city.slug}`}
+            aria-selected={idx === 0 ? "true" : "false"}
+            aria-controls={`city-panel-${city.slug}`}
+            tabindex={idx === 0 ? 0 : -1}
+            data-city-tab={city.slug}
+            class:list={[
+              "min-h-10 shrink-0 cursor-pointer rounded-lg border px-4 py-1.5 text-sm leading-[1.7] font-semibold whitespace-nowrap transition-colors",
+              idx === 0
+                ? "border-accent bg-accent text-accent-foreground"
+                : "border-border bg-muted/30 text-foreground hover:border-accent hover:text-accent",
+            ]}
+          >
+            {city.name}
+          </button>
+        ))}
+      </div>
+
+      <div data-city-panels>
+        {cities.map((city, idx) => (
+          <div
+            role="tabpanel"
+            id={`city-panel-${city.slug}`}
+            aria-labelledby={`city-tab-${city.slug}`}
+            hidden={idx !== 0}
+            data-city-panel={city.slug}
+            class="border-border bg-muted/20 rounded-xl border p-5"
+          >
+            <div class="border-border mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b pb-2.5">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <h3 class="text-foreground text-lg leading-[1.8] font-bold">
+                  {city.name}
+                </h3>
+                {city.province && (
+                  <span class="text-muted-foreground text-xs leading-[1.8]">
+                    ({city.province})
+                  </span>
+                )}
+              </div>
+              <a
+                href={`${searchBaseHref}?q=${encodeURIComponent(city.name)}`}
+                class="text-accent text-xs leading-[1.8] font-semibold hover:underline"
+              >
+                {city.name} کی مزید خبریں
+              </a>
+            </div>
+
+            <ul class="divide-border divide-y">
+              {city.items.map(story => (
+                <li class="py-3 first:pt-1 last:pb-1">
+                  <a
+                    href={story.href}
+                    class="group flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline sm:gap-4"
+                  >
+                    <span class="text-foreground group-hover:text-accent text-sm leading-[1.9] font-semibold transition-colors sm:text-base">
+                      {story.title}
+                    </span>
+                    {story.timestamp && (
+                      <span class="text-muted-foreground shrink-0 text-xs leading-[1.8] whitespace-nowrap">
+                        {story.timestamp}
+                      </span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<script>
+  function initCityNewsSwitcher() {
+    const root = document.getElementById("city-news-switcher");
+    if (!root || root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+
+    const tabs = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-city-tab]")
+    );
+    const panels = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-city-panel]")
+    );
+    if (tabs.length === 0) return;
+
+    const ACTIVE_CLASSES = [
+      "border-accent",
+      "bg-accent",
+      "text-accent-foreground",
+    ];
+    const INACTIVE_CLASSES = [
+      "border-border",
+      "bg-muted/30",
+      "text-foreground",
+      "hover:border-accent",
+      "hover:text-accent",
+    ];
+
+    function activateTab(slug: string, moveFocus = false) {
+      tabs.forEach(tab => {
+        const isActive = tab.dataset.cityTab === slug;
+        tab.setAttribute("aria-selected", isActive ? "true" : "false");
+        tab.tabIndex = isActive ? 0 : -1;
+        if (isActive) {
+          tab.classList.remove(...INACTIVE_CLASSES);
+          tab.classList.add(...ACTIVE_CLASSES);
+          if (moveFocus) tab.focus();
+        } else {
+          tab.classList.remove(...ACTIVE_CLASSES);
+          tab.classList.add(...INACTIVE_CLASSES);
+        }
+      });
+
+      panels.forEach(panel => {
+        panel.hidden = panel.dataset.cityPanel !== slug;
+      });
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => {
+        if (tab.dataset.cityTab) activateTab(tab.dataset.cityTab, false);
+      });
+
+      tab.addEventListener("keydown", e => {
+        // RTL arrow navigation: ArrowLeft advances to next city tab, ArrowRight goes back
+        let nextIdx: number | null = null;
+        if (e.key === "ArrowLeft") {
+          nextIdx = (idx + 1) % tabs.length;
+        } else if (e.key === "ArrowRight") {
+          nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        } else if (e.key === "Home") {
+          nextIdx = 0;
+        } else if (e.key === "End") {
+          nextIdx = tabs.length - 1;
+        }
+
+        if (nextIdx !== null) {
+          e.preventDefault();
+          const targetSlug = tabs[nextIdx]?.dataset.cityTab;
+          if (targetSlug) activateTab(targetSlug, true);
+        }
+      });
+    });
+  }
+
+  initCityNewsSwitcher();
+  document.addEventListener("astro:page-load", initCityNewsSwitcher);
+</script>

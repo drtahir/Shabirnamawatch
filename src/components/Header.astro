@@ -1,17 +1,29 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
-import IconUnderline from "@/assets/icons/IconUnderline.svg";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import IconSearch from "@/assets/icons/IconSearch.svg";
 import IconMoon from "@/assets/icons/IconMoon.svg";
 import IconX from "@/assets/icons/IconX.svg";
-import LinkButton from "./LinkButton.astro";
+import YouTubeSubscribeButton from "@/components/YouTubeSubscribeButton.astro";
+import TopBarRatesStrip from "@/components/TopBarRatesStrip.astro";
+import PWAInstallButton from "@/components/PWAInstallButton.astro";
 import { stripBase, stripLocale } from "@/utils/withBase";
 import { useTranslations } from "@/i18n";
+import {
+  MAIN_MENU_SECTIONS,
+  MORE_MENU_SECTIONS,
+  PORTAL_SECTIONS,
+} from "@/config/sections";
 import config from "@/config";
 
-const { site, features } = config;
+const { site, features, socials, branding } = config;
+const customLogoSrc =
+  branding.logo.imageUrl &&
+  branding.logo.imageUrl !== "[LOGO_IMAGE_URL]" &&
+  branding.logo.imageUrl.trim() !== ""
+    ? branding.logo.imageUrl
+    : null;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
@@ -32,6 +44,60 @@ const isActive = (path: string) => {
   const pathArray = path.split("/").filter(p => p.trim());
   return currentPath === path || currentPathArray[0] === pathArray[0];
 };
+
+// Build-time formatted fallback dates in ur-PK (refreshed live client-side)
+const now = new Date();
+const gregorianDate = new Intl.DateTimeFormat("ur-PK", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: site.timezone,
+}).format(now);
+
+let hijriDate = "";
+try {
+  hijriDate = new Intl.DateTimeFormat("ur-PK-u-ca-islamic-umalqura", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: site.timezone,
+  }).format(now);
+} catch {
+  hijriDate = "";
+}
+
+const socialIcons = import.meta.glob<{
+  default: (_props: Record<string, unknown>) => unknown;
+}>("/src/assets/icons/socials/*.svg");
+
+const topSocialItems = await Promise.all(
+  socials.map(async ({ name, url, linkTitle }) => {
+    const mod = await socialIcons[`/src/assets/icons/socials/${name}.svg`]?.();
+    const Icon = mod?.default;
+    const title = linkTitle ?? name;
+    return { url, title, Icon };
+  })
+);
+
+const homeHref = getRelativeLocaleUrl(locale, "");
+const searchHref = getRelativeLocaleUrl(locale, "search");
+const getSectionHref = (slug: string) =>
+  getRelativeLocaleUrl(locale, slug === "videos" ? "videos" : `sections/${slug}`);
+const isSectionActive = (slug: string) => {
+  if (slug === "videos") return isActive("/videos");
+  return (
+    currentPath === `/sections/${slug}` ||
+    currentPath.startsWith(`/sections/${slug}/`)
+  );
+};
+const quickLinks = [
+  { label: t.nav.about, href: getRelativeLocaleUrl(locale, "about") },
+  { label: t.nav.posts, href: getRelativeLocaleUrl(locale, "posts") },
+  { label: t.nav.gallery ?? "تصویری گیلری", href: getRelativeLocaleUrl(locale, "gallery") },
+  { label: t.nav.courses, href: getRelativeLocaleUrl(locale, "courses") },
+  { label: t.nav.contact, href: getRelativeLocaleUrl(locale, "contact") },
+];
 ---
 
 <a
@@ -42,185 +108,711 @@ const isActive = (path: string) => {
   {t.a11y.skipToContent}
 </a>
 
-<header
-  class="app-layout flex flex-col items-center justify-between sm:flex-row"
+<header class="bg-background border-border border-b">
+  <!-- Thin Top Bar: Urdu Gregorian + Hijri Date & Social Profile Links -->
+  <div class="border-border bg-muted/40 border-b">
+    <div
+      class="portal-container flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 text-xs leading-[1.8]"
+    >
+      <div
+        class="text-muted-foreground flex flex-wrap items-center gap-x-2.5 gap-y-0.5"
+      >
+        <time id="topbar-gregorian-date" datetime={now.toISOString()}>
+          {gregorianDate}
+        </time>
+        {
+          hijriDate && (
+            <>
+              <span aria-hidden="true" class="text-border">
+                |
+              </span>
+              <span id="topbar-hijri-date">{hijriDate}</span>
+            </>
+          )
+        }
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden items-center gap-3 md:flex">
+          {
+            quickLinks.map(item => (
+              <a
+                href={item.href}
+                class="text-muted-foreground hover:text-accent py-0.5 transition-colors"
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <span aria-hidden="true" class="text-border">|</span>
+        </div>
+
+        <nav aria-label="سوشل میڈیا روابط" class="flex items-center gap-1">
+          {
+            topSocialItems.map(({ url, title, Icon }) =>
+              Icon ? (
+                <a
+                  href={url}
+                  target={url.startsWith("http") ? "_blank" : undefined}
+                  rel={
+                    url.startsWith("http") ? "noopener noreferrer" : undefined
+                  }
+                  title={title}
+                  aria-label={title}
+                  class="text-muted-foreground hover:text-accent inline-flex size-7 items-center justify-center rounded transition-colors"
+                >
+                  <Icon class="size-4" aria-hidden="true" />
+                </a>
+              ) : null
+            )
+          }
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slim Live Rates Summary Strip (Mobile & Desktop) -->
+  <TopBarRatesStrip />
+
+  <!-- Main Bar: Logo, Search Box, Language Link Placeholder, Theme & Mobile Trigger -->
+  <div class="portal-container py-3 sm:py-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap">
+      <!-- Logo (Configurable image placeholder or original geometric mark) -->
+      <div class="flex items-center gap-3">
+        <a
+          href={homeHref}
+          class="text-foreground hover:text-accent inline-flex items-center gap-2.5 py-1 text-2xl leading-[1.6] font-bold whitespace-nowrap transition-colors sm:text-3xl"
+        >
+          {
+            customLogoSrc ? (
+              <img
+                src={customLogoSrc}
+                alt={branding.logo.alt}
+                width={160}
+                height={100}
+                referrerpolicy="no-referrer"
+                class="h-14 w-auto max-w-[200px] shrink-0 object-contain transition-transform sm:h-16 md:h-[72px] dark:drop-shadow-[0_0_8px_rgba(255,255,255,0.28)]"
+              />
+            ) : (
+              <span
+                class="bg-accent text-accent-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-lg"
+                aria-hidden="true"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  class="size-5"
+                >
+                  <rect
+                    x="4"
+                    y="5"
+                    width="24"
+                    height="22"
+                    rx="3"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                  />
+                  <path
+                    d="M9 11h14M9 16h9M9 21h6"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="22" cy="19" r="2.5" fill="currentColor" />
+                </svg>
+              </span>
+            )
+          }
+          {
+            branding.logo.showTextWithLogo !== false && (
+              <span dir="ltr">{site.title}</span>
+            )
+          }
+        </a>
+      </div>
+
+      <!-- Search Box (Desktop / Tablet) -->
+      {
+        features.search !== false && (
+          <form
+            action={searchHref}
+            method="get"
+            role="search"
+            class="order-3 w-full lg:order-2 lg:mx-6 lg:max-w-md lg:flex-1"
+          >
+            <label for="portal-header-search" class="sr-only">
+              {t.a11y.searchPlaceholder}
+            </label>
+            <div class="relative flex items-center">
+              <input
+                id="portal-header-search"
+                type="search"
+                name="q"
+                placeholder={t.a11y.searchPlaceholder}
+                class="border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:border-accent focus:bg-background w-full rounded-lg border py-2 ps-4 pe-12 text-sm leading-[1.8] transition-colors focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label={t.nav.search}
+                title={t.nav.search}
+                class="text-muted-foreground hover:text-accent absolute end-1.5 inline-flex size-9 items-center justify-center rounded-md transition-colors"
+              >
+                <IconSearch class="size-5" aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+        )
+      }
+
+      <!-- Language Switcher, PWA Install, Dark Mode Toggle & Mobile Menu Button -->
+      <div class="order-2 flex items-center gap-2 lg:order-3">
+        <PWAInstallButton class="hidden sm:inline-flex" includeDialog={true} />
+
+        <a
+          href="/en/"
+          title="English edition"
+          aria-label="Switch to English edition"
+          class="border-border hover:border-accent hover:text-accent inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs leading-[1.6] font-medium transition-colors sm:text-sm"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-4 shrink-0"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+            <path d="M2 12h20" />
+          </svg>
+          <span dir="ltr">English</span>
+        </a>
+
+        {
+          features.lightAndDarkMode && (
+            <button
+              id="theme-btn"
+              type="button"
+              class="border-border hover:border-accent hover:[&>svg]:stroke-accent relative inline-flex size-10 items-center justify-center rounded-lg border transition-colors"
+              title={t.a11y.toggleTheme}
+              aria-label={t.a11y.toggleTheme}
+              aria-live="polite"
+            >
+              <IconMoon class="size-5 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+              <IconSunHigh class="absolute size-5 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+            </button>
+          )
+        }
+
+        <button
+          id="mobile-menu-open-btn"
+          type="button"
+          class="border-border hover:border-accent hover:text-accent inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border px-2.5 lg:hidden"
+          aria-label={t.a11y.openMenu}
+          aria-expanded="false"
+          aria-controls="mobile-fullscreen-menu"
+        >
+          <IconMenuDeep class="size-6 rtl:scale-x-[-1]" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Sticky Section Menu Bar (Desktop) -->
+<nav
+  id="portal-sections-nav"
+  aria-label="خبروں کے زمرہ جات"
+  class="bg-background/95 border-border sticky top-0 z-40 hidden border-b backdrop-blur-md lg:block"
 >
-  <div
-    class="border-border bg-background relative flex w-full items-baseline justify-between border-b py-4 sm:items-center sm:py-6"
-  >
+  <div class="portal-container">
+    <ul class="flex flex-wrap items-center gap-x-1 gap-y-1 py-1.5">
+      <li>
+        <a
+          href={homeHref}
+          class:list={[
+            "hover:bg-muted/60 hover:text-accent inline-block rounded-md px-2.5 py-1.5 text-xs leading-[1.9] font-semibold whitespace-nowrap transition-colors xl:px-3 xl:text-sm",
+            { "bg-accent/15 text-accent": isActive("/") },
+          ]}
+        >
+          {t.nav.home}
+        </a>
+      </li>
+
+      {
+        MAIN_MENU_SECTIONS.map(section => {
+          const href = getSectionHref(section.slug);
+          const active = isSectionActive(section.slug);
+          return (
+            <li>
+              <a
+                href={href}
+                class:list={[
+                  "hover:bg-muted/60 hover:text-accent inline-block rounded-md px-2.5 py-1.5 text-xs leading-[1.9] font-medium whitespace-nowrap transition-colors xl:px-3 xl:text-sm",
+                  { "bg-accent/15 text-accent font-semibold": active },
+                ]}
+              >
+                {section.name}
+              </a>
+            </li>
+          );
+        })
+      }
+
+      {
+        MORE_MENU_SECTIONS.length > 0 && (
+          <li class="relative" id="more-sections-wrapper">
+            <button
+              id="more-sections-btn"
+              type="button"
+              aria-expanded="false"
+              aria-haspopup="true"
+              aria-controls="more-sections-dropdown"
+              class="hover:bg-muted/60 hover:text-accent inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs leading-[1.9] font-semibold whitespace-nowrap transition-colors xl:px-3 xl:text-sm"
+            >
+              <span>مزید</span>
+              <svg
+                id="more-sections-chevron"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-4 transition-transform duration-150"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+
+            <ul
+              id="more-sections-dropdown"
+              role="menu"
+              aria-labelledby="more-sections-btn"
+              class="border-border bg-background absolute end-0 top-full z-50 mt-1 hidden min-w-48 rounded-xl border p-2 shadow-lg"
+            >
+              {MORE_MENU_SECTIONS.map(section => {
+                const href = getSectionHref(section.slug);
+                const active = isSectionActive(section.slug);
+                return (
+                  <li role="none">
+                    <a
+                      href={href}
+                      role="menuitem"
+                      class:list={[
+                        "hover:bg-muted/70 hover:text-accent block rounded-lg px-4 py-2 text-sm leading-[1.9] font-medium whitespace-nowrap transition-colors",
+                        { "bg-accent/15 text-accent font-semibold": active },
+                      ]}
+                    >
+                      {section.name}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        )
+      }
+    </ul>
+  </div>
+</nav>
+
+<!-- Mobile Full-Screen Menu Overlay -->
+<div
+  id="mobile-fullscreen-menu"
+  role="dialog"
+  aria-modal="true"
+  aria-label="موبائل نیویگیشن مینو"
+  class="bg-background text-foreground fixed inset-0 z-50 hidden flex-col overflow-y-auto lg:hidden"
+>
+  <div class="border-border flex items-center justify-between border-b px-4 py-3">
     <a
-      href={getRelativeLocaleUrl(locale, "")}
-      class="absolute start-0 py-1.5 text-xl leading-[1.8] font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-[1.8]"
+      href={homeHref}
+      class="inline-flex items-center gap-2 text-2xl leading-[1.6] font-bold"
+      data-mobile-nav-link
     >
-      {site.title}
+      {
+        customLogoSrc ? (
+          <img
+            src={customLogoSrc}
+            alt={branding.logo.alt}
+            width={115}
+            height={72}
+            referrerpolicy="no-referrer"
+            class="h-12 w-auto max-w-[160px] shrink-0 object-contain dark:drop-shadow-[0_0_6px_rgba(255,255,255,0.28)]"
+          />
+        ) : (
+          <span
+            class="bg-accent text-accent-foreground inline-flex size-8 shrink-0 items-center justify-center rounded-lg"
+            aria-hidden="true"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 32 32"
+              fill="none"
+              class="size-4"
+            >
+              <rect
+                x="4"
+                y="5"
+                width="24"
+                height="22"
+                rx="3"
+                stroke="currentColor"
+                stroke-width="2.2"
+              />
+              <path
+                d="M9 11h14M9 16h9M9 21h6"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        )
+      }
+      {
+        branding.logo.showTextWithLogo !== false && (
+          <span dir="ltr">{site.title}</span>
+        )
+      }
     </a>
-    <nav
-      id="nav-menu"
-      class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-3 sm:py-0"
+
+    <button
+      id="mobile-menu-close-btn"
+      type="button"
+      class="border-border hover:border-accent hover:text-accent inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border"
+      aria-label={t.a11y.closeMenu}
     >
-      <button
-        id="menu-btn"
-        class="focus-outline self-end p-2.5 sm:hidden"
-        aria-label={t.a11y.openMenu}
-        aria-expanded="false"
-        aria-controls="menu-items"
-        data-label-open={t.a11y.openMenu}
-        data-label-close={t.a11y.closeMenu}
-      >
-        <IconX id="close-icon" class="hidden" />
-        <IconMenuDeep id="menu-icon" class="rtl:scale-x-[-1]" />
-      </button>
-      <ul
-        id="menu-items"
-        class="[&>li>a]:hover:text-accent mt-4 hidden w-56 grid-cols-2 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end sm:gap-x-3.5 sm:gap-y-1 sm:[&>li]:min-h-10 sm:[&>li]:flex sm:[&>li]:items-center [&>li>a]:block [&>li>a]:px-3 [&>li>a]:py-2.5 [&>li>a]:text-center [&>li>a]:leading-[1.8] [&>li>a]:font-medium [&>li>a]:whitespace-nowrap sm:[&>li>a]:px-1.5 sm:[&>li>a]:py-1.5"
-      >
-        <li class="col-span-2">
+      <IconX class="size-7" aria-hidden="true" />
+    </button>
+  </div>
+
+  <div class="flex flex-1 flex-col gap-6 px-4 py-5">
+    <!-- Mobile Search -->
+    {
+      features.search !== false && (
+        <form action={searchHref} method="get" role="search">
+          <label for="mobile-menu-search" class="sr-only">
+            {t.a11y.searchPlaceholder}
+          </label>
+          <div class="flex gap-2">
+            <input
+              id="mobile-menu-search"
+              type="search"
+              name="q"
+              placeholder={t.a11y.searchPlaceholder}
+              class="border-border bg-muted/30 text-foreground focus:border-accent min-h-12 flex-1 rounded-xl border px-4 py-2 text-base leading-[1.8] focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label={t.nav.search}
+              class="bg-accent text-accent-foreground inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl px-4"
+            >
+              <IconSearch class="size-5" aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+      )
+    }
+
+    <!-- Primary & More Sections (Large Tap Targets) -->
+    <div>
+      <h2 class="text-muted-foreground mb-2 text-xs leading-[1.8] font-semibold">
+        خبروں کے زمرہ جات
+      </h2>
+      <ul class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <li>
           <a
-            href={getRelativeLocaleUrl(locale, "")}
-            class:list={{ "active-nav": isActive("/") }}
+            href={homeHref}
+            data-mobile-nav-link
+            class:list={[
+              "border-border hover:border-accent hover:text-accent flex min-h-12 items-center rounded-xl border px-4 py-2.5 text-base leading-[1.9] font-semibold",
+              { "border-accent bg-accent/10 text-accent": isActive("/") },
+            ]}
           >
             {t.nav.home}
           </a>
         </li>
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "about")}
-            class:list={{ "active-nav": isActive("/about") }}
-          >
-            {t.nav.about}
-          </a>
-        </li>
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "videos")}
-            class:list={{ "active-nav": isActive("/videos") }}
-          >
-            {t.nav.videos}
-          </a>
-        </li>
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "posts")}
-            class:list={{ "active-nav": isActive("/posts") }}
-          >
-            {t.nav.posts}
-          </a>
-        </li>
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "courses")}
-            class:list={{ "active-nav": isActive("/courses") }}
-          >
-            {t.nav.courses}
-          </a>
-        </li>
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "contact")}
-            class:list={{ "active-nav": isActive("/contact") }}
-          >
-            {t.nav.contact}
-          </a>
-        </li>
+
         {
-          features.search !== false && (
-            <li class="col-span-1 flex items-center justify-center">
-              <LinkButton
-                href={getRelativeLocaleUrl(locale, "search")}
-                class:list={["focus-outline relative size-9 p-0"]}
-                title={t.nav.search}
-                aria-label={t.nav.search}
-              >
-                <IconSearch class="absolute top-1/2 start-1/2 size-6 -translate-y-1/2 ltr:-translate-x-1/2 rtl:translate-x-1/2" />
-                <span class="sr-only">{t.nav.search}</span>
-                {isActive("/search") && (
-                  <IconUnderline
-                    aria-hidden="true"
-                    class="absolute bottom-0 w-6 scale-125 max-sm:inset-s-2"
-                  />
-                )}
-              </LinkButton>
-            </li>
-          )
-        }
-        {
-          features.lightAndDarkMode && (
-            <li class="col-span-1 flex items-center justify-center">
-              <button
-                id="theme-btn"
-                class="focus-outline hover:[&>svg]:stroke-accent relative size-12 p-4 sm:size-9"
-                title={t.a11y.toggleTheme}
-                aria-label="auto"
-                aria-live="polite"
-              >
-                <IconMoon class="absolute top-1/2 start-1/2 -translate-y-1/2 scale-100 rotate-0 transition-all ltr:-translate-x-1/2 rtl:translate-x-1/2 dark:scale-0 dark:-rotate-90" />
-                <IconSunHigh class="absolute top-1/2 start-1/2 -translate-y-1/2 scale-0 rotate-90 transition-all ltr:-translate-x-1/2 rtl:translate-x-1/2 dark:scale-100 dark:rotate-0" />
-              </button>
-            </li>
-          )
+          PORTAL_SECTIONS.map(section => {
+            const href = getSectionHref(section.slug);
+            const active = isSectionActive(section.slug);
+            return (
+              <li>
+                <a
+                  href={href}
+                  data-mobile-nav-link
+                  class:list={[
+                    "border-border hover:border-accent hover:text-accent flex min-h-12 items-center justify-between rounded-xl border px-4 py-2.5 text-base leading-[1.9] font-medium",
+                    { "border-accent bg-accent/10 text-accent font-semibold": active },
+                  ]}
+                >
+                  <span>{section.name}</span>
+                </a>
+              </li>
+            );
+          })
         }
       </ul>
-    </nav>
+    </div>
+
+    <!-- Quick Links & Language Placeholder -->
+    <div class="border-border border-t pt-4">
+      <h2 class="text-muted-foreground mb-2 text-xs leading-[1.8] font-semibold">
+        مزید روابط
+      </h2>
+      <ul class="grid grid-cols-2 gap-2.5">
+        {
+          quickLinks.map(item => (
+            <li>
+              <a
+                href={item.href}
+                data-mobile-nav-link
+                class="border-border hover:border-accent hover:text-accent flex min-h-12 items-center rounded-xl border px-4 py-2.5 text-base leading-[1.9] font-medium"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a
+            href="/en/"
+            data-mobile-nav-link
+            class="border-border hover:border-accent hover:text-accent flex min-h-12 items-center gap-2 rounded-xl border px-4 py-2.5 text-base leading-[1.9] font-medium"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+              <path d="M2 12h20" />
+            </svg>
+            <span dir="ltr">English</span>
+          </a>
+        </li>
+      </ul>
+      <div class="mt-4 flex flex-col gap-2.5">
+        <PWAInstallButton class="min-h-12 w-full rounded-xl text-base" includeDialog={false} />
+        <YouTubeSubscribeButton class="w-full" />
+      </div>
+    </div>
   </div>
-</header>
+</div>
 
 <script>
-  function toggleNav() {
-    const menuBtn = document.querySelector<HTMLButtonElement>("#menu-btn");
-    const menuItems = document.querySelector("#menu-items");
-    const menuIcon = document.querySelector("#menu-icon");
-    const closeIcon = document.querySelector("#close-icon");
+  function updateTopBarDates() {
+    const gregEl = document.getElementById("topbar-gregorian-date");
+    const hijriEl = document.getElementById("topbar-hijri-date");
+    const now = new Date();
+    const timeZone = "Asia/Karachi";
 
-    if (!menuBtn || !menuItems || !menuIcon || !closeIcon) return;
+    if (gregEl) {
+      gregEl.textContent = new Intl.DateTimeFormat("ur-PK", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone,
+      }).format(now);
+      gregEl.setAttribute("datetime", now.toISOString());
+    }
 
-    const openLabel = menuBtn.dataset.labelOpen ?? "مینو کھولیں";
-    const closeLabel = menuBtn.dataset.labelClose ?? "مینو بند کریں";
-
-    menuBtn.addEventListener("click", () => {
-      const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
-
-      menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
-      menuBtn.setAttribute("aria-label", openMenu ? openLabel : closeLabel);
-
-      menuItems.classList.toggle("hidden");
-      menuItems.classList.toggle("grid");
-      menuIcon.classList.toggle("hidden");
-      closeIcon.classList.toggle("hidden");
-    });
-  }
-
-  function handleSkipToContent() {
-    const skipLink = document.getElementById("skip-to-content");
-    if (!skipLink) return;
-    skipLink.addEventListener("click", e => {
-      if (
-        e.defaultPrevented ||
-        e.metaKey ||
-        e.ctrlKey ||
-        e.shiftKey ||
-        e.button !== 0
-      )
-        return;
-      e.preventDefault();
-      const target = document.getElementById("main-content");
-      if (target) {
-        target.setAttribute("tabindex", "-1");
-        target.addEventListener(
-          "blur",
-          () => target.removeAttribute("tabindex"),
+    if (hijriEl) {
+      try {
+        hijriEl.textContent = new Intl.DateTimeFormat(
+          "ur-PK-u-ca-islamic-umalqura",
           {
-            once: true,
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone,
           }
-        );
-        target.focus();
-        target.scrollIntoView();
+        ).format(now);
+      } catch {
+        // Keep build-time fallback if browser lacks islamic-umalqura
       }
-    });
+    }
   }
 
-  toggleNav();
-  document.addEventListener("astro:after-swap", toggleNav);
+  function initPortalHeader() {
+    updateTopBarDates();
 
-  handleSkipToContent();
-  document.addEventListener("astro:after-swap", handleSkipToContent);
+    // Desktop "مزید" dropdown
+    const moreBtn = document.getElementById(
+      "more-sections-btn"
+    ) as HTMLButtonElement | null;
+    const moreMenu = document.getElementById("more-sections-dropdown");
+    const moreChevron = document.getElementById("more-sections-chevron");
+
+    function setMoreOpen(open: boolean) {
+      if (!moreBtn || !moreMenu) return;
+      moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      moreMenu.classList.toggle("hidden", !open);
+      moreChevron?.classList.toggle("rotate-180", open);
+    }
+
+    if (moreBtn && moreMenu && moreBtn.dataset.bound !== "true") {
+      moreBtn.dataset.bound = "true";
+      moreBtn.addEventListener("click", () => {
+        const isOpen = moreBtn.getAttribute("aria-expanded") === "true";
+        setMoreOpen(!isOpen);
+      });
+
+      moreBtn.addEventListener("keydown", e => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setMoreOpen(true);
+          moreMenu.querySelector<HTMLElement>("a")?.focus();
+        } else if (e.key === "Escape") {
+          setMoreOpen(false);
+        }
+      });
+
+      moreMenu.addEventListener("keydown", e => {
+        const items = Array.from(moreMenu.querySelectorAll<HTMLElement>("a"));
+        const idx = items.indexOf(document.activeElement as HTMLElement);
+        if (e.key === "Escape") {
+          setMoreOpen(false);
+          moreBtn.focus();
+        } else if (e.key === "ArrowDown" && items.length > 0) {
+          e.preventDefault();
+          items[(idx + 1) % items.length]?.focus();
+        } else if (e.key === "ArrowUp" && items.length > 0) {
+          e.preventDefault();
+          items[(idx - 1 + items.length) % items.length]?.focus();
+        }
+      });
+    }
+
+    if (!document.documentElement.dataset.portalMoreOutsideBound) {
+      document.documentElement.dataset.portalMoreOutsideBound = "true";
+      document.addEventListener("click", e => {
+        const target = e.target as Node | null;
+        const wrapper = document.getElementById("more-sections-wrapper");
+        const btn = document.getElementById("more-sections-btn");
+        const menu = document.getElementById("more-sections-dropdown");
+        const chevron = document.getElementById("more-sections-chevron");
+        if (wrapper && target && !wrapper.contains(target)) {
+          btn?.setAttribute("aria-expanded", "false");
+          menu?.classList.add("hidden");
+          chevron?.classList.remove("rotate-180");
+        }
+      });
+    }
+
+    // Mobile full-screen menu
+    const openBtn = document.getElementById(
+      "mobile-menu-open-btn"
+    ) as HTMLButtonElement | null;
+    const closeBtn = document.getElementById(
+      "mobile-menu-close-btn"
+    ) as HTMLButtonElement | null;
+    const mobileDialog = document.getElementById("mobile-fullscreen-menu");
+
+    function openMobileMenu() {
+      if (!mobileDialog || !openBtn) return;
+      mobileDialog.classList.remove("hidden");
+      mobileDialog.classList.add("flex");
+      openBtn.setAttribute("aria-expanded", "true");
+      document.documentElement.style.overflow = "hidden";
+      closeBtn?.focus();
+    }
+
+    function closeMobileMenu(restoreFocus = true) {
+      if (!mobileDialog || !openBtn) return;
+      if (mobileDialog.classList.contains("hidden")) return;
+      mobileDialog.classList.add("hidden");
+      mobileDialog.classList.remove("flex");
+      openBtn.setAttribute("aria-expanded", "false");
+      document.documentElement.style.overflow = "";
+      if (restoreFocus) openBtn.focus();
+    }
+
+    if (openBtn && closeBtn && mobileDialog && openBtn.dataset.bound !== "true") {
+      openBtn.dataset.bound = "true";
+      openBtn.addEventListener("click", openMobileMenu);
+      closeBtn.addEventListener("click", () => closeMobileMenu(true));
+
+      mobileDialog
+        .querySelectorAll<HTMLElement>("[data-mobile-nav-link]")
+        .forEach(link => {
+          link.addEventListener("click", () => closeMobileMenu(false));
+        });
+
+      mobileDialog.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeMobileMenu(true);
+          return;
+        }
+        if (e.key === "Tab") {
+          const focusables = mobileDialog.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          );
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+    }
+
+    // Skip to content link
+    const skipLink = document.getElementById("skip-to-content");
+    if (skipLink && skipLink.dataset.bound !== "true") {
+      skipLink.dataset.bound = "true";
+      skipLink.addEventListener("click", e => {
+        if (
+          e.defaultPrevented ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.button !== 0
+        )
+          return;
+        e.preventDefault();
+        const target = document.getElementById("main-content");
+        if (target) {
+          target.setAttribute("tabindex", "-1");
+          target.addEventListener(
+            "blur",
+            () => target.removeAttribute("tabindex"),
+            { once: true }
+          );
+          target.focus();
+          target.scrollIntoView();
+        }
+      });
+    }
+  }
+
+  initPortalHeader();
+  document.addEventListener("astro:page-load", initPortalHeader);
+  document.addEventListener("astro:before-swap", () => {
+    document.documentElement.style.overflow = "";
+  });
 </script>

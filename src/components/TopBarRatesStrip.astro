@@ -1,0 +1,84 @@
+---
+import ratesData from "@/data/rates.json";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const usd = ratesData.currencies.find(c => c.code === "USD");
+const eur = ratesData.currencies.find(c => c.code === "EUR");
+const sar = ratesData.currencies.find(c => c.code === "SAR");
+
+const fmtInt = (n: number) =>
+  new Intl.NumberFormat("en-PK", { maximumFractionDigits: 0 }).format(n);
+const fmtDec = (n: number) =>
+  new Intl.NumberFormat("en-PK", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(n);
+
+const ratesHref = `${getRelativeLocaleUrl(locale, "")}#rates-widget`;
+
+const summaryItems = [
+  usd
+    ? { label: "ڈالر", value: `Rs ${fmtDec(usd.ratePkr)}` }
+    : null,
+  {
+    label: "سونا (تولہ)",
+    value: `Rs ${fmtInt(ratesData.gold.perTola24k)}`,
+  },
+  {
+    label: "پیٹرول",
+    value: `Rs ${fmtDec(ratesData.fuel.petrolPerLiter)}`,
+  },
+  sar
+    ? { label: "ریال", value: `Rs ${fmtDec(sar.ratePkr)}` }
+    : null,
+  eur
+    ? { label: "یورو", value: `Rs ${fmtDec(eur.ratePkr)}` }
+    : null,
+].filter((item): item is { label: string; value: string } => Boolean(item));
+---
+
+<div
+  class="border-border bg-muted/25 border-b"
+  aria-label="آج کے اہم نرخ"
+>
+  <div class="portal-container">
+    <div class="flex items-center gap-3 overflow-x-auto py-1 text-xs leading-[1.8] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <a
+        href={ratesHref}
+        class="text-accent shrink-0 font-bold whitespace-nowrap hover:underline"
+      >
+        آج کے نرخ:
+      </a>
+
+      <ul class="flex shrink-0 items-center gap-x-4">
+        {
+          summaryItems.map((item, idx) => (
+            <li class="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+              {idx > 0 && (
+                <span aria-hidden="true" class="text-border me-2">
+                  |
+                </span>
+              )}
+              <span class="text-muted-foreground font-medium">{item.label}</span>
+              <span
+                dir="ltr"
+                class="text-foreground tabular-nums font-bold"
+              >
+                {item.value}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <span class="text-muted-foreground ms-auto hidden shrink-0 whitespace-nowrap sm:inline">
+        اپڈیٹ:{" "}
+        <time datetime={ratesData.lastUpdated} dir="ltr" class="tabular-nums">
+          {ratesData.lastUpdated}
+        </time>
+      </span>
+    </div>
+  </div>
+</div>

@@ -1,19 +1,29 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { PORTAL_SECTIONS } from "@/config/sections";
 import { stripBase, stripLocale } from "@/utils/withBase";
+import { buildBreadcrumbListJsonLd, safeJsonLd } from "@/utils/jsonLd";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+type Props = {
+  items?: BreadcrumbItem[];
+  class?: string;
+};
+
+const { items: customItems, class: className = "" } = Astro.props;
+
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
+const homeHref = getRelativeLocaleUrl(locale, "");
 
-// Strip base prefix and trailing slash, then locale prefix so segments
-// reflect the logical page path only.
 const pathWithoutBase = stripBase(Astro.url.pathname).replace(/\/+$/, "");
 const currentUrlPath = stripLocale(pathWithoutBase, locale);
-
-// Get url array from path
-// eg: /tags/tailwindcss => ['tags', 'tailwindcss']
 const breadcrumbList = currentUrlPath.split("/").slice(1).filter(Boolean);
 
 const decodeSegment = (value: string) => {
@@ -28,82 +38,141 @@ const navLabels: Record<string, string> = {
   posts: t.nav.posts,
   tags: t.nav.tags,
   about: t.nav.about,
+  author: t.nav.author,
   archives: t.nav.archives,
   search: t.nav.search,
   videos: t.nav.videos,
+  gallery: t.nav.gallery ?? "تصویری گیلری",
   courses: t.nav.courses,
   contact: t.nav.contact,
   privacy: t.nav.privacy,
+  terms: t.nav.terms ?? "شرائط و ضوابط",
+  advertise: t.nav.advertise ?? "ہمارے ساتھ اشتہار دیں",
+  sections: "شعبہ جات",
+  ...Object.fromEntries(PORTAL_SECTIONS.map(s => [s.slug, s.name])),
 };
 
-// if breadcrumb is Home > Posts > [page] <etc>
-// replace Posts with localized "Posts (page number)"
-if (breadcrumbList[0] === "posts") {
-  breadcrumbList.splice(
-    0,
-    2,
-    `${t.nav.posts} (${t.pagination.page.toLowerCase()} ${breadcrumbList[1] || 1})`
-  );
-}
+const resolvedItems: BreadcrumbItem[] = customItems
+  ? customItems
+  : (() => {
+      const list = [...breadcrumbList];
+      if (list[0] === "posts") {
+        list.splice(
+          0,
+          2,
+          `${t.nav.posts} (${t.pagination.page} ${list[1] || 1})`
+        );
+      }
 
-// if breadcrumb is Home > Tags > [tag] > [page] <etc>
-// replace [tag] > [page] with localized [tag] (page number)
-if (breadcrumbList[0] === "tags" && !isNaN(Number(breadcrumbList[2]))) {
-  breadcrumbList.splice(
-    1,
-    3,
-    `${decodeSegment(breadcrumbList[1])} ${
-      Number(breadcrumbList[2]) === 1
-        ? ""
-        : `(${t.pagination.page.toLowerCase()} ${breadcrumbList[2]})`
-    }`
-  );
-}
+      if (list[0] === "videos") {
+        if (list[1] === "category" && list[2]) {
+          const catLabel = decodeSegment(list[2]).replace(/-/g, " ");
+          const pageNum =
+            list[3] && !isNaN(Number(list[3])) ? Number(list[3]) : 1;
+          list.splice(
+            1,
+            list.length - 1,
+            pageNum > 1 ? `${catLabel} (${t.pagination.page} ${pageNum})` : catLabel
+          );
+        } else if (list[1] && !isNaN(Number(list[1]))) {
+          list.splice(
+            0,
+            list.length,
+            `${t.nav.videos} (${t.pagination.page} ${list[1]})`
+          );
+        }
+      }
+
+      if (list[0] === "tags" && !isNaN(Number(list[2]))) {
+        list.splice(
+          1,
+          3,
+          `${decodeSegment(list[1])} ${
+            Number(list[2]) === 1
+              ? ""
+              : `(${t.pagination.page} ${list[2]})`
+          }`.trim()
+        );
+      }
+
+      if (list[0] === "sections" && list[1]) {
+        const secLabel = navLabels[list[1]] ?? decodeSegment(list[1]);
+        const pageNum =
+          list[2] && !isNaN(Number(list[2])) ? Number(list[2]) : 1;
+        list.splice(
+          0,
+          list.length,
+          pageNum > 1 ? `${secLabel} (${t.pagination.page} ${pageNum})` : secLabel
+        );
+      }
+
+      return [
+        { label: t.nav.home, href: homeHref },
+        ...list.map((segment, index) => ({
+          label: navLabels[segment] ?? decodeSegment(segment),
+          href:
+            index + 1 === list.length
+              ? undefined
+              : getRelativeLocaleUrl(locale, segment),
+        })),
+      ];
+    })();
+
+const canonicalPageUrl = new URL(Astro.url.pathname, config.site.url).href;
+const breadcrumbJsonLd = safeJsonLd(
+  buildBreadcrumbListJsonLd(
+    resolvedItems.map((item, idx) => ({
+      name: item.label,
+      url: item.href
+        ? new URL(item.href.replace(/^\//, ""), config.site.url).href
+        : idx === resolvedItems.length - 1
+          ? canonicalPageUrl
+          : undefined,
+    }))
+  )
+);
 ---
 
-<nav class="app-layout mt-8 mb-1" aria-label={t.a11y.breadcrumb}>
-  <ul
-    class="flex flex-wrap items-center gap-x-1.5 font-light [&>li:not(:last-child)>a]:hover:opacity-100"
+<script type="application/ld+json" is:inline set:html={breadcrumbJsonLd} />
+
+<nav
+  class:list={["portal-container mt-6 mb-2", className]}
+  aria-label={t.a11y.breadcrumb}
+>
+  <ol
+    class="text-muted-foreground flex flex-wrap items-center gap-x-1.5 text-sm leading-[1.8]"
   >
-    <li class="flex items-center gap-x-1.5">
-      <a
-        href={getRelativeLocaleUrl(locale, "")}
-        class="py-0.5 leading-[1.8] opacity-80"
-      >
-        {t.nav.home}
-      </a>
-      <span aria-hidden="true" class="inline-block opacity-80 rtl:rotate-180">
-        &raquo;
-      </span>
-    </li>
     {
-      breadcrumbList.map((breadcrumb, index) =>
-        index + 1 === breadcrumbList.length ? (
-          <li>
-            <span
-              class="py-0.5 leading-[1.8] opacity-75"
-              aria-current="page"
-            >
-              {navLabels[breadcrumb] ?? decodeSegment(breadcrumb)}
-            </span>
-          </li>
-        ) : (
+      resolvedItems.map((item, index) => {
+        const isLast = index + 1 === resolvedItems.length;
+        return (
           <li class="flex items-center gap-x-1.5">
-            <a
-              href={getRelativeLocaleUrl(locale, breadcrumb)}
-              class="py-0.5 leading-[1.8] opacity-70"
-            >
-              {navLabels[breadcrumb] ?? decodeSegment(breadcrumb)}
-            </a>
-            <span
-              aria-hidden="true"
-              class="inline-block opacity-70 rtl:rotate-180"
-            >
-              &raquo;
-            </span>
+            {isLast || !item.href ? (
+              <span
+                class="text-foreground py-0.5 font-medium"
+                aria-current={isLast ? "page" : undefined}
+              >
+                {item.label}
+              </span>
+            ) : (
+              <a
+                href={item.href}
+                class="hover:text-accent py-0.5 transition-colors"
+              >
+                {item.label}
+              </a>
+            )}
+            {!isLast && (
+              <span
+                aria-hidden="true"
+                class="inline-block opacity-75 rtl:rotate-180"
+              >
+                &raquo;
+              </span>
+            )}
           </li>
-        )
-      )
+        );
+      })
     }
-  </ul>
+  </ol>
 </nav>

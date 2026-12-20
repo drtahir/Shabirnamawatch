@@ -1,0 +1,63 @@
+---
+import IconYouTube from "@/assets/icons/socials/youtube.svg";
+import config from "@/config";
+
+type Props = {
+  /** Visual size variant */
+  size?: "sm" | "md";
+  /** Optional custom button label */
+  label?: string;
+  class?: string;
+};
+
+const {
+  size = "md",
+  label = "یوٹیوب سبسکرائب کریں",
+  class: className = "",
+} = Astro.props;
+
+const rawUrl =
+  config.site.youtubeChannelUrl?.trim() ||
+  config.socials.find(s => s.name === "youtube")?.url?.trim() ||
+  "";
+
+let subscribeUrl = "";
+if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (!parsed.searchParams.has("sub_confirmation")) {
+      parsed.searchParams.set("sub_confirmation", "1");
+    }
+    subscribeUrl = parsed.href;
+  } catch {
+    subscribeUrl = "";
+  }
+}
+
+const sizeClasses =
+  size === "sm"
+    ? "min-h-9 gap-1.5 px-3 py-1 text-xs leading-[1.6]"
+    : "min-h-10 gap-2 px-4 py-2 text-sm leading-[1.7]";
+---
+
+{
+  subscribeUrl ? (
+    <a
+      href={subscribeUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${config.site.title} — ${label}`}
+      class:list={[
+        "inline-flex shrink-0 items-center justify-center rounded-lg bg-[#cc0000] font-semibold whitespace-nowrap text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cc0000]",
+        sizeClasses,
+        className,
+      ]}
+    >
+      <IconYouTube
+        class={size === "sm" ? "size-4 shrink-0" : "size-5 shrink-0"}
+        aria-hidden="true"
+      />
+      <span>{label}</span>
+    </a>
+  ) : null
+}

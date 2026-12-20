@@ -1,0 +1,379 @@
+---
+import { PORTAL_CITIES } from "@/utils/widgetClient";
+import config from "@/config";
+
+const { method, school, defaultCity } = config.widgets.prayer;
+const initialCity =
+  PORTAL_CITIES.find(c => c.slug === defaultCity)?.slug ?? "buner";
+---
+
+<section
+  id="prayer-widget"
+  aria-labelledby="prayer-widget-heading"
+  data-prayer-method={String(method)}
+  data-prayer-school={String(school)}
+  data-prayer-default-city={initialCity}
+  class="border-border rounded-xl border p-5"
+>
+  <div class="border-accent mb-4 flex items-center justify-between gap-2 border-b-2 pb-2">
+    <h2
+      id="prayer-widget-heading"
+      class="text-foreground py-0.5 text-xl leading-[1.8] font-bold"
+    >
+      اوقاتِ نماز
+    </h2>
+
+    <label for="prayer-city-select" class="sr-only">شہر منتخب کریں</label>
+    <select
+      id="prayer-city-select"
+      class="border-border bg-background text-foreground focus:border-accent min-h-9 rounded-lg border px-2.5 py-1 text-xs leading-[1.8] font-medium focus:outline-none"
+    >
+      {
+        PORTAL_CITIES.map(city => (
+          <option value={city.slug} selected={city.slug === initialCity}>
+            {city.nameUr}
+          </option>
+        ))
+      }
+    </select>
+  </div>
+
+  <!-- Deferred Prayer List -->
+  <div id="prayer-widget-body" aria-live="polite" class="min-h-40">
+    <p class="text-muted-foreground text-sm leading-[2]">
+      نماز کے اوقات لوڈ کیے جا رہے ہیں...
+    </p>
+  </div>
+
+  <!-- Visible Last Updated Note & Refresh -->
+  <div
+    class="border-border text-muted-foreground mt-4 flex items-center justify-between gap-2 border-t pt-3 text-xs leading-[1.8]"
+  >
+    <span id="prayer-last-updated">آخری اپڈیٹ: انتظار کریں</span>
+    <button
+      id="prayer-refresh-btn"
+      type="button"
+      class="text-accent hover:underline font-semibold whitespace-nowrap"
+    >
+      تازہ کریں
+    </button>
+  </div>
+</section>
+
+<script>
+  import {
+    PORTAL_CITIES,
+    formatUpdatedTimeUr,
+    getSavedPreference,
+    readWidgetCache,
+    savePreference,
+    scheduleWhenVisible,
+    writeWidgetCache,
+    type PortalCity,
+  } from "@/utils/widgetClient";
+
+  interface PrayerTimesPayload {
+    cityUr: string;
+    hijriDateUr: string;
+    timings: {
+      Fajr: string;
+      Dhuhr: string;
+      Asr: string;
+      Maghrib: string;
+      Isha: string;
+    };
+  }
+
+  const PRAYER_ORDER: Array<{
+    key: keyof PrayerTimesPayload["timings"];
+    nameUr: string;
+  }> = [
+    { key: "Fajr", nameUr: "فجر" },
+    { key: "Dhuhr", nameUr: "ظہر" },
+    { key: "Asr", nameUr: "عصر" },
+    { key: "Maghrib", nameUr: "مغرب" },
+    { key: "Isha", nameUr: "عشاء" },
+  ];
+
+  function parseMinutes(hhmm: string): number {
+    const clean = hhmm.replace(/\s*\(.*\)$/, "").trim();
+    const parts = clean.split(":");
+    const h = Number(parts[0] ?? 0);
+    const m = Number(parts[1] ?? 0);
+    return h * 60 + m;
+  }
+
+  function formatPrayerTime12h(hhmm: string): string {
+    const clean = hhmm.replace(/\s*\(.*\)$/, "").trim();
+    const parts = clean.split(":");
+    const h24 = Number(parts[0] ?? 0);
+    const m = String(Number(parts[1] ?? 0)).padStart(2, "0");
+    const period = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 || 12;
+    return `${h12}:${m} ${period}`;
+  }
+
+  function getKarachiDateKey(): { apiDate: string; cacheDate: string; nowMinutes: number } {
+    const now = new Date();
+    const dtf = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Karachi",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    const parts = dtf.formatToParts(now);
+    const get = (type: string) =>
+      parts.find(p => p.type === type)?.value ?? "00";
+    const dd = get("day");
+    const mm = get("month");
+    const yyyy = get("year");
+    const hh = Number(get("hour"));
+    const min = Number(get("minute"));
+    return {
+      apiDate: `${dd}-${mm}-${yyyy}`,
+      cacheDate: `${yyyy}-${mm}-${dd}`,
+      nowMinutes: (hh === 24 ? 0 : hh) * 60 + min,
+    };
+  }
+
+  function getNextPrayerKey(
+    timings: PrayerTimesPayload["timings"],
+    nowMinutes: number
+  ): keyof PrayerTimesPayload["timings"] {
+    for (const p of PRAYER_ORDER) {
+      if (parseMinutes(timings[p.key]) > nowMinutes) {
+        return p.key;
+      }
+    }
+    return "Fajr";
+  }
+
+  async function fetchPrayerTimes(
+    city: PortalCity,
+    method: string,
+    school: string,
+    apiDate: string
+  ): Promise<PrayerTimesPayload> {
+    const url = `https://api.aladhan.com/v1/timings/${apiDate}?latitude=${city.lat}&longitude=${city.lon}&method=${encodeURIComponent(method)}&school=${encodeURIComponent(school)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(7000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = (await res.json()) as {
+      data?: {
+        timings?: Record<string, string>;
+        date?: {
+          hijri?: {
+            day?: string;
+            month?: { ar?: string };
+            year?: string;
+          };
+        };
+      };
+    };
+
+    const t = json.data?.timings;
+    if (!t?.Fajr || !t?.Dhuhr || !t?.Asr || !t?.Maghrib || !t?.Isha) {
+      throw new Error("Incomplete Aladhan response");
+    }
+
+    const hijri = json.data?.date?.hijri;
+    const hijriDateUr = hijri?.day
+      ? `${hijri.day} ${hijri.month?.ar ?? ""} ${hijri.year ?? ""} ہجری`
+      : "";
+
+    return {
+      cityUr: city.nameUr,
+      hijriDateUr,
+      timings: {
+        Fajr: t.Fajr,
+        Dhuhr: t.Dhuhr,
+        Asr: t.Asr,
+        Maghrib: t.Maghrib,
+        Isha: t.Isha,
+      },
+    };
+  }
+
+  function renderPrayerTimes(
+    bodyEl: HTMLElement,
+    updatedEl: HTMLElement | null,
+    payload: PrayerTimesPayload,
+    timestamp: number,
+    nowMinutes: number,
+    staleNote = false
+  ) {
+    bodyEl.innerHTML = "";
+    const nextKey = getNextPrayerKey(payload.timings, nowMinutes);
+
+    if (payload.hijriDateUr) {
+      const sub = document.createElement("p");
+      sub.className = "text-muted-foreground mb-2.5 text-xs leading-[1.8]";
+      sub.textContent = `${payload.cityUr} · ${payload.hijriDateUr}`;
+      bodyEl.append(sub);
+    }
+
+    const list = document.createElement("ul");
+    list.className = "space-y-1.5";
+
+    for (const prayer of PRAYER_ORDER) {
+      const isNext = prayer.key === nextKey;
+      const li = document.createElement("li");
+      li.className = isNext
+        ? "border-accent bg-accent/10 flex items-center justify-between gap-2 rounded-lg border px-3 py-2"
+        : "border-border flex items-center justify-between gap-2 rounded-lg border px-3 py-2";
+
+      const leftWrap = document.createElement("div");
+      leftWrap.className = "flex items-center gap-2";
+
+      const nameEl = document.createElement("span");
+      nameEl.className = isNext
+        ? "text-accent text-sm leading-[1.8] font-bold"
+        : "text-foreground text-sm leading-[1.8] font-medium";
+      nameEl.textContent = prayer.nameUr;
+      leftWrap.append(nameEl);
+
+      if (isNext) {
+        const marker = document.createElement("span");
+        marker.className = "text-accent text-xs leading-[1.7] font-semibold";
+        marker.textContent = "— اگلی نماز";
+        leftWrap.append(marker);
+      }
+
+      const timeEl = document.createElement("span");
+      timeEl.setAttribute("dir", "ltr");
+      timeEl.className = isNext
+        ? "text-accent tabular-nums text-sm leading-[1.6] font-bold"
+        : "text-muted-foreground tabular-nums text-sm leading-[1.6] font-medium";
+      timeEl.textContent = formatPrayerTime12h(payload.timings[prayer.key]);
+
+      li.append(leftWrap, timeEl);
+      list.append(li);
+    }
+
+    bodyEl.append(list);
+
+    if (updatedEl) {
+      const timeStr = formatUpdatedTimeUr(timestamp);
+      updatedEl.textContent = staleNote
+        ? `آخری اپڈیٹ: ${timeStr} (محفوظ شدہ)`
+        : `آخری اپڈیٹ: ${timeStr}`;
+    }
+  }
+
+  function renderPrayerFallback(
+    bodyEl: HTMLElement,
+    updatedEl: HTMLElement | null,
+    cityUr: string,
+    onRetry: () => void
+  ) {
+    bodyEl.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "bg-muted/40 rounded-lg p-3.5 text-sm leading-[1.9]";
+    const msg = document.createElement("p");
+    msg.className = "text-foreground font-medium";
+    msg.textContent = `${cityUr} کے نماز اوقات فی الحال حاصل نہ ہو سکے۔`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "text-accent hover:underline mt-2 text-xs font-semibold";
+    btn.textContent = "دوبارہ کوشش کریں";
+    btn.addEventListener("click", onRetry);
+    box.append(msg, btn);
+    bodyEl.append(box);
+    if (updatedEl) {
+      updatedEl.textContent = `آخری اپڈیٹ: ${formatUpdatedTimeUr(Date.now())} (ناکام)`;
+    }
+  }
+
+  function initPrayerWidget() {
+    const root = document.getElementById("prayer-widget");
+    const select = document.getElementById(
+      "prayer-city-select"
+    ) as HTMLSelectElement | null;
+    const bodyEl = document.getElementById("prayer-widget-body");
+    const updatedEl = document.getElementById("prayer-last-updated");
+    const refreshBtn = document.getElementById("prayer-refresh-btn");
+
+    if (!root || !select || !bodyEl || root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+
+    const method = root.dataset.prayerMethod ?? "1";
+    const school = root.dataset.prayerSchool ?? "1";
+    const defaultCity = root.dataset.prayerDefaultCity ?? "buner";
+    const prefKey = "shabir_pref_prayer_city";
+
+    const savedCity = getSavedPreference(prefKey, defaultCity);
+    if (PORTAL_CITIES.some(c => c.slug === savedCity)) {
+      select.value = savedCity;
+    }
+
+    async function loadPrayerTimes(forceRefresh = false) {
+      const city =
+        PORTAL_CITIES.find(c => c.slug === select!.value) ?? PORTAL_CITIES[2];
+      const { apiDate, cacheDate, nowMinutes } = getKarachiDateKey();
+      const cacheKey = `shabir_prayer_${city.slug}_${cacheDate}`;
+      const cached = readWidgetCache<PrayerTimesPayload>(cacheKey);
+
+      if (!forceRefresh && cached?.isFresh) {
+        renderPrayerTimes(
+          bodyEl!,
+          updatedEl,
+          cached.data,
+          cached.timestamp,
+          nowMinutes,
+          false
+        );
+        return;
+      }
+
+      if (cached) {
+        renderPrayerTimes(
+          bodyEl!,
+          updatedEl,
+          cached.data,
+          cached.timestamp,
+          nowMinutes,
+          true
+        );
+      }
+
+      try {
+        const fresh = await fetchPrayerTimes(city, method, school, apiDate);
+        const ts = writeWidgetCache(cacheKey, fresh);
+        renderPrayerTimes(bodyEl!, updatedEl, fresh, ts, nowMinutes, false);
+      } catch {
+        if (cached) {
+          renderPrayerTimes(
+            bodyEl!,
+            updatedEl,
+            cached.data,
+            cached.timestamp,
+            nowMinutes,
+            true
+          );
+        } else {
+          renderPrayerFallback(bodyEl!, updatedEl, city.nameUr, () => {
+            void loadPrayerTimes(true);
+          });
+        }
+      }
+    }
+
+    select.addEventListener("change", () => {
+      savePreference(prefKey, select.value);
+      void loadPrayerTimes(false);
+    });
+
+    refreshBtn?.addEventListener("click", () => {
+      void loadPrayerTimes(true);
+    });
+
+    scheduleWhenVisible(root, () => {
+      void loadPrayerTimes(false);
+    });
+  }
+
+  initPrayerWidget();
+  document.addEventListener("astro:page-load", initPrayerWidget);
+</script>

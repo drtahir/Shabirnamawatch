@@ -1,0 +1,33 @@
+---
+---
+
+<div
+  id="offline-indicator"
+  role="status"
+  aria-live="polite"
+  hidden
+  class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-xl bg-amber-700 px-4 py-2.5 text-center text-sm leading-[1.8] font-medium text-white shadow-lg"
+>
+  انٹرنیٹ رابطہ منقطع ہے — آپ آف لائن موڈ میں دیکھ رہے ہیں۔
+</div>
+
+<script>
+  function initOfflineIndicator() {
+    const el = document.getElementById("offline-indicator");
+    if (!el) return;
+
+    const update = () => {
+      el.hidden = navigator.onLine;
+    };
+
+    update();
+    if (!document.documentElement.dataset.offlineListenerBound) {
+      document.documentElement.dataset.offlineListenerBound = "true";
+      window.addEventListener("online", update);
+      window.addEventListener("offline", update);
+    }
+  }
+
+  initOfflineIndicator();
+  document.addEventListener("astro:page-load", initOfflineIndicator);
+</script>

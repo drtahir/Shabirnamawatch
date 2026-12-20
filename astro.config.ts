@@ -164,7 +164,7 @@ export default defineConfig({
     inlineTocDeprecation(),
   ],
   i18n: {
-    locales: ["ur"],
+    locales: ["ur", "en"],
     defaultLocale: "ur",
     routing: {
       prefixDefaultLocale: false,

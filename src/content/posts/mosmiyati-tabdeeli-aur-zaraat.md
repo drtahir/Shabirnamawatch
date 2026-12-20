@@ -1,16 +1,19 @@
 ---
 title: "موسمیاتی تبدیلی اور پاکستان کا زرعی مستقبل"
 description: "غیر متوقع بارشوں، گرمی کی لہروں اور پانی کی کمی کے سبب کسانوں کو درپیش چیلنجز پر خصوصی میدانی رپورٹ۔"
-pubDatetime: 2026-11-15T08:00:00Z
+publishDate: 2026-11-15T08:00:00Z
+section: "pakistan"
 tags:
   - ماحولیات
   - زراعت
+author: "shabir-ahmed"
+coverImage: "/images/video-interview.jpg"
+coverImageAlt: "موسمیاتی تبدیلی اور زراعت سے متعلق خصوصی صحافتی رپورٹ"
+featured: false
+breaking: false
+draft: false
 type: article
 platform: none
-thumbnail: "/images/video-interview.jpg"
-thumbnailAlt: "موسمیاتی تبدیلی اور زراعت سے متعلق خصوصی صحافتی رپورٹ"
-featured: false
-draft: false
 ---
 
 موسمیاتی تبدیلی اب کوئی مستقبل کا خطرہ نہیں بلکہ پاکستان کے دیہی اور زرعی علاقوں کی ایک تلخ حقیقت بن چکی ہے۔

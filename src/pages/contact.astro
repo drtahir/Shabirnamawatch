@@ -1,4 +1,5 @@
 ---
+import { getEntry, render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
@@ -15,17 +16,31 @@ const t = useTranslations(locale);
 const { journalist } = config;
 const whatsappDigits = journalist.whatsapp.replace(/[^\d]/g, "");
 const whatsappUrl = `https://wa.me/${whatsappDigits}`;
+
+const contactEntry = await getEntry("pages", "contact");
+const renderedContact = contactEntry ? await render(contactEntry) : null;
+const ContactContent = renderedContact?.Content;
+const pageTitle = contactEntry?.data.title ?? t.pages.contactTitle;
+const pageDesc = contactEntry?.data.description ?? t.pages.contactDesc;
 ---
 
 <Layout
-  title={`${t.pages.contactTitle} | ${config.site.title}`}
-  description={t.pages.contactDesc}
+  title={`${pageTitle} | ${config.site.title}`}
+  description={pageDesc}
 >
   <Header />
 
   <Breadcrumb />
 
-  <Main pageTitle={t.pages.contactTitle} pageDesc={t.pages.contactDesc}>
+  <Main pageTitle={pageTitle} pageDesc={pageDesc}>
+    {
+      ContactContent && (
+        <section class="app-prose mb-6 max-w-none">
+          <ContactContent />
+        </section>
+      )
+    }
+
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
       <!-- WhatsApp Card -->
       <article class="border-border flex flex-col justify-between rounded-xl border p-6">

@@ -144,8 +144,91 @@ interface ShareLink {
   linkTitle?: string;
 }
 
+export interface BrandThemeColors {
+  primary?: string;
+  background: string;
+  foreground: string;
+  accent: string;
+  accentForeground: string;
+  muted: string;
+  mutedForeground: string;
+  border: string;
+}
+
+export interface BrandingLogoConfig {
+  /** Path or URL to a custom logo image, or "[LOGO_IMAGE_URL]" placeholder to show the geometric SVG emblem */
+  imageUrl?: string;
+  /** Accessible alt text for the logo */
+  alt: string;
+  /** Whether to show site title text beside the logo mark */
+  showTextWithLogo?: boolean;
+}
+
+export interface BrandingConfig {
+  logo: BrandingLogoConfig;
+  favicon?: string;
+  colors: {
+    light: BrandThemeColors;
+    dark: BrandThemeColors;
+    ticker: {
+      background: string;
+      text: string;
+    };
+  };
+}
+
+export interface AdsConfig {
+  /** Safe Google AdSense Publisher ID (e.g., ca-pub-XXXXXXXXXXXXXXXX) */
+  publisherId: string;
+  /** Safe AdSense slot ID for header banner */
+  headerSlotId: string;
+  /** Safe AdSense slot ID for sidebar rectangle */
+  sidebarSlotId: string;
+  /** Safe AdSense slot ID for in-article placement */
+  inArticleSlotId: string;
+}
+
+export interface EngagementConfig {
+  /** Optional GitHub repository for Giscus comments (owner/repo) */
+  giscusRepo: string;
+  giscusRepoId: string;
+  giscusCategory: string;
+  giscusCategoryId: string;
+  /** Optional Disqus shortname (used only if Giscus is not configured) */
+  disqusShortname: string;
+  /** Optional OneSignal App ID (UUID) for web push notifications */
+  oneSignalAppId: string;
+}
+
+export type WeatherProviderType = "open-meteo" | "wttr" | "custom";
+
+export interface WeatherWidgetConfig {
+  /** Weather provider identifier: "open-meteo" (default, free), "wttr", or "custom" */
+  provider: WeatherProviderType;
+  /** Optional custom JSON endpoint template if provider is "custom" (supports {lat}, {lon}, {city}) */
+  customEndpoint?: string;
+  /** Default city slug on first visit */
+  defaultCity?: string;
+}
+
+export interface PrayerWidgetConfig {
+  /** Aladhan calculation method (1 = University of Islamic Sciences, Karachi) */
+  method?: number;
+  /** Aladhan juristic school (1 = Hanafi, 0 = Shafi) */
+  school?: number;
+  /** Default city slug on first visit */
+  defaultCity?: string;
+}
+
+export interface WidgetsConfig {
+  weather: WeatherWidgetConfig;
+  prayer: PrayerWidgetConfig;
+}
+
 interface AstroPaperConfig {
   site: SiteConfig;
+  branding?: BrandingConfig;
+  widgets?: WidgetsConfig;
   journalist: JournalistConfig;
   biography?: BiographyConfig;
   videos?: VideoItem[];
@@ -170,10 +253,22 @@ type ResolvedSiteConfig = Required<
     | "ogImage"
   >
 > &
-  Pick<SiteConfig, "profile" | "googleVerification">;
+  Pick<SiteConfig, "profile" | "googleVerification"> & {
+    favicon: string;
+    footerText: string;
+    youtubeChannelUrl?: string;
+    whatsappChannelUrl?: string;
+  };
 
 export interface ResolvedAstroPaperConfig {
   site: ResolvedSiteConfig;
+  branding: BrandingConfig;
+  ads: AdsConfig;
+  engagement: EngagementConfig;
+  widgets: {
+    weather: Required<WeatherWidgetConfig>;
+    prayer: Required<PrayerWidgetConfig>;
+  };
   journalist: Required<JournalistConfig>;
   biography: BiographyConfig;
   videos: VideoItem[];

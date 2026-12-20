@@ -1,0 +1,58 @@
+---
+import utilitiesData from "@/data/utilities.json";
+
+const { heading, dailyQuote, cards } = utilitiesData;
+---
+
+<section
+  aria-labelledby="daily-utilities-heading"
+  class="border-border border-t py-8 sm:py-10"
+>
+  <div class="border-border mb-5 border-b pb-3">
+    <h2
+      id="daily-utilities-heading"
+      class="text-foreground py-0.5 text-2xl leading-[1.8] font-bold"
+    >
+      {heading || "روزمرہ سہولیات اور آج کی بات"}
+    </h2>
+  </div>
+
+  <!-- Featured Daily Quote (آج کی بات) -->
+  <div class="border-accent/40 bg-accent/10 mb-6 rounded-xl border p-5 sm:p-6">
+    <div class="text-accent text-xs leading-[1.8] font-bold">
+      {dailyQuote.label}
+    </div>
+    <blockquote class="mt-1">
+      <p class="text-foreground text-lg leading-[2] font-bold sm:text-xl">
+        "{dailyQuote.text}"
+      </p>
+      {dailyQuote.author && (
+        <footer class="text-muted-foreground mt-1 text-xs leading-[1.8] font-medium">
+          — {dailyQuote.author}
+        </footer>
+      )}
+    </blockquote>
+  </div>
+
+  <!-- 4 Daily Utility Cards -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {cards.map(card => (
+      <article class="border-border bg-background hover:border-accent/60 group flex flex-col rounded-xl border p-5 transition-colors">
+        <h3 class="text-foreground group-hover:text-accent py-0.5 text-lg leading-[1.8] font-bold transition-colors">
+          <a href={card.href}>{card.title}</a>
+        </h3>
+        <p class="text-muted-foreground mt-1.5 flex-1 text-sm leading-[1.95]">
+          {card.description}
+        </p>
+        <div class="mt-4">
+          <a
+            href={card.href}
+            class="border-border group-hover:border-accent group-hover:text-accent inline-flex min-h-9 items-center rounded-lg border px-3.5 py-1 text-xs leading-[1.7] font-semibold transition-colors"
+          >
+            {card.cta}
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

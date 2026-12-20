@@ -1,0 +1,50 @@
+{
+  "heading": "روزمرہ سہولیات اور آج کی بات",
+  "dailyQuote": {
+    "label": "آج کی بات",
+    "text": "سچی اور تصدیق شدہ خبر ہی ایک باخبر اور مضبوط معاشرے کی بنیاد ہے۔",
+    "author": "ادارتی انتخاب"
+  },
+  "cards": [
+    {
+      "id": "prize-bonds",
+      "title": "پرائز بانڈ شیڈول",
+      "description": "مختلف مالیت کے بانڈز اور قرعہ اندازی کے سالانہ شیڈول کی رہنمائی۔",
+      "href": "/prize-bonds/",
+      "cta": "شیڈول دیکھیں"
+    },
+    {
+      "id": "health-tips",
+      "title": "صحت اور قدرتی مشورے",
+      "description": "موسمی بیماریوں سے بچاؤ، غذائیت اور سادہ صحت بخش عادات۔",
+      "href": "/sections/health/",
+      "cta": "مشورے پڑھیں"
+    },
+    {
+      "id": "kids-stories",
+      "title": "بچوں کی دنیا و دلچسپ حقائق",
+      "description": "سائنسی عجائبات، تاریخی مقامات اور معلوماتی کہانیاں۔",
+      "href": "/sections/interesting/",
+      "cta": "مزید پڑھیں"
+    },
+    {
+      "id": "free-courses",
+      "title": "مفت صحافتی تربیت",
+      "description": "موبائل جرنلزم، فیکٹ چیکنگ اور اردو کالم نگاری کے مفت کورسز۔",
+      "href": "/courses/",
+      "cta": "کورسز دیکھیں"
+    }
+  ],
+  "prizeBonds": {
+    "lastUpdated": "2026-12-18",
+    "disclaimer": "قرعہ اندازی کے حتمی اور سرکاری نتائج کے لیے ہمیشہ قومی بچت (National Savings) یا اسٹیٹ بینک آف پاکستان کی سرکاری فہرست سے تصدیق کریں۔",
+    "schedule": [
+      { "denomination": "Rs. 100", "nextDrawDate": "15 فروری 2027", "city": "راولپنڈی", "firstPrize": "Rs. 700,000" },
+      { "denomination": "Rs. 200", "nextDrawDate": "15 مارچ 2027", "city": "فیصل آباد", "firstPrize": "Rs. 750,000" },
+      { "denomination": "Rs. 750", "nextDrawDate": "15 جنوری 2027", "city": "پشاور", "firstPrize": "Rs. 1,500,000" },
+      { "denomination": "Rs. 1,500", "nextDrawDate": "15 فروری 2027", "city": "لاہور", "firstPrize": "Rs. 3,000,000" },
+      { "denomination": "Rs. 25,000 (پریمیم)", "nextDrawDate": "10 مارچ 2027", "city": "کوئٹہ", "firstPrize": "Rs. 30,000,000" },
+      { "denomination": "Rs. 40,000 (پریمیم)", "nextDrawDate": "10 مارچ 2027", "city": "کراچی", "firstPrize": "Rs. 80,000,000" }
+    ]
+  }
+}

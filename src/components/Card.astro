@@ -1,124 +1,26 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
-import { getPostUrl } from "@/utils/getPostPaths";
-import { toTransitionName } from "@/utils/toTransitionName";
-import {
-  getPlatformLabel,
-  getTypeLabel,
-  getVideoThumbnailSrc,
-  getWatchOnPlatformLabel,
-} from "@/utils/postMedia";
-import { useTranslations } from "@/i18n";
+import ArticleCard from "@/components/ArticleCard.astro";
+import { postEntryToCardItem } from "@/utils/articleCard";
 import config from "@/config";
-import Datetime from "./Datetime.astro";
-import PlatformIcon from "./PlatformIcon.astro";
 
 type Props = {
   variant?: "h2" | "h3";
+  cardSize?: "large" | "medium" | "compact";
 } & CollectionEntry<"posts">;
 
-const { variant: Heading = "h2", id, data, filePath } = Astro.props;
-
-const {
-  title,
-  description,
-  pubDatetime,
-  modDatetime,
-  type,
-  platform,
-  videoUrl,
-  thumbnail,
-  thumbnailAlt,
-} = data;
-
+const { variant = "h2", cardSize = "medium", ...entry } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
-const postUrl = getPostUrl(id, filePath, Astro.currentLocale);
-const thumbnailSrc = getVideoThumbnailSrc(thumbnail, platform, videoUrl);
-const platformLabel = getPlatformLabel(platform);
-const watchLabel = getWatchOnPlatformLabel(platform);
-const typeLabel = getTypeLabel(type);
+const item = postEntryToCardItem(entry, locale, {
+  timeZone: config.site.timezone,
+});
 ---
 
-<li class="my-6 py-2">
-  <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-    {
-      thumbnailSrc && (
-        <a
-          href={postUrl}
-          class="border-border block aspect-video w-full shrink-0 overflow-hidden rounded-lg border sm:w-44"
-        >
-          <img
-            src={thumbnailSrc}
-            alt={thumbnailAlt ?? title}
-            width={480}
-            height={270}
-            class="size-full object-cover transition-transform duration-300 hover:scale-105"
-            loading="lazy"
-            decoding="async"
-            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/images/video-newsroom.jpg';}"
-          />
-        </a>
-      )
-    }
-
-    <div class="min-w-0 flex-1">
-      <div class="mb-1.5 flex flex-wrap items-center gap-2 text-xs leading-[1.8]">
-        <span class="border-border bg-muted/60 rounded border px-2.5 py-0.5 font-medium">
-          {typeLabel}
-        </span>
-        {
-          type === "video" && platformLabel && (
-            <span class="border-accent/40 bg-accent/10 text-accent inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 font-medium">
-              <PlatformIcon platform={platform} class="size-3.5" />
-              <span>{platformLabel}</span>
-            </span>
-          )
-        }
-      </div>
-
-      <a
-        href={postUrl}
-        class:list={[
-          "text-accent inline-block py-1 text-lg leading-[1.8] font-medium",
-          "decoration-dashed underline-offset-8 hover:underline",
-          "focus-visible:no-underline focus-visible:underline-offset-0",
-        ]}
-      >
-        <Heading transition:name={toTransitionName(id)} class="leading-[1.8]">
-          {title}
-        </Heading>
-      </a>
-
-      <Datetime {pubDatetime} {modDatetime} />
-
-      <p class="pt-1 leading-[2]">{description}</p>
-
-      <div class="mt-2 flex flex-wrap items-center gap-4">
-        <a
-          href={postUrl}
-          class="text-accent hover:text-accent/80 inline-flex items-center gap-1.5 py-1 text-sm leading-[1.8] font-medium underline decoration-dashed underline-offset-8"
-        >
-          <span>{t.post.readMore}</span>
-          <IconArrowRight class="inline-block size-4 rtl:rotate-180" />
-        </a>
-
-        {
-          type === "video" && videoUrl && (
-            <a
-              href={videoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-muted-foreground hover:text-accent inline-flex items-center gap-1.5 py-1 text-sm leading-[1.8] font-medium underline decoration-dashed underline-offset-8"
-            >
-              <PlatformIcon platform={platform} class="size-4" />
-              <span>{watchLabel}</span>
-              <IconArrowRight class="inline-block size-4 rtl:-rotate-180" />
-            </a>
-          )
-        }
-      </div>
-    </div>
-  </div>
+<li class="my-4">
+  <ArticleCard
+    item={item}
+    variant={cardSize}
+    headingTag={variant}
+    showActions={cardSize !== "compact"}
+  />
 </li>

@@ -1,0 +1,82 @@
+---
+import config from "@/config";
+
+/**
+ * Fixed-size AdSense slot component (Zero CLS).
+ *
+ * Managed safely via `src/data/site.json` -> `ads` (no raw HTML injection):
+ * - Leave `publisherId` and slot IDs empty to keep zero-CLS empty placeholders.
+ * - Enter valid `ca-pub-...` and numeric slot IDs in /admin -> Settings -> Site
+ *   to automatically render AdSense units without layout shift.
+ */
+export type AdSlotVariant = "header" | "sidebar" | "in-article";
+
+type Props = {
+  variant: AdSlotVariant;
+  class?: string;
+};
+
+const { variant, class: className = "" } = Astro.props;
+
+const slotConfig: Record<
+  AdSlotVariant,
+  { wrapperClass: string; boxClass: string; label: string; slotId: string }
+> = {
+  header: {
+    wrapperClass: "my-4 flex justify-center",
+    boxClass:
+      "w-full max-w-[970px] min-h-[50px] sm:min-h-[90px] overflow-hidden",
+    label: "Header ad slot",
+    slotId: config.ads.headerSlotId,
+  },
+  sidebar: {
+    wrapperClass: "flex justify-center",
+    boxClass: "w-full max-w-[300px] min-h-[250px] overflow-hidden",
+    label: "Sidebar ad slot",
+    slotId: config.ads.sidebarSlotId,
+  },
+  "in-article": {
+    wrapperClass: "my-8 flex justify-center",
+    boxClass: "w-full min-h-[250px] sm:min-h-[280px] overflow-hidden",
+    label: "In-article ad slot",
+    slotId: config.ads.inArticleSlotId,
+  },
+};
+
+const cfg = slotConfig[variant];
+const validPublisher = /^ca-pub-\d{10,20}$/.test(config.ads.publisherId)
+  ? config.ads.publisherId
+  : null;
+const validSlot = /^\d{6,20}$/.test(cfg.slotId) ? cfg.slotId : null;
+const isActiveAd = Boolean(validPublisher && validSlot);
+---
+
+<div
+  class:list={["ad-slot-wrapper", cfg.wrapperClass, className]}
+  data-ad-slot={variant}
+  aria-hidden={isActiveAd ? undefined : "true"}
+  data-pagefind-ignore
+>
+  <div
+    class:list={["ad-slot-box contain-layout", cfg.boxClass]}
+    data-ad-label={cfg.label}
+  >
+    {
+      isActiveAd ? (
+        <>
+          <ins
+            class="adsbygoogle block"
+            data-ad-client={validPublisher}
+            data-ad-slot={validSlot}
+            data-ad-format={variant === "in-article" ? "fluid" : "auto"}
+            data-ad-layout={variant === "in-article" ? "in-article" : undefined}
+            data-full-width-responsive="true"
+          />
+          <script is:inline>
+            (adsbygoogle = window.adsbygoogle || []).push({});
+          </script>
+        </>
+      ) : null
+    }
+  </div>
+</div>

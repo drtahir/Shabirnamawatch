@@ -14,7 +14,7 @@ export async function getStaticPaths() {
   }
 
   const posts = await getCollection("posts").then(p =>
-    p.filter(post => postFilter(post) && !post.data.thumbnail)
+    p.filter(post => postFilter(post) && !post.data.coverImage)
   );
 
   return posts.map(post => ({

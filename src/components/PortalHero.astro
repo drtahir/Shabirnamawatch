@@ -1,0 +1,47 @@
+---
+import ArticleCard from "@/components/ArticleCard.astro";
+import type { PortalHeadline } from "@/data/portalHome";
+import { portalHeadlineToCardItem } from "@/utils/articleCard";
+
+type Props = {
+  lead: PortalHeadline;
+  sideStories: PortalHeadline[];
+};
+
+const { lead, sideStories } = Astro.props;
+const leadCard = portalHeadlineToCardItem(lead);
+const sideCards = sideStories.slice(0, 4).map(s => portalHeadlineToCardItem(s));
+---
+
+<section aria-labelledby="portal-hero-heading" class="py-6 sm:py-8">
+  <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+    <!-- Lead Hero Story (Large Variant) -->
+    <div class="flex flex-col lg:col-span-7">
+      <ArticleCard
+        item={leadCard}
+        variant="large"
+        headingTag="h1"
+        eager={true}
+        showActions={true}
+        class="flex-1"
+      />
+    </div>
+
+    <!-- 4 Smaller Side Stories (Compact Variant) -->
+    <div class="flex flex-col justify-between gap-3.5 lg:col-span-5">
+      {
+        sideCards.map(card => (
+          <div class="border-border hover:border-accent/50 flex flex-1 items-center rounded-xl border p-3.5 transition-colors">
+            <ArticleCard
+              item={card}
+              variant="compact"
+              headingTag="h2"
+              eager={true}
+              class="w-full"
+            />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

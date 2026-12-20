@@ -1,0 +1,313 @@
+---
+import { getAssetPath } from "@/utils/withBase";
+
+const ratesEndpoint = getAssetPath("api/rates.json");
+---
+
+<section
+  id="rates-widget"
+  aria-labelledby="rates-widget-heading"
+  data-rates-endpoint={ratesEndpoint}
+  class="border-border rounded-xl border p-5"
+>
+  <div class="border-accent mb-4 border-b-2 pb-2">
+    <h2
+      id="rates-widget-heading"
+      class="text-foreground py-0.5 text-xl leading-[1.8] font-bold"
+    >
+      سونا، ڈالر اور پیٹرول نرخ
+    </h2>
+  </div>
+
+  <!-- Deferred Rates & Currency Converter Body -->
+  <div id="rates-widget-body" aria-live="polite" class="min-h-44">
+    <p class="text-muted-foreground text-sm leading-[2]">
+      نرخنامہ لوڈ کیا جا رہا ہے...
+    </p>
+  </div>
+
+  <!-- Visible Last Updated Note & Refresh -->
+  <div
+    class="border-border text-muted-foreground mt-4 flex items-center justify-between gap-2 border-t pt-3 text-xs leading-[1.8]"
+  >
+    <span id="rates-last-updated">آخری اپڈیٹ: انتظار کریں</span>
+    <button
+      id="rates-refresh-btn"
+      type="button"
+      class="text-accent hover:underline font-semibold whitespace-nowrap"
+    >
+      تازہ کریں
+    </button>
+  </div>
+</section>
+
+<script>
+  import {
+    formatUpdatedTimeUr,
+    readWidgetCache,
+    scheduleWhenVisible,
+    writeWidgetCache,
+  } from "@/utils/widgetClient";
+
+  interface CurrencyRate {
+    code: string;
+    nameUr: string;
+    ratePkr: number;
+  }
+
+  interface RatesPayload {
+    lastUpdated: string;
+    sourceNote?: string;
+    gold: {
+      perTola24k: number;
+      per10Gram24k: number;
+      perTola22k?: number;
+    };
+    fuel: {
+      petrolPerLiter: number;
+      dieselPerLiter: number;
+    };
+    currencies: CurrencyRate[];
+  }
+
+  const fmtPkr = (n: number, decimals = 0) =>
+    new Intl.NumberFormat("en-PK", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(n);
+
+  function formatRatesDateUr(dateStr: string): string {
+    try {
+      const parsed = new Date(`${dateStr}T00:00:00Z`);
+      if (Number.isNaN(parsed.getTime())) return dateStr;
+      return new Intl.DateTimeFormat("ur-PK", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(parsed);
+    } catch {
+      return dateStr;
+    }
+  }
+
+  function renderRates(
+    bodyEl: HTMLElement,
+    updatedEl: HTMLElement | null,
+    data: RatesPayload,
+    cachedAt: number,
+    staleNote = false
+  ) {
+    bodyEl.innerHTML = "";
+
+    const usdRate =
+      data.currencies.find(c => c.code === "USD")?.ratePkr ??
+      data.currencies[0]?.ratePkr ??
+      0;
+
+    // Rates summary list (clean hairline rows, tabular numerals)
+    const dl = document.createElement("dl");
+    dl.className = "divide-border divide-y text-sm leading-[1.9]";
+
+    const rows: Array<[string, string]> = [
+      ["سونا (فی تولہ 24 قیراط)", `${fmtPkr(data.gold.perTola24k)} روپے`],
+      ["سونا (فی 10 گرام)", `${fmtPkr(data.gold.per10Gram24k)} روپے`],
+      ["امریکی ڈالر (USD)", `${fmtPkr(usdRate, 2)} روپے`],
+      ["پیٹرول (فی لیٹر)", `${fmtPkr(data.fuel.petrolPerLiter, 2)} روپے`],
+      ["ڈیزل (فی لیٹر)", `${fmtPkr(data.fuel.dieselPerLiter, 2)} روپے`],
+    ];
+
+    for (const [label, value] of rows) {
+      const row = document.createElement("div");
+      row.className =
+        "flex items-center justify-between gap-2 py-2 first:pt-0";
+      const dt = document.createElement("dt");
+      dt.className = "text-muted-foreground";
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      dd.className = "text-foreground tabular-nums font-bold";
+      dd.textContent = value;
+      row.append(dt, dd);
+      dl.append(row);
+    }
+
+    const sourceDateNote = document.createElement("p");
+    sourceDateNote.className =
+      "text-muted-foreground mt-2 text-xs leading-[1.8]";
+    sourceDateNote.textContent = `نرخنامے کی تاریخ: ${formatRatesDateUr(data.lastUpdated)}${data.sourceNote ? ` · ${data.sourceNote}` : ""}`;
+
+    // Small Currency Converter
+    const converterBox = document.createElement("div");
+    converterBox.className = "border-border bg-muted/30 mt-4 rounded-xl border p-3.5";
+
+    const convTitle = document.createElement("h3");
+    convTitle.className =
+      "text-foreground mb-2.5 text-sm leading-[1.8] font-bold";
+    convTitle.textContent = "کرنسی کنورٹر";
+
+    const controlsGrid = document.createElement("div");
+    controlsGrid.className = "grid grid-cols-2 gap-2";
+
+    const amountLabel = document.createElement("label");
+    amountLabel.htmlFor = "rates-converter-amount";
+    amountLabel.className = "sr-only";
+    amountLabel.textContent = "رقم درج کریں";
+
+    const amountInput = document.createElement("input");
+    amountInput.id = "rates-converter-amount";
+    amountInput.type = "number";
+    amountInput.min = "0";
+    amountInput.step = "any";
+    amountInput.value = "100";
+    amountInput.className =
+      "border-border bg-background text-foreground focus:border-accent tabular-nums min-h-10 w-full rounded-lg border px-3 py-1.5 text-sm focus:outline-none";
+
+    const currencyLabel = document.createElement("label");
+    currencyLabel.htmlFor = "rates-converter-currency";
+    currencyLabel.className = "sr-only";
+    currencyLabel.textContent = "کرنسی منتخب کریں";
+
+    const currencySelect = document.createElement("select");
+    currencySelect.id = "rates-converter-currency";
+    currencySelect.className =
+      "border-border bg-background text-foreground focus:border-accent min-h-10 w-full rounded-lg border px-2.5 py-1.5 text-xs leading-[1.8] font-medium focus:outline-none";
+
+    for (const c of data.currencies) {
+      const opt = document.createElement("option");
+      opt.value = c.code;
+      opt.textContent = `${c.nameUr} (${c.code})`;
+      currencySelect.append(opt);
+    }
+
+    controlsGrid.append(amountLabel, amountInput, currencyLabel, currencySelect);
+
+    const footerRow = document.createElement("div");
+    footerRow.className = "mt-3 flex flex-wrap items-center justify-between gap-2";
+
+    let toPkr = true;
+    const swapBtn = document.createElement("button");
+    swapBtn.type = "button";
+    swapBtn.className =
+      "border-border hover:border-accent hover:text-accent min-h-9 rounded-lg border px-2.5 py-1 text-xs leading-[1.7] font-medium transition-colors";
+    swapBtn.textContent = "تبدیل کریں (PKR ⇄)";
+
+    const outputEl = document.createElement("div");
+    outputEl.className =
+      "text-accent tabular-nums text-sm leading-[1.8] font-bold";
+    outputEl.setAttribute("dir", "ltr");
+
+    const updateConversion = () => {
+      const selected =
+        data.currencies.find(c => c.code === currencySelect.value) ??
+        data.currencies[0];
+      const rawAmt = Number(amountInput.value);
+      const amt = Number.isFinite(rawAmt) && rawAmt >= 0 ? rawAmt : 0;
+      if (!selected || selected.ratePkr <= 0) {
+        outputEl.textContent = "—";
+        return;
+      }
+      if (toPkr) {
+        const converted = amt * selected.ratePkr;
+        outputEl.textContent = `${fmtPkr(amt, amt % 1 === 0 ? 0 : 2)} ${selected.code} = ${fmtPkr(converted, 0)} PKR`;
+      } else {
+        const converted = amt / selected.ratePkr;
+        outputEl.textContent = `${fmtPkr(amt, amt % 1 === 0 ? 0 : 2)} PKR = ${fmtPkr(converted, 2)} ${selected.code}`;
+      }
+    };
+
+    swapBtn.addEventListener("click", () => {
+      toPkr = !toPkr;
+      updateConversion();
+    });
+    amountInput.addEventListener("input", updateConversion);
+    currencySelect.addEventListener("change", updateConversion);
+    updateConversion();
+
+    footerRow.append(swapBtn, outputEl);
+    converterBox.append(convTitle, controlsGrid, footerRow);
+
+    bodyEl.append(dl, sourceDateNote, converterBox);
+
+    if (updatedEl) {
+      const timeStr = formatUpdatedTimeUr(cachedAt);
+      updatedEl.textContent = staleNote
+        ? `آخری اپڈیٹ: ${timeStr} (محفوظ شدہ)`
+        : `آخری اپڈیٹ: ${timeStr}`;
+    }
+  }
+
+  function renderRatesFallback(
+    bodyEl: HTMLElement,
+    updatedEl: HTMLElement | null,
+    onRetry: () => void
+  ) {
+    bodyEl.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "bg-muted/40 rounded-lg p-3.5 text-sm leading-[1.9]";
+    const msg = document.createElement("p");
+    msg.className = "text-foreground font-medium";
+    msg.textContent = "نرخنامے کی معلومات لوڈ نہ ہو سکیں۔";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "text-accent hover:underline mt-2 text-xs font-semibold";
+    btn.textContent = "دوبارہ کوشش کریں";
+    btn.addEventListener("click", onRetry);
+    box.append(msg, btn);
+    bodyEl.append(box);
+    if (updatedEl) {
+      updatedEl.textContent = `آخری اپڈیٹ: ${formatUpdatedTimeUr(Date.now())} (ناکام)`;
+    }
+  }
+
+  function initRatesWidget() {
+    const root = document.getElementById("rates-widget");
+    const bodyEl = document.getElementById("rates-widget-body");
+    const updatedEl = document.getElementById("rates-last-updated");
+    const refreshBtn = document.getElementById("rates-refresh-btn");
+
+    if (!root || !bodyEl || root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+
+    const endpoint = root.dataset.ratesEndpoint ?? "/api/rates.json";
+    const cacheKey = "shabir_rates_v1";
+
+    async function loadRates(forceRefresh = false) {
+      const cached = readWidgetCache<RatesPayload>(cacheKey);
+      if (!forceRefresh && cached?.isFresh) {
+        renderRates(bodyEl!, updatedEl, cached.data, cached.timestamp, false);
+        return;
+      }
+
+      if (cached) {
+        renderRates(bodyEl!, updatedEl, cached.data, cached.timestamp, true);
+      }
+
+      try {
+        const res = await fetch(endpoint, { signal: AbortSignal.timeout(7000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const fresh = (await res.json()) as RatesPayload;
+        const ts = writeWidgetCache(cacheKey, fresh);
+        renderRates(bodyEl!, updatedEl, fresh, ts, false);
+      } catch {
+        if (cached) {
+          renderRates(bodyEl!, updatedEl, cached.data, cached.timestamp, true);
+        } else {
+          renderRatesFallback(bodyEl!, updatedEl, () => {
+            void loadRates(true);
+          });
+        }
+      }
+    }
+
+    refreshBtn?.addEventListener("click", () => {
+      void loadRates(true);
+    });
+
+    scheduleWhenVisible(root, () => {
+      void loadRates(false);
+    });
+  }
+
+  initRatesWidget();
+  document.addEventListener("astro:page-load", initRatesWidget);
+</script>

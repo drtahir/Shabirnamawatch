@@ -1,17 +1,20 @@
 ---
 title: "تحقیقی صحافت اور ڈیجیٹل دور کے تقاضے"
 description: "تیز رفتار خبروں کی دوڑ میں شواہد پر مبنی تحقیقی صحافت کی اہمیت اور جدید ڈیجیٹل ذرائع کے مؤثر استعمال کا جائزہ۔"
-pubDatetime: 2026-12-10T09:00:00Z
-modDatetime: 2026-12-11T11:30:00Z
+publishDate: 2026-12-10T09:00:00Z
+updatedDate: 2026-12-11T11:30:00Z
+section: "pakistan"
 tags:
   - تحقیقی صحافت
   - ڈیجیٹل میڈیا
+author: "shabir-ahmed"
+coverImage: "/images/video-newsroom.jpg"
+coverImageAlt: "ڈیجیٹل نیوز روم اور تحقیقی صحافت کا منظر"
+featured: true
+breaking: false
+draft: false
 type: article
 platform: none
-thumbnail: "/images/video-newsroom.jpg"
-thumbnailAlt: "ڈیجیٹل نیوز روم اور تحقیقی صحافت کا منظر"
-featured: true
-draft: false
 ---
 
 جدید ڈیجیٹل دور میں جہاں خبر سیکنڈوں میں لاکھوں افراد تک پہنچ جاتی ہے، وہیں تحقیق، تصدیق اور صحافتی ذمہ داری کی اہمیت پہلے سے کہیں زیادہ بڑھ گئی ہے۔

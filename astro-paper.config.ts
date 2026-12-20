@@ -14,7 +14,7 @@ export default defineAstroPaperConfig({
     url: "https://example.com",
 
     // ویب سائٹ کا نام
-    title: "Shabirnamawatch",
+    title: "Shabir Naama Watch",
 
     // سرچ انجن (SEO) اور آر ایس ایس فیڈ کے لیے مختصر تفصیل
     description:
@@ -35,6 +35,63 @@ export default defineAstroPaperConfig({
 
     // تاریخ اور وقت کا منطقہ (Pakistan Standard Time)
     timezone: "Asia/Karachi",
+  },
+
+  // 1.5) لوگو اور رنگوں کے پلیس ہولڈر (Branding: Logo & Color Placeholders)
+  // اپنی اصل برانڈنگ کے لیے imageUrl میں لوگو کا راستہ (مثلاً "/logo.svg") اور نیچے رنگ تبدیل کریں۔
+  branding: {
+    logo: {
+      // لوگو تصویر کا پلیس ہولڈر — جب اپنا لوگو شامل کریں تو اسے "/images/logo.svg" سے بدل دیں
+      imageUrl: "[LOGO_IMAGE_URL]",
+      alt: "Shabir Naama Watch لوگو",
+      showTextWithLogo: true,
+    },
+    colors: {
+      // لائٹ موڈ رنگ (Light Mode Color Placeholders)
+      light: {
+        background: "#fdfdfd",
+        foreground: "#1f242d",
+        accent: "#0b5c8e",
+        accentForeground: "#ffffff",
+        muted: "#eef1f5",
+        mutedForeground: "#525c6b",
+        border: "#dde2ea",
+      },
+      // ڈارک موڈ رنگ (Dark Mode Color Placeholders)
+      dark: {
+        background: "#161c28",
+        foreground: "#edf1f7",
+        accent: "#f97316",
+        accentForeground: "#ffffff",
+        muted: "#242d40",
+        mutedForeground: "#b4bfd1",
+        border: "#334059",
+      },
+      // بریکنگ نیوز پٹی کے رنگ (Breaking Ticker Color Placeholders)
+      ticker: {
+        background: "#991b1b",
+        text: "#ffffff",
+      },
+    },
+  },
+
+  // 1.6) سائیڈ بار ویجٹس سیٹنگز (Sidebar Widgets Configuration)
+  // موسم کا فراہم کنندہ صرف یہاں سے تبدیل کریں: "open-meteo" (مفت) | "wttr" | "custom"
+  widgets: {
+    weather: {
+      // موسم کے ڈیٹا کا فراہم کنندہ (Weather Provider Config)
+      provider: "open-meteo",
+      // اگر provider="custom" منتخب کریں تو اپنا JSON endpoint یہاں دیں ({lat}, {lon}, {city})
+      customEndpoint: "",
+      // ابتدائی شہر (lahore, karachi, islamabad, peshawar, quetta, multan, faisalabad, buner)
+      defaultCity: "buner",
+    },
+    prayer: {
+      // جامعۃ العلوم الاسلامیہ کراچی طریقہ (Method 1) اور حنفی مسلک (School 1)
+      method: 1,
+      school: 1,
+      defaultCity: "buner",
+    },
   },
 
   // 2) صحافی کی ذاتی تفصیلات اور رابطہ (Journalist Profile & Contact)
@@ -59,12 +116,17 @@ export default defineAstroPaperConfig({
     email: "contact@example.com",
 
     // شہر / بیورو مقام
-    location: "اسلام آباد، پاکستان",
+    location: "بونیر، پاکستان",
   },
 
   // 3) سوشل میڈیا لنکس (Social Links)
   // آئیکنز src/assets/icons/socials/ میں موجود فائلوں کے نام سے مطابقت رکھتے ہیں
   socials: [
+    {
+      name: "youtube",
+      url: "https://www.youtube.com/@ShabirNaamaWatch",
+      linkTitle: "یوٹیوب چینل سبسکرائب کریں",
+    },
     {
       name: "x",
       url: "https://x.com/username",
@@ -157,7 +219,7 @@ export default defineAstroPaperConfig({
       {
         period: "2022 – تاحال",
         title: "آزاد تحقیقی صحافی اور ڈیجیٹل میڈیا ٹرینر",
-        organization: "Shabirnamawatch / آزاد نیوز نیٹ ورک",
+        organization: "Shabir Naama Watch / آزاد نیوز نیٹ ورک",
         summary:
           "ڈیجیٹل تحقیقاتی رپورٹس کی اشاعت، ہفتہ وار ویڈیو تجزیے اور ابھرتے ہوئے صحافیوں کے لیے مفت آن لائن کورسز کی قیادت۔",
       },

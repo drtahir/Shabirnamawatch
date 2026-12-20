@@ -5,7 +5,8 @@ import {
 } from "@/utils/postMedia";
 
 type Props = {
-  videoUrl: string;
+  videoUrl?: string;
+  youtubeId?: string;
   title: string;
   thumbnailSrc?: string;
   thumbnailAlt?: string;
@@ -15,6 +16,7 @@ type Props = {
 
 const {
   videoUrl,
+  youtubeId,
   title,
   thumbnailSrc,
   thumbnailAlt,
@@ -22,7 +24,12 @@ const {
   class: className = "",
 } = Astro.props;
 
-const videoId = getYouTubeVideoId(videoUrl);
+const videoId =
+  youtubeId && /^[a-zA-Z0-9_-]{6,}$/.test(youtubeId)
+    ? youtubeId
+    : getYouTubeVideoId(videoUrl);
+const fallbackHref =
+  videoUrl ?? (videoId ? `https://www.youtube.com/watch?v=${videoId}` : "#");
 const resolvedThumbnail =
   thumbnailSrc ??
   (videoId ? getYouTubeThumbnailUrl(videoId) : "/images/video-newsroom.jpg");
@@ -71,7 +78,7 @@ const resolvedThumbnail =
       </button>
     ) : (
       <a
-        href={videoUrl}
+        href={fallbackHref}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`یوٹیوب پر دیکھیں: ${title}`}
