@@ -167,7 +167,7 @@ const quickLinks = [
 
   <!-- Main Bar: 3-column layout so Logo stays dead-center on BOTH mobile & desktop -->
   <div class="portal-container py-2 lg:py-3.5">
-    <div class="grid grid-cols-3 items-center gap-2 lg:gap-4">
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 lg:gap-4">
       <!-- Start (Right in RTL): Hamburger button on Mobile, Search Box on Desktop -->
       <div class="flex items-center justify-self-start lg:w-full lg:max-w-sm">
         <button
@@ -225,10 +225,11 @@ const quickLinks = [
               <AnimatedLogo
                 src={customLogoSrc}
                 alt={branding.logo.alt}
-                width={150}
-                height={100}
+                width={240}
+                height={164}
+                decoding="sync"
                 priority={true}
-                class="h-12 w-auto max-w-[165px] shrink-0 object-contain sm:h-14 lg:h-[76px] lg:max-w-[230px]"
+                class="h-14 w-auto max-w-[205px] shrink-0 object-contain sm:h-16 lg:h-[84px] lg:max-w-[260px]"
               />
             ) : (
               <span
@@ -472,9 +473,9 @@ const quickLinks = [
           <AnimatedLogo
             src={customLogoSrc}
             alt={branding.logo.alt}
-            width={108}
-            height={72}
-            class="h-12 w-auto max-w-[160px] shrink-0 object-contain"
+            width={180}
+            height={123}
+            class="h-14 w-auto max-w-[190px] shrink-0 object-contain"
           />
         ) : (
           <span
