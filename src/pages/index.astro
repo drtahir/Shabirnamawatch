@@ -207,26 +207,23 @@ const videoStripItems = [...youtubePostItems, ...extraConfigVideos].slice(0, 4);
     data-home-path={homePath}
     class="flex-1"
   >
-    <!-- Mobile-first hero on top; desktop shows Breaking Ticker first -->
-    <div class="flex flex-col">
-      <!-- Breaking News Ticker (RTL, pauses on hover, respects reduced-motion) -->
-      <div class="order-2 lg:order-1">
-        <BreakingTicker items={breakingTickerItems} />
-        <div class="lg:hidden">
-          <TopBarRatesStrip />
-        </div>
-      </div>
+    <!-- Breaking News Ticker directly below header / mobile آیتِ کریمہ strip on both mobile & desktop -->
+    <BreakingTicker items={breakingTickerItems} />
 
-      <div class="portal-container order-1 lg:order-2">
-        <!-- Reserved Header Ad Slot (collapsed on mobile until AdSense is active) -->
-        <AdSlot
-          variant="header"
-          class="hidden has-[.adsbygoogle]:flex lg:flex"
-        />
+    <div class="portal-container">
+      <!-- Reserved Header Ad Slot (collapsed on mobile until AdSense is active) -->
+      <AdSlot
+        variant="header"
+        class="hidden has-[.adsbygoogle]:flex lg:flex"
+      />
 
-        <!-- Hero Story (Full-bleed + dark caption) with 2x2 Photo Grid -->
-        <PortalHero lead={heroStory} sideStories={HERO_SIDE_STORIES} />
-      </div>
+      <!-- Hero Story (Full-bleed + dark caption) with 2x2 Photo Grid -->
+      <PortalHero lead={heroStory} sideStories={HERO_SIDE_STORIES} />
+    </div>
+
+    <!-- Slim Live Rates Summary Strip on Mobile (already in desktop top bar) -->
+    <div class="lg:hidden">
+      <TopBarRatesStrip />
     </div>
 
     <div class="portal-container">
