@@ -1,5 +1,6 @@
 ---
 import lifestyleData from "@/data/lifestyle.json";
+import CategoryBadgeIcon from "@/components/CategoryBadgeIcon.astro";
 
 const { heading, subheading, poetry, recipes, islam, horoscope } =
   lifestyleData;
@@ -15,9 +16,10 @@ const defaultSign = horoscope.signs[0];
   <div class="border-border mb-6 border-b pb-3">
     <h2
       id="lifestyle-blocks-heading"
-      class="text-foreground py-0.5 text-2xl leading-[1.8] font-bold"
+      class="text-foreground inline-flex items-center gap-2.5 py-0.5 text-2xl leading-[1.8] font-semibold"
     >
-      {heading || "ادب، ذائقہ اور روزمرہ زندگی"}
+      <CategoryBadgeIcon category="lifestyle" />
+      <span>{heading || "ادب، ذائقہ اور روزمرہ زندگی"}</span>
     </h2>
     {subheading && (
       <p class="text-muted-foreground text-sm leading-[1.9]">{subheading}</p>
@@ -28,8 +30,9 @@ const defaultSign = horoscope.signs[0];
     <!-- 1. Poetry Corner (شاعری) -->
     <article class="border-border bg-muted/20 flex flex-col rounded-xl border p-5 sm:p-6">
       <div class="border-accent mb-4 flex items-baseline justify-between gap-2 border-b-2 pb-2">
-        <h3 class="text-foreground py-0.5 text-xl leading-[1.8] font-bold">
-          {poetry.title}
+        <h3 class="text-foreground inline-flex items-center gap-2 py-0.5 text-xl leading-[1.8] font-semibold">
+          <CategoryBadgeIcon category="poetry" size="sm" />
+          <span>{poetry.title}</span>
         </h3>
         <a
           href={poetry.href}
@@ -57,8 +60,9 @@ const defaultSign = horoscope.signs[0];
       class="border-border bg-muted/20 flex scroll-mt-20 flex-col rounded-xl border p-5 sm:p-6"
     >
       <div class="border-accent mb-4 flex items-baseline justify-between gap-2 border-b-2 pb-2">
-        <h3 class="text-foreground py-0.5 text-xl leading-[1.8] font-bold">
-          {islam.title}
+        <h3 class="text-foreground inline-flex items-center gap-2 py-0.5 text-xl leading-[1.8] font-semibold">
+          <CategoryBadgeIcon category="islam" size="sm" />
+          <span>{islam.title}</span>
         </h3>
         <a
           href={islam.href}
@@ -86,8 +90,9 @@ const defaultSign = horoscope.signs[0];
     <!-- 3. Cooking Recipes (پکوان) -->
     <article class="border-border flex flex-col rounded-xl border p-5 sm:p-6">
       <div class="border-accent mb-4 flex items-baseline justify-between gap-2 border-b-2 pb-2">
-        <h3 class="text-foreground py-0.5 text-xl leading-[1.8] font-bold">
-          {recipes.title}
+        <h3 class="text-foreground inline-flex items-center gap-2 py-0.5 text-xl leading-[1.8] font-semibold">
+          <CategoryBadgeIcon category="recipes" size="sm" />
+          <span>{recipes.title}</span>
         </h3>
         <a
           href={recipes.href}
@@ -119,8 +124,9 @@ const defaultSign = horoscope.signs[0];
       class="border-border flex flex-col rounded-xl border p-5 sm:p-6"
     >
       <div class="border-accent mb-4 flex items-baseline justify-between gap-2 border-b-2 pb-2">
-        <h3 class="text-foreground py-0.5 text-xl leading-[1.8] font-bold">
-          {horoscope.title}
+        <h3 class="text-foreground inline-flex items-center gap-2 py-0.5 text-xl leading-[1.8] font-semibold">
+          <CategoryBadgeIcon category="horoscope" size="sm" />
+          <span>{horoscope.title}</span>
         </h3>
         <span class="text-muted-foreground text-xs leading-[1.8]">
           {horoscope.dateNote}

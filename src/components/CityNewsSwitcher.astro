@@ -1,6 +1,7 @@
 ---
 import regionalData from "@/data/regional.json";
 import { getRelativeLocaleUrl } from "astro:i18n";
+import CategoryBadgeIcon from "@/components/CategoryBadgeIcon.astro";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
@@ -18,9 +19,10 @@ const searchBaseHref = getRelativeLocaleUrl(locale, "search");
       <div class="border-border mb-4 border-b pb-3">
         <h2
           id="city-news-heading"
-          class="text-foreground py-0.5 text-2xl leading-[1.8] font-bold"
+          class="text-foreground inline-flex items-center gap-2.5 py-0.5 text-2xl leading-[1.8] font-semibold"
         >
-          {regionalData.heading || "شہری و صوبائی خبریں"}
+          <CategoryBadgeIcon category="regional" />
+          <span>{regionalData.heading || "شہری و صوبائی خبریں"}</span>
         </h2>
         {regionalData.subheading && (
           <p class="text-muted-foreground text-sm leading-[1.9]">
@@ -32,7 +34,7 @@ const searchBaseHref = getRelativeLocaleUrl(locale, "search");
       <div
         role="tablist"
         aria-label="شہروں کا انتخاب"
-        class="border-border mb-5 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]"
+        class="border-border mb-5 flex flex-wrap gap-2 pb-2"
         data-city-tablist
       >
         {cities.map((city, idx) => (

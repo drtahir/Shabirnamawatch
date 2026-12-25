@@ -1,0 +1,547 @@
+---
+type Props = {
+  category: string;
+  size?: "sm" | "md";
+  class?: string;
+};
+
+const { category, size = "md", class: className = "" } = Astro.props;
+const key = category.toLowerCase().trim();
+
+type BadgeMeta = {
+  bg: string;
+  border: string;
+  iconColor: string;
+  anim: string;
+};
+
+const BADGE_STYLES: Record<string, BadgeMeta> = {
+  pakistan: {
+    bg: "bg-emerald-500/12 dark:bg-emerald-400/15",
+    border: "border-emerald-600/25 dark:border-emerald-400/30",
+    iconColor: "text-emerald-700 dark:text-emerald-300",
+    anim: "cb-sway",
+  },
+  international: {
+    bg: "bg-sky-500/12 dark:bg-sky-400/15",
+    border: "border-sky-600/25 dark:border-sky-400/30",
+    iconColor: "text-sky-700 dark:text-sky-300",
+    anim: "cb-spin-slow",
+  },
+  world: {
+    bg: "bg-sky-500/12 dark:bg-sky-400/15",
+    border: "border-sky-600/25 dark:border-sky-400/30",
+    iconColor: "text-sky-700 dark:text-sky-300",
+    anim: "cb-spin-slow",
+  },
+  politics: {
+    bg: "bg-indigo-500/12 dark:bg-indigo-400/15",
+    border: "border-indigo-600/25 dark:border-indigo-400/30",
+    iconColor: "text-indigo-700 dark:text-indigo-300",
+    anim: "cb-float",
+  },
+  business: {
+    bg: "bg-amber-500/14 dark:bg-amber-400/15",
+    border: "border-amber-600/30 dark:border-amber-400/30",
+    iconColor: "text-amber-700 dark:text-amber-300",
+    anim: "cb-rise",
+  },
+  sports: {
+    bg: "bg-lime-500/14 dark:bg-lime-400/15",
+    border: "border-lime-600/30 dark:border-lime-400/30",
+    iconColor: "text-lime-700 dark:text-lime-300",
+    anim: "cb-bounce",
+  },
+  cricket: {
+    bg: "bg-green-500/14 dark:bg-green-400/15",
+    border: "border-green-600/30 dark:border-green-400/30",
+    iconColor: "text-green-700 dark:text-green-300",
+    anim: "cb-spin-slow",
+  },
+  technology: {
+    bg: "bg-cyan-500/12 dark:bg-cyan-400/15",
+    border: "border-cyan-600/25 dark:border-cyan-400/30",
+    iconColor: "text-cyan-700 dark:text-cyan-300",
+    anim: "cb-glow",
+  },
+  latest: {
+    bg: "bg-rose-500/12 dark:bg-rose-400/15",
+    border: "border-rose-600/25 dark:border-rose-400/30",
+    iconColor: "text-rose-700 dark:text-rose-300",
+    anim: "cb-radar",
+  },
+  "most-read": {
+    bg: "bg-orange-500/14 dark:bg-orange-400/15",
+    border: "border-orange-600/30 dark:border-orange-400/30",
+    iconColor: "text-orange-700 dark:text-orange-300",
+    anim: "cb-flicker",
+  },
+  sections: {
+    bg: "bg-accent/12",
+    border: "border-accent/30",
+    iconColor: "text-accent",
+    anim: "cb-morph",
+  },
+  columns: {
+    bg: "bg-violet-500/12 dark:bg-violet-400/15",
+    border: "border-violet-600/25 dark:border-violet-400/30",
+    iconColor: "text-violet-700 dark:text-violet-300",
+    anim: "cb-tilt",
+  },
+  regional: {
+    bg: "bg-teal-500/12 dark:bg-teal-400/15",
+    border: "border-teal-600/25 dark:border-teal-400/30",
+    iconColor: "text-teal-700 dark:text-teal-300",
+    anim: "cb-bob",
+  },
+  videos: {
+    bg: "bg-red-500/12 dark:bg-red-400/15",
+    border: "border-red-600/25 dark:border-red-400/30",
+    iconColor: "text-red-700 dark:text-red-300",
+    anim: "cb-pulse-soft",
+  },
+  gallery: {
+    bg: "bg-fuchsia-500/12 dark:bg-fuchsia-400/15",
+    border: "border-fuchsia-600/25 dark:border-fuchsia-400/30",
+    iconColor: "text-fuchsia-700 dark:text-fuchsia-300",
+    anim: "cb-tilt",
+  },
+  lifestyle: {
+    bg: "bg-pink-500/12 dark:bg-pink-400/15",
+    border: "border-pink-600/25 dark:border-pink-400/30",
+    iconColor: "text-pink-700 dark:text-pink-300",
+    anim: "cb-spin-slow",
+  },
+  poetry: {
+    bg: "bg-purple-500/12 dark:bg-purple-400/15",
+    border: "border-purple-600/25 dark:border-purple-400/30",
+    iconColor: "text-purple-700 dark:text-purple-300",
+    anim: "cb-tilt",
+  },
+  islam: {
+    bg: "bg-emerald-500/12 dark:bg-emerald-400/15",
+    border: "border-emerald-600/25 dark:border-emerald-400/30",
+    iconColor: "text-emerald-700 dark:text-emerald-300",
+    anim: "cb-glow",
+  },
+  recipes: {
+    bg: "bg-amber-500/14 dark:bg-amber-400/15",
+    border: "border-amber-600/30 dark:border-amber-400/30",
+    iconColor: "text-amber-700 dark:text-amber-300",
+    anim: "cb-steam",
+  },
+  horoscope: {
+    bg: "bg-indigo-500/12 dark:bg-indigo-400/15",
+    border: "border-indigo-600/25 dark:border-indigo-400/30",
+    iconColor: "text-indigo-700 dark:text-indigo-300",
+    anim: "cb-spin-slow",
+  },
+  utilities: {
+    bg: "bg-sky-500/12 dark:bg-sky-400/15",
+    border: "border-sky-600/25 dark:border-sky-400/30",
+    iconColor: "text-sky-700 dark:text-sky-300",
+    anim: "cb-float",
+  },
+  health: {
+    bg: "bg-rose-500/12 dark:bg-rose-400/15",
+    border: "border-rose-600/25 dark:border-rose-400/30",
+    iconColor: "text-rose-700 dark:text-rose-300",
+    anim: "cb-heartbeat",
+  },
+  education: {
+    bg: "bg-blue-500/12 dark:bg-blue-400/15",
+    border: "border-blue-600/25 dark:border-blue-400/30",
+    iconColor: "text-blue-700 dark:text-blue-300",
+    anim: "cb-float",
+  },
+  courses: {
+    bg: "bg-blue-500/12 dark:bg-blue-400/15",
+    border: "border-blue-600/25 dark:border-blue-400/30",
+    iconColor: "text-blue-700 dark:text-blue-300",
+    anim: "cb-float",
+  },
+};
+
+const DEFAULT_META: BadgeMeta = {
+  bg: "bg-accent/12",
+  border: "border-accent/30",
+  iconColor: "text-accent",
+  anim: "cb-float",
+};
+
+const meta = BADGE_STYLES[key] ?? DEFAULT_META;
+const boxSize = size === "sm" ? "size-8 rounded-lg" : "size-9 sm:size-10 rounded-xl";
+const iconSize = size === "sm" ? "size-4" : "size-5";
+---
+
+<span
+  aria-hidden="true"
+  data-category-badge={key}
+  class:list={[
+    "cb-badge relative inline-flex shrink-0 items-center justify-center overflow-hidden border",
+    boxSize,
+    meta.bg,
+    meta.border,
+    meta.iconColor,
+    className,
+  ]}
+>
+  <span class="cb-shimmer pointer-events-none absolute inset-0"></span>
+
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class:list={["relative z-10", iconSize, meta.anim]}
+  >
+    {key === "pakistan" && (
+      <>
+        <path d="M14.5 4.2a7.8 7.8 0 1 0 5.3 12.1 6.4 6.4 0 1 1-5.3-12.1Z" fill="currentColor" fill-opacity="0.18" />
+        <path d="m17 7.2.6 1.6 1.7.1-1.3 1 .4 1.6-1.4-.9-1.4.9.4-1.6-1.3-1 1.7-.1Z" fill="currentColor" stroke-width="0.6" />
+      </>
+    )}
+
+    {(key === "international" || key === "world") && (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <ellipse cx="12" cy="12" rx="4" ry="9" />
+        <path d="M3 12h18" />
+      </>
+    )}
+
+    {key === "politics" && (
+      <>
+        <path d="M3 10h18L12 4 3 10Z" fill="currentColor" fill-opacity="0.18" />
+        <path d="M6 10v8M10 10v8M14 10v8M18 10v8M4 18h16" />
+      </>
+    )}
+
+    {key === "business" && (
+      <>
+        <path d="M4 19h16" />
+        <rect x="5" y="13" width="3" height="6" rx="0.6" fill="currentColor" fill-opacity="0.2" />
+        <rect x="10.5" y="9" width="3" height="10" rx="0.6" fill="currentColor" fill-opacity="0.2" />
+        <rect x="16" y="5" width="3" height="14" rx="0.6" fill="currentColor" fill-opacity="0.25" />
+        <path d="M5 10.5 10 7l3 2 5-4" />
+      </>
+    )}
+
+    {key === "sports" && (
+      <>
+        <path d="M7 4h10v4a5 5 0 0 1-10 0V4Z" fill="currentColor" fill-opacity="0.18" />
+        <path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" />
+        <path d="M12 13v4M9 20h6M10 17h4" />
+      </>
+    )}
+
+    {key === "cricket" && (
+      <>
+        <circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.16" />
+        <path d="M6.5 6.5c3 3 3 8 0 11M17.5 6.5c-3 3-3 8 0 11" />
+        <path d="m10 10 4 4" stroke-dasharray="1.5 2" />
+      </>
+    )}
+
+    {key === "technology" && (
+      <>
+        <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" fill-opacity="0.18" />
+        <rect x="10" y="10" width="4" height="4" rx="0.8" fill="currentColor" />
+        <path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4" />
+      </>
+    )}
+
+    {key === "latest" && (
+      <>
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+        <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7" />
+        <path d="M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13" />
+      </>
+    )}
+
+    {key === "most-read" && (
+      <>
+        <path
+          d="M12 3c2 2.5 5 5.3 5 9.2a5 5 0 1 1-10 0c0-1.6.7-3 1.8-4.2.2 1.2 1 2 2 2-.6-2.5-.2-5 1.2-7Z"
+          fill="currentColor"
+          fill-opacity="0.24"
+        />
+        <path d="M12 14.5a2 2 0 0 0-2 2 2 2 0 0 0 4 0c0-1-.7-1.6-2-2Z" fill="currentColor" stroke="none" />
+      </>
+    )}
+
+    {key === "sections" && (
+      <>
+        <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity="0.22" />
+        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" />
+        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" />
+        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity="0.22" />
+      </>
+    )}
+
+    {key === "columns" && (
+      <>
+        <path d="M19.5 4.5c-4.5.3-9 2.7-11.2 7.2L6 16.5l4.8-2.3c4.5-2.2 6.9-6.7 8.7-9.7Z" fill="currentColor" fill-opacity="0.2" />
+        <path d="M4 20h10M6 16.5 4 20" />
+      </>
+    )}
+
+    {key === "regional" && (
+      <>
+        <path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 1 1 13 0c0 5.3-6.5 11-6.5 11Z" fill="currentColor" fill-opacity="0.18" />
+        <circle cx="12" cy="10" r="2.4" fill="currentColor" />
+      </>
+    )}
+
+    {key === "videos" && (
+      <>
+        <rect x="3" y="6" width="18" height="12" rx="3" fill="currentColor" fill-opacity="0.16" />
+        <path d="m10.2 9.4 5 2.6-5 2.6V9.4Z" fill="currentColor" />
+      </>
+    )}
+
+    {key === "gallery" && (
+      <>
+        <rect x="3.5" y="5" width="17" height="14" rx="2.2" fill="currentColor" fill-opacity="0.14" />
+        <circle cx="9" cy="10" r="1.6" fill="currentColor" />
+        <path d="m4.5 17 4.8-4.5 3.6 3.5 3-2.8 3.6 3.8" />
+      </>
+    )}
+
+    {key === "lifestyle" && (
+      <>
+        <path d="m12 3 2.3 5.2L20 9.1l-4 3.8.9 5.6L12 15.8l-4.9 2.7.9-5.6-4-3.8 5.7-.9L12 3Z" fill="currentColor" fill-opacity="0.2" />
+      </>
+    )}
+
+    {key === "poetry" && (
+      <>
+        <path d="M4 18V6.5C4 5.7 4.7 5 5.5 5H11a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4Z" fill="currentColor" fill-opacity="0.18" />
+        <path d="M20 18V6.5c0-.8-.7-1.5-1.5-1.5H13a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7Z" />
+      </>
+    )}
+
+    {key === "islam" && (
+      <>
+        <path d="M12 3 14.4 5.4H17.8V8.8L20.2 11.2 17.8 13.6V17H14.4L12 19.4 9.6 17H6.2V13.6L3.8 11.2 6.2 8.8V5.4H9.6L12 3Z" fill="currentColor" fill-opacity="0.16" />
+        <circle cx="12" cy="11.2" r="2.8" />
+      </>
+    )}
+
+    {key === "recipes" && (
+      <>
+        <path d="M4 12h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2Z" fill="currentColor" fill-opacity="0.2" />
+        <path d="M8.5 8.5c0-1 .8-1.5.8-2.5M12 8.5c0-1 .8-1.5.8-2.5M15.5 8.5c0-1 .8-1.5.8-2.5" />
+      </>
+    )}
+
+    {key === "horoscope" && (
+      <>
+        <circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.25" />
+        <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+      </>
+    )}
+
+    {key === "utilities" && (
+      <>
+        <path d="M12 3v18M3 12h18" stroke-opacity="0.35" />
+        <circle cx="12" cy="12" r="7.5" />
+        <path d="m14.8 9.2-1.8 4.6-4.6 1.8 1.8-4.6 4.6-1.8Z" fill="currentColor" fill-opacity="0.28" />
+      </>
+    )}
+
+    {key === "health" && (
+      <>
+        <path d="M12 20s-7.5-4.8-7.5-10A4.5 4.5 0 0 1 12 6.6 4.5 4.5 0 0 1 19.5 10c0 5.2-7.5 10-7.5 10Z" fill="currentColor" fill-opacity="0.18" />
+        <path d="M7.5 11.5h2l1.2-2.2 2 4.4 1.3-2.2h2" />
+      </>
+    )}
+
+    {(key === "education" || key === "courses") && (
+      <>
+        <path d="M12 4 3 9l9 5 9-5-9-5Z" fill="currentColor" fill-opacity="0.2" />
+        <path d="M6.5 11v4.5c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V11" />
+        <path d="M21 9v6" />
+      </>
+    )}
+
+    {![
+      "pakistan",
+      "international",
+      "world",
+      "politics",
+      "business",
+      "sports",
+      "cricket",
+      "technology",
+      "latest",
+      "most-read",
+      "sections",
+      "columns",
+      "regional",
+      "videos",
+      "gallery",
+      "lifestyle",
+      "poetry",
+      "islam",
+      "recipes",
+      "horoscope",
+      "utilities",
+      "health",
+      "education",
+      "courses",
+    ].includes(key) && (
+      <>
+        <polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" fill="currentColor" fill-opacity="0.18" />
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      </>
+    )}
+  </svg>
+</span>
+
+<style>
+  .cb-shimmer {
+    background: linear-gradient(
+      120deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.34) 45%,
+      transparent 75%
+    );
+    transform: translateX(-140%);
+    animation: cbShimmer 5.2s ease-in-out infinite;
+  }
+
+  .cb-spin-slow {
+    animation: cbSpinSlow 14s linear infinite;
+  }
+  .cb-float {
+    animation: cbFloat 3.6s ease-in-out infinite;
+  }
+  .cb-bob {
+    animation: cbBob 2.8s ease-in-out infinite;
+  }
+  .cb-sway {
+    animation: cbSway 4.2s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+  .cb-tilt {
+    animation: cbTilt 4s ease-in-out infinite;
+  }
+  .cb-rise {
+    animation: cbRise 3.2s ease-in-out infinite;
+  }
+  .cb-bounce {
+    animation: cbBounce 3.1s ease-in-out infinite;
+  }
+  .cb-radar {
+    animation: cbRadar 2.4s ease-in-out infinite;
+  }
+  .cb-flicker {
+    animation: cbFlicker 2.6s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+  .cb-morph {
+    animation: cbMorph 4.8s ease-in-out infinite;
+  }
+  .cb-glow {
+    animation: cbGlow 3.2s ease-in-out infinite;
+  }
+  .cb-pulse-soft {
+    animation: cbPulseSoft 2.8s ease-in-out infinite;
+  }
+  .cb-steam {
+    animation: cbSteam 3.2s ease-in-out infinite;
+  }
+  .cb-heartbeat {
+    animation: cbHeartbeat 2.4s ease-in-out infinite;
+  }
+
+  @keyframes cbShimmer {
+    0%, 55% { transform: translateX(-140%); }
+    85%, 100% { transform: translateX(140%); }
+  }
+  @keyframes cbSpinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes cbFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-2px); }
+  }
+  @keyframes cbBob {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-2.5px) scale(1.05); }
+  }
+  @keyframes cbSway {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+  @keyframes cbTilt {
+    0%, 100% { transform: rotate(-5deg) translateY(0px); }
+    50% { transform: rotate(5deg) translateY(-1px); }
+  }
+  @keyframes cbRise {
+    0%, 100% { transform: translateY(1px); }
+    50% { transform: translateY(-2px) scale(1.04); }
+  }
+  @keyframes cbBounce {
+    0%, 100% { transform: translateY(0px); }
+    40% { transform: translateY(-2.5px); }
+    65% { transform: translateY(0px); }
+    80% { transform: translateY(-1px); }
+  }
+  @keyframes cbRadar {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: 0.72; }
+  }
+  @keyframes cbFlicker {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    35% { transform: scale(1.07, 0.96) rotate(-3deg); }
+    70% { transform: scale(0.97, 1.06) rotate(3deg); }
+  }
+  @keyframes cbMorph {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(90deg) scale(0.96); }
+  }
+  @keyframes cbGlow {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0px currentColor); }
+    50% { transform: scale(1.05); filter: drop-shadow(0 0 3px currentColor); }
+  }
+  @keyframes cbPulseSoft {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.09); }
+  }
+  @keyframes cbSteam {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-1.8px); }
+  }
+  @keyframes cbHeartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.1); }
+    28% { transform: scale(0.98); }
+    42% { transform: scale(1.07); }
+    60% { transform: scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cb-shimmer,
+    .cb-spin-slow,
+    .cb-float,
+    .cb-bob,
+    .cb-sway,
+    .cb-tilt,
+    .cb-rise,
+    .cb-bounce,
+    .cb-radar,
+    .cb-flicker,
+    .cb-morph,
+    .cb-glow,
+    .cb-pulse-soft,
+    .cb-steam,
+    .cb-heartbeat {
+      animation: none !important;
+    }
+  }
+</style>

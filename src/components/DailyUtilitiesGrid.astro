@@ -1,5 +1,6 @@
 ---
 import utilitiesData from "@/data/utilities.json";
+import CategoryBadgeIcon from "@/components/CategoryBadgeIcon.astro";
 
 const { heading, dailyQuote, cards } = utilitiesData;
 ---
@@ -11,9 +12,10 @@ const { heading, dailyQuote, cards } = utilitiesData;
   <div class="border-border mb-5 border-b pb-3">
     <h2
       id="daily-utilities-heading"
-      class="text-foreground py-0.5 text-2xl leading-[1.8] font-bold"
+      class="text-foreground inline-flex items-center gap-2.5 py-0.5 text-2xl leading-[1.8] font-semibold"
     >
-      {heading || "روزمرہ سہولیات اور آج کی بات"}
+      <CategoryBadgeIcon category="utilities" />
+      <span>{heading || "روزمرہ سہولیات اور آج کی بات"}</span>
     </h2>
   </div>
 

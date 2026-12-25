@@ -3,6 +3,28 @@
   "subheading": "اپنا شہر منتخب کریں اور مقامی سرخیوں پر ایک نظر ڈالیں",
   "cities": [
     {
+      "slug": "buner",
+      "name": "بونیر",
+      "province": "خیبر پختونخوا",
+      "items": [
+        {
+          "title": "بونیر اور سوات کے تاریخی آثار و قدرتی مناظر میں سیاحتی دلچسپی میں اضافہ",
+          "timestamp": "تازہ اپڈیٹ",
+          "href": "/sections/tourism/"
+        },
+        {
+          "title": "مقامی سطح پر شفاف بلدیاتی نظام اور عوامی سہولیات کی بہتری کے تقاضے",
+          "timestamp": "آج",
+          "href": "/posts/muqami-hukoomatein-aur-jamhooriyat/"
+        },
+        {
+          "title": "نوجوان رپورٹرز کے لیے اسمارٹ فون سے معیاری ویڈیو رپورٹنگ کی مفت رہنمائی",
+          "timestamp": "گزشتہ روز",
+          "href": "/posts/video-youtube-mobile-journalism/"
+        }
+      ]
+    },
+    {
       "slug": "islamabad",
       "name": "اسلام آباد",
       "province": "وفاقی دارالحکومت",
@@ -153,28 +175,6 @@
           "title": "شہری آبادی میں اضافہ اور صاف پانی کی پائیدار فراہمی سے متعلق تجزیہ",
           "timestamp": "گزشتہ روز",
           "href": "/posts/video-youtube-pani-ka-masla/"
-        }
-      ]
-    },
-    {
-      "slug": "buner",
-      "name": "بونیر",
-      "province": "خیبر پختونخوا",
-      "items": [
-        {
-          "title": "بونیر اور سوات کے تاریخی آثار و قدرتی مناظر میں سیاحتی دلچسپی میں اضافہ",
-          "timestamp": "تازہ اپڈیٹ",
-          "href": "/sections/tourism/"
-        },
-        {
-          "title": "مقامی سطح پر شفاف بلدیاتی نظام اور عوامی سہولیات کی بہتری کے تقاضے",
-          "timestamp": "آج",
-          "href": "/posts/muqami-hukoomatein-aur-jamhooriyat/"
-        },
-        {
-          "title": "نوجوان رپورٹرز کے لیے اسمارٹ فون سے معیاری ویڈیو رپورٹنگ کی مفت رہنمائی",
-          "timestamp": "گزشتہ روز",
-          "href": "/posts/video-youtube-mobile-journalism/"
         }
       ]
     }

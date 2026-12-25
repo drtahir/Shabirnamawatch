@@ -8,6 +8,7 @@ import IconX from "@/assets/icons/IconX.svg";
 import YouTubeSubscribeButton from "@/components/YouTubeSubscribeButton.astro";
 import TopBarRatesStrip from "@/components/TopBarRatesStrip.astro";
 import PWAInstallButton from "@/components/PWAInstallButton.astro";
+import AnimatedLogo from "@/components/AnimatedLogo.astro";
 import { stripBase, stripLocale } from "@/utils/withBase";
 import {
   formatUrduGregorianDate,
@@ -221,13 +222,13 @@ const quickLinks = [
         >
           {
             customLogoSrc ? (
-              <img
+              <AnimatedLogo
                 src={customLogoSrc}
                 alt={branding.logo.alt}
                 width={150}
                 height={100}
-                referrerpolicy="no-referrer"
-                class="h-12 w-auto max-w-[165px] shrink-0 object-contain transition-transform sm:h-14 lg:h-[76px] lg:max-w-[230px]"
+                priority={true}
+                class="h-12 w-auto max-w-[165px] shrink-0 object-contain sm:h-14 lg:h-[76px] lg:max-w-[230px]"
               />
             ) : (
               <span
@@ -468,12 +469,11 @@ const quickLinks = [
     >
       {
         customLogoSrc ? (
-          <img
+          <AnimatedLogo
             src={customLogoSrc}
             alt={branding.logo.alt}
             width={108}
             height={72}
-            referrerpolicy="no-referrer"
             class="h-12 w-auto max-w-[160px] shrink-0 object-contain"
           />
         ) : (

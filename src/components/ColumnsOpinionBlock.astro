@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import CategoryBadgeIcon from "@/components/CategoryBadgeIcon.astro";
 import columnsData from "@/data/columns.json";
 import { formatUrduDate } from "@/utils/articleCard";
 import config from "@/config";
@@ -22,9 +23,10 @@ const items = Array.isArray(columnsData.items)
         <div>
           <h2
             id="columns-opinion-heading"
-            class="text-foreground py-0.5 text-2xl leading-[1.8] font-bold"
+            class="text-foreground inline-flex items-center gap-2.5 py-0.5 text-2xl leading-[1.8] font-semibold"
           >
-            {columnsData.heading || "کالمز اور اداریہ"}
+            <CategoryBadgeIcon category="columns" />
+            <span>{columnsData.heading || "کالمز اور اداریہ"}</span>
           </h2>
           {columnsData.subheading && (
             <p class="text-muted-foreground text-sm leading-[1.9]">

@@ -4,6 +4,7 @@ import IconMoon from "@/assets/icons/IconMoon.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import PWAInstallButton from "@/components/PWAInstallButton.astro";
 import PoweredByCredit from "@/components/PoweredByCredit.astro";
+import AnimatedLogo from "@/components/AnimatedLogo.astro";
 import config from "@/config";
 
 type Props = {
@@ -81,12 +82,12 @@ const waHref = site.whatsappChannelUrl || "";
         >
           {
             customLogoSrc ? (
-              <img
+              <AnimatedLogo
                 src={customLogoSrc}
                 alt={branding.logo.alt}
                 width={108}
                 height={72}
-                referrerpolicy="no-referrer"
+                priority={true}
                 class="h-12 w-auto shrink-0 object-contain sm:h-14 lg:h-16"
               />
             ) : (

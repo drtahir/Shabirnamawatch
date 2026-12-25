@@ -1,0 +1,151 @@
+---
+type Props = {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  class?: string;
+  loading?: "eager" | "lazy";
+  decoding?: "sync" | "async";
+  priority?: boolean;
+};
+
+const {
+  src,
+  alt,
+  width = 150,
+  height = 100,
+  class: imgClass = "h-12 w-auto shrink-0 object-contain",
+  loading = "eager",
+  decoding = "async",
+  priority = false,
+} = Astro.props;
+
+const maskStyle = `--logo-mask: url("${src}");`;
+---
+
+<span class="snw-logo-wrap group/logo relative inline-flex shrink-0 items-center justify-center align-middle" style={maskStyle}>
+  <img
+    src={src}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={loading}
+    decoding={decoding}
+    fetchpriority={priority ? "high" : undefined}
+    referrerpolicy="no-referrer"
+    class:list={[
+      "snw-logo-img relative z-10 block select-none",
+      imgClass,
+    ]}
+  />
+  <!-- Alpha-masked light sheen strictly clipped to the transparent logo silhouette -->
+  <span
+    aria-hidden="true"
+    class="snw-logo-sheen pointer-events-none absolute inset-0 z-20"
+  ></span>
+</span>
+
+<style>
+  .snw-logo-wrap {
+    transform: translateZ(0);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .snw-logo-img {
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.14));
+    animation:
+      snwLogoEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both,
+      snwLogoFloat 6s ease-in-out 0.65s infinite;
+    will-change: transform;
+  }
+
+  :global([data-theme="dark"]) .snw-logo-img {
+    filter: drop-shadow(0 3px 10px rgba(249, 115, 22, 0.18));
+  }
+
+  .snw-logo-wrap:hover .snw-logo-img,
+  .snw-logo-wrap:focus-visible .snw-logo-img {
+    transform: scale(1.045);
+    filter: drop-shadow(0 4px 14px rgba(220, 38, 38, 0.24));
+  }
+
+  /* Gloss sweep masked strictly to the PNG alpha channel (no box flash) */
+  .snw-logo-sheen {
+    overflow: hidden;
+    -webkit-mask-image: var(--logo-mask);
+    mask-image: var(--logo-mask);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+
+  .snw-logo-sheen::before {
+    content: "";
+    position: absolute;
+    inset: -20% -60%;
+    background: linear-gradient(
+      115deg,
+      transparent 34%,
+      rgba(255, 255, 255, 0.52) 48%,
+      rgba(254, 240, 138, 0.38) 52%,
+      transparent 66%
+    );
+    transform: translate3d(-110%, 0, 0);
+    animation: snwLogoSheen 6.5s cubic-bezier(0.4, 0, 0.2, 1) 0.9s infinite;
+    will-change: transform, opacity;
+  }
+
+  @keyframes snwLogoEnter {
+    0% {
+      opacity: 0;
+      transform: scale(0.9) translate3d(0, -4px, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes snwLogoFloat {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -2.5px, 0);
+    }
+  }
+
+  @keyframes snwLogoSheen {
+    0% {
+      transform: translate3d(-110%, 0, 0);
+      opacity: 0;
+    }
+    6% {
+      opacity: 0.95;
+    }
+    28% {
+      transform: translate3d(110%, 0, 0);
+      opacity: 0.85;
+    }
+    34%,
+    100% {
+      transform: translate3d(110%, 0, 0);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snw-logo-img,
+    .snw-logo-sheen::before {
+      animation: none !important;
+    }
+    .snw-logo-sheen {
+      display: none;
+    }
+  }
+</style>

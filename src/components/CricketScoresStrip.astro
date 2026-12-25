@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import CategoryBadgeIcon from "@/components/CategoryBadgeIcon.astro";
 import cricketData from "@/data/cricket.json";
 import config from "@/config";
 
@@ -21,9 +22,10 @@ const matches = Array.isArray(cricketData.matches)
         <div>
           <h2
             id="cricket-scores-heading"
-            class="text-foreground py-0.5 text-xl leading-[1.8] font-bold sm:text-2xl"
+            class="text-foreground inline-flex items-center gap-2.5 py-0.5 text-xl leading-[1.8] font-semibold sm:text-2xl"
           >
-            {cricketData.heading || "کھیل اور کرکٹ اپڈیٹس"}
+            <CategoryBadgeIcon category="cricket" />
+            <span>{cricketData.heading || "کھیل اور کرکٹ اپڈیٹس"}</span>
           </h2>
           <p class="text-muted-foreground text-xs leading-[1.8]">
             آخری اپڈیٹ:{" "}

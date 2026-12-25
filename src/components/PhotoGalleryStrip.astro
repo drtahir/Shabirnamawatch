@@ -1,5 +1,6 @@
 ---
 import type { PhotoGalleryItem } from "@/data/portalHome";
+import CategoryBadgeIcon from "@/components/CategoryBadgeIcon.astro";
 
 type Props = {
   items: PhotoGalleryItem[];
@@ -17,9 +18,10 @@ const { items } = Astro.props;
     <div>
       <h2
         id="photo-gallery-heading"
-        class="text-foreground py-1 text-2xl leading-[1.8] font-bold"
+        class="text-foreground inline-flex items-center gap-2.5 py-1 text-2xl leading-[1.8] font-semibold"
       >
-        تصویری گیلری
+        <CategoryBadgeIcon category="gallery" />
+        <span>تصویری گیلری</span>
       </h2>
       <p class="text-muted-foreground text-sm leading-[1.9]">
         میدانِ عمل سے منتخب صحافتی تصاویر اور خصوصی بصری جھلکیاں — بڑی تصویر

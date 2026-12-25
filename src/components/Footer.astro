@@ -4,6 +4,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import Socials from "./Socials.astro";
 import YouTubeSubscribeButton from "./YouTubeSubscribeButton.astro";
 import PoweredByCredit from "./PoweredByCredit.astro";
+import AnimatedLogo from "./AnimatedLogo.astro";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -41,13 +42,12 @@ const customLogoSrc =
       {
         customLogoSrc && (
           <a href={getRelativeLocaleUrl(locale, "")} class="mb-1 inline-block">
-            <img
+            <AnimatedLogo
               src={customLogoSrc}
               alt={config.branding.logo.alt}
               width={96}
               height={64}
               loading="lazy"
-              referrerpolicy="no-referrer"
               class="h-12 w-auto object-contain"
             />
           </a>
