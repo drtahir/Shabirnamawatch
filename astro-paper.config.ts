@@ -124,18 +124,28 @@ export default defineAstroPaperConfig({
   socials: [
     {
       name: "youtube",
-      url: "https://www.youtube.com/@ShabirNaamaWatch",
+      url: "https://youtube.com/@shabirnamawatch?si=kedQTDUXCKA_B04H",
       linkTitle: "یوٹیوب چینل سبسکرائب کریں",
+    },
+    {
+      name: "facebook",
+      url: "https://www.facebook.com/Shabirnama06?mibextid=ZbWKwL",
+      linkTitle: "فیس بک پیج دیکھیں",
+    },
+    {
+      name: "instagram",
+      url: "https://www.facebook.com/Shabirnama06?mibextid=ZbWKwL",
+      linkTitle: "انسٹاگرام پر فالو کریں",
+    },
+    {
+      name: "tiktok",
+      url: "https://www.tiktok.com/@shabirnaamawatch?_t=8nbGCa4jlzj&_r=1",
+      linkTitle: "ٹک ٹاک پر فالو کریں",
     },
     {
       name: "x",
       url: "https://x.com/username",
       linkTitle: "ایکس (ٹویٹر) پر فالو کریں",
-    },
-    {
-      name: "facebook",
-      url: "https://facebook.com/username",
-      linkTitle: "فیس بک پیج دیکھیں",
     },
     {
       name: "linkedin",

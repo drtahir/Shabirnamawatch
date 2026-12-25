@@ -391,6 +391,7 @@ collections:
                     "mail",
                     "github",
                     "instagram",
+                    "tiktok",
                     "youtube",
                   ]
               - { label: "لنک (URL)", name: "url", widget: "string" }

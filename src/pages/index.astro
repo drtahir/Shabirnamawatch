@@ -5,6 +5,7 @@ import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import BreakingTicker from "@/components/BreakingTicker.astro";
+import TopBarRatesStrip from "@/components/TopBarRatesStrip.astro";
 import PortalHero from "@/components/PortalHero.astro";
 import ArticleCard from "@/components/ArticleCard.astro";
 import VideoStrip, { type VideoStripItem } from "@/components/VideoStrip.astro";
@@ -206,16 +207,29 @@ const videoStripItems = [...youtubePostItems, ...extraConfigVideos].slice(0, 4);
     data-home-path={homePath}
     class="flex-1"
   >
-    <!-- 1. Breaking News Ticker (RTL, pauses on hover, respects reduced-motion) -->
-    <BreakingTicker items={breakingTickerItems} />
+    <!-- Mobile-first hero on top; desktop shows Breaking Ticker first -->
+    <div class="flex flex-col">
+      <!-- Breaking News Ticker (RTL, pauses on hover, respects reduced-motion) -->
+      <div class="order-2 lg:order-1">
+        <BreakingTicker items={breakingTickerItems} />
+        <div class="lg:hidden">
+          <TopBarRatesStrip />
+        </div>
+      </div>
+
+      <div class="portal-container order-1 lg:order-2">
+        <!-- Reserved Header Ad Slot (collapsed on mobile until AdSense is active) -->
+        <AdSlot
+          variant="header"
+          class="hidden has-[.adsbygoogle]:flex lg:flex"
+        />
+
+        <!-- Hero Story (Full-bleed + dark caption) with 2x2 Photo Grid -->
+        <PortalHero lead={heroStory} sideStories={HERO_SIDE_STORIES} />
+      </div>
+    </div>
 
     <div class="portal-container">
-      <!-- Reserved Header Ad Slot (Zero CLS) -->
-      <AdSlot variant="header" />
-
-      <!-- 2. Hero Story with 4 Smaller Side Stories (Large + Compact ArticleCards) -->
-      <PortalHero lead={heroStory} sideStories={HERO_SIDE_STORIES} />
-
       <!-- 2b. Cricket & Sports Scores Strip (CMS-editable cricket.json) -->
       <CricketScoresStrip />
 

@@ -108,9 +108,9 @@ const quickLinks = [
   {t.a11y.skipToContent}
 </a>
 
-<header class="bg-background border-border border-b">
-  <!-- Thin Top Bar: Urdu Gregorian + Hijri Date & Social Profile Links -->
-  <div class="border-border bg-muted/40 border-b">
+<header class="bg-background border-border sticky top-0 z-40 border-b shadow-xs lg:static lg:shadow-none">
+  <!-- Thin Top Bar (Desktop): Urdu Gregorian + Hijri Date & Social Profile Links -->
+  <div class="border-border bg-muted/40 hidden border-b lg:block">
     <div
       class="portal-container flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 text-xs leading-[1.8]"
     >
@@ -171,14 +171,62 @@ const quickLinks = [
     </div>
   </div>
 
-  <!-- Slim Live Rates Summary Strip (Mobile & Desktop) -->
-  <TopBarRatesStrip />
+  <!-- Slim Live Rates Summary Strip (Desktop — shown below hero on mobile) -->
+  <div class="hidden lg:block">
+    <TopBarRatesStrip />
+  </div>
 
-  <!-- Main Bar: Logo, Search Box, Language Link Placeholder, Theme & Mobile Trigger -->
-  <div class="portal-container py-3 sm:py-4">
-    <div class="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap">
-      <!-- Logo (Configurable image placeholder or original geometric mark) -->
-      <div class="flex items-center gap-3">
+  <!-- Main Bar: 3-column layout so Logo stays dead-center on BOTH mobile & desktop -->
+  <div class="portal-container py-2 lg:py-3.5">
+    <div class="grid grid-cols-3 items-center gap-2 lg:gap-4">
+      <!-- Start (Right in RTL): Hamburger button on Mobile, Search Box on Desktop -->
+      <div class="flex items-center justify-self-start lg:w-full lg:max-w-sm">
+        <button
+          id="mobile-menu-open-btn"
+          type="button"
+          class="text-foreground hover:text-accent inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg transition-colors lg:hidden"
+          aria-label={t.a11y.openMenu}
+          aria-expanded="false"
+          aria-controls="mobile-fullscreen-menu"
+        >
+          <IconMenuDeep class="size-6 rtl:scale-x-[-1]" aria-hidden="true" />
+        </button>
+
+        {
+          features.search !== false && (
+            <form
+              action={searchHref}
+              method="get"
+              role="search"
+              class="hidden w-full lg:block"
+            >
+              <label for="portal-header-search" class="sr-only">
+                {t.a11y.searchPlaceholder}
+              </label>
+              <div class="relative flex items-center">
+                <input
+                  id="portal-header-search"
+                  type="search"
+                  name="q"
+                  placeholder={t.a11y.searchPlaceholder}
+                  class="border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:border-accent focus:bg-background w-full rounded-lg border py-2 ps-4 pe-12 text-sm leading-[1.8] transition-colors focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  aria-label={t.nav.search}
+                  title={t.nav.search}
+                  class="text-muted-foreground hover:text-accent absolute end-1.5 inline-flex size-9 items-center justify-center rounded-md transition-colors"
+                >
+                  <IconSearch class="size-5" aria-hidden="true" />
+                </button>
+              </div>
+            </form>
+          )
+        }
+      </div>
+
+      <!-- Center: Website Logo (centered on BOTH mobile & desktop) -->
+      <div class="flex items-center justify-center justify-self-center">
         <a
           href={homeHref}
           class="text-foreground hover:text-accent inline-flex items-center gap-2.5 py-1 text-2xl leading-[1.6] font-bold whitespace-nowrap transition-colors sm:text-3xl"
@@ -191,7 +239,7 @@ const quickLinks = [
                 width={160}
                 height={100}
                 referrerpolicy="no-referrer"
-                class="h-14 w-auto max-w-[200px] shrink-0 object-contain transition-transform sm:h-16 md:h-[72px] dark:drop-shadow-[0_0_8px_rgba(255,255,255,0.28)]"
+                class="h-11 w-auto max-w-[165px] shrink-0 object-contain transition-transform sm:h-14 lg:h-[72px] lg:max-w-[220px] dark:drop-shadow-[0_0_8px_rgba(255,255,255,0.28)]"
               />
             ) : (
               <span
@@ -232,48 +280,18 @@ const quickLinks = [
         </a>
       </div>
 
-      <!-- Search Box (Desktop / Tablet) -->
-      {
-        features.search !== false && (
-          <form
-            action={searchHref}
-            method="get"
-            role="search"
-            class="order-3 w-full lg:order-2 lg:mx-6 lg:max-w-md lg:flex-1"
-          >
-            <label for="portal-header-search" class="sr-only">
-              {t.a11y.searchPlaceholder}
-            </label>
-            <div class="relative flex items-center">
-              <input
-                id="portal-header-search"
-                type="search"
-                name="q"
-                placeholder={t.a11y.searchPlaceholder}
-                class="border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:border-accent focus:bg-background w-full rounded-lg border py-2 ps-4 pe-12 text-sm leading-[1.8] transition-colors focus:outline-none"
-              />
-              <button
-                type="submit"
-                aria-label={t.nav.search}
-                title={t.nav.search}
-                class="text-muted-foreground hover:text-accent absolute end-1.5 inline-flex size-9 items-center justify-center rounded-md transition-colors"
-              >
-                <IconSearch class="size-5" aria-hidden="true" />
-              </button>
-            </div>
-          </form>
-        )
-      }
-
-      <!-- Language Switcher, PWA Install, Dark Mode Toggle & Mobile Menu Button -->
-      <div class="order-2 flex items-center gap-2 lg:order-3">
-        <PWAInstallButton class="hidden sm:inline-flex" includeDialog={true} />
+      <!-- End (Left in RTL): Compact App/Theme Icons on Mobile, Install + English + Theme on Desktop -->
+      <div class="flex items-center justify-end gap-1.5 justify-self-end lg:gap-2">
+        <PWAInstallButton
+          class="hidden lg:inline-flex"
+          includeDialog={true}
+        />
 
         <a
           href="/en/"
           title="English edition"
           aria-label="Switch to English edition"
-          class="border-border hover:border-accent hover:text-accent inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs leading-[1.6] font-medium transition-colors sm:text-sm"
+          class="border-border hover:border-accent hover:text-accent hidden min-h-10 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs leading-[1.6] font-medium transition-colors sm:text-sm lg:inline-flex"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -293,12 +311,36 @@ const quickLinks = [
           <span dir="ltr">English</span>
         </a>
 
+        <button
+          type="button"
+          data-pwa-install-btn
+          hidden
+          aria-label="ایپ انسٹال کریں"
+          title="ایپ انسٹال کریں"
+          class="text-muted-foreground hover:text-accent inline-flex size-9 items-center justify-center rounded-lg transition-colors lg:hidden"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-5"
+            aria-hidden="true"
+          >
+            <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+            <path d="M12 18h.01" />
+          </svg>
+        </button>
+
         {
           features.lightAndDarkMode && (
             <button
               id="theme-btn"
               type="button"
-              class="border-border hover:border-accent hover:[&>svg]:stroke-accent relative inline-flex size-10 items-center justify-center rounded-lg border transition-colors"
+              class="text-muted-foreground hover:text-accent lg:border-border lg:hover:border-accent lg:hover:[&>svg]:stroke-accent relative inline-flex size-9 items-center justify-center rounded-lg transition-colors lg:size-10 lg:border"
               title={t.a11y.toggleTheme}
               aria-label={t.a11y.toggleTheme}
               aria-live="polite"
@@ -308,21 +350,26 @@ const quickLinks = [
             </button>
           )
         }
-
-        <button
-          id="mobile-menu-open-btn"
-          type="button"
-          class="border-border hover:border-accent hover:text-accent inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border px-2.5 lg:hidden"
-          aria-label={t.a11y.openMenu}
-          aria-expanded="false"
-          aria-controls="mobile-fullscreen-menu"
-        >
-          <IconMenuDeep class="size-6 rtl:scale-x-[-1]" aria-hidden="true" />
-        </button>
       </div>
     </div>
   </div>
 </header>
+
+<!-- Compact Mobile Sub-Header Strip: Islamic Quick Links + Date (below sticky bar) -->
+<div class="border-border bg-background border-b lg:hidden">
+  <div class="portal-container flex items-center justify-between gap-2 overflow-x-auto py-1.5 text-[11px] leading-[1.8] whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav aria-label="فوری اسلامی و اقوال روابط" class="text-accent flex shrink-0 items-center gap-1.5 font-semibold">
+      <a href={`${homeHref}#lifestyle-islam`} class="hover:underline">آیتِ کریمہ</a>
+      <span aria-hidden="true" class="text-muted-foreground">-</span>
+      <a href={`${homeHref}#lifestyle-islam`} class="hover:underline">حدیثِ نبوی</a>
+      <span aria-hidden="true" class="text-muted-foreground">-</span>
+      <a href={`${homeHref}#daily-quote`} class="hover:underline">اقوالِ زریں</a>
+    </nav>
+    <div id="mobile-topbar-date" class="shrink-0 font-medium text-[#991b1b] dark:text-orange-400">
+      {hijriDate ? `${hijriDate}، ${gregorianDate}` : gregorianDate}
+    </div>
+  </div>
+</div>
 
 <!-- Sticky Section Menu Bar (Desktop) -->
 <nav
@@ -621,34 +668,40 @@ const quickLinks = [
   function updateTopBarDates() {
     const gregEl = document.getElementById("topbar-gregorian-date");
     const hijriEl = document.getElementById("topbar-hijri-date");
+    const mobileDateEl = document.getElementById("mobile-topbar-date");
     const now = new Date();
     const timeZone = "Asia/Karachi";
 
+    const gregStr = new Intl.DateTimeFormat("ur-PK", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone,
+    }).format(now);
+
     if (gregEl) {
-      gregEl.textContent = new Intl.DateTimeFormat("ur-PK", {
-        weekday: "long",
+      gregEl.textContent = gregStr;
+      gregEl.setAttribute("datetime", now.toISOString());
+    }
+
+    let hijriStr = "";
+    try {
+      hijriStr = new Intl.DateTimeFormat("ur-PK-u-ca-islamic-umalqura", {
         day: "numeric",
         month: "long",
         year: "numeric",
         timeZone,
       }).format(now);
-      gregEl.setAttribute("datetime", now.toISOString());
+      if (hijriEl) {
+        hijriEl.textContent = hijriStr;
+      }
+    } catch {
+      // Keep build-time fallback if browser lacks islamic-umalqura
     }
 
-    if (hijriEl) {
-      try {
-        hijriEl.textContent = new Intl.DateTimeFormat(
-          "ur-PK-u-ca-islamic-umalqura",
-          {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-            timeZone,
-          }
-        ).format(now);
-      } catch {
-        // Keep build-time fallback if browser lacks islamic-umalqura
-      }
+    if (mobileDateEl) {
+      mobileDateEl.textContent = hijriStr ? `${hijriStr}، ${gregStr}` : gregStr;
     }
   }
 
