@@ -9,6 +9,10 @@ import YouTubeSubscribeButton from "@/components/YouTubeSubscribeButton.astro";
 import TopBarRatesStrip from "@/components/TopBarRatesStrip.astro";
 import PWAInstallButton from "@/components/PWAInstallButton.astro";
 import { stripBase, stripLocale } from "@/utils/withBase";
+import {
+  formatUrduGregorianDate,
+  formatUrduHijriDate,
+} from "@/utils/urduDate";
 import { useTranslations } from "@/i18n";
 import {
   MAIN_MENU_SECTIONS,
@@ -45,27 +49,11 @@ const isActive = (path: string) => {
   return currentPath === path || currentPathArray[0] === pathArray[0];
 };
 
-// Build-time formatted fallback dates in ur-PK (refreshed live client-side)
+// Build-time formatted Urdu Gregorian & Hijri dates (refreshed live client-side)
 const now = new Date();
-const gregorianDate = new Intl.DateTimeFormat("ur-PK", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: site.timezone,
-}).format(now);
-
-let hijriDate = "";
-try {
-  hijriDate = new Intl.DateTimeFormat("ur-PK-u-ca-islamic-umalqura", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: site.timezone,
-  }).format(now);
-} catch {
-  hijriDate = "";
-}
+const timeZone = site.timezone || "Asia/Karachi";
+const gregorianDate = formatUrduGregorianDate(now, timeZone);
+const hijriDate = formatUrduHijriDate(now, timeZone);
 
 const socialIcons = import.meta.glob<{
   default: (_props: Record<string, unknown>) => unknown;
@@ -239,7 +227,7 @@ const quickLinks = [
                 width={150}
                 height={100}
                 referrerpolicy="no-referrer"
-                class="h-12 w-auto max-w-[165px] shrink-0 rounded-lg object-contain transition-transform sm:h-14 lg:h-[76px] lg:max-w-[230px] dark:bg-white dark:px-1.5 dark:py-0.5"
+                class="h-12 w-auto max-w-[165px] shrink-0 object-contain transition-transform sm:h-14 lg:h-[76px] lg:max-w-[230px]"
               />
             ) : (
               <span
@@ -486,7 +474,7 @@ const quickLinks = [
             width={108}
             height={72}
             referrerpolicy="no-referrer"
-            class="h-12 w-auto max-w-[160px] shrink-0 rounded-lg object-contain dark:bg-white dark:px-1.5 dark:py-0.5"
+            class="h-12 w-auto max-w-[160px] shrink-0 object-contain"
           />
         ) : (
           <span
@@ -658,6 +646,11 @@ const quickLinks = [
 </div>
 
 <script>
+  import {
+    formatUrduGregorianDate,
+    formatUrduHijriDate,
+  } from "@/utils/urduDate";
+
   function updateTopBarDates() {
     const gregEl = document.getElementById("topbar-gregorian-date");
     const hijriEl = document.getElementById("topbar-hijri-date");
@@ -665,36 +658,20 @@ const quickLinks = [
     const now = new Date();
     const timeZone = "Asia/Karachi";
 
-    const gregStr = new Intl.DateTimeFormat("ur-PK", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone,
-    }).format(now);
+    const gregStr = formatUrduGregorianDate(now, timeZone);
+    const hijriStr = formatUrduHijriDate(now, timeZone);
 
     if (gregEl) {
       gregEl.textContent = gregStr;
       gregEl.setAttribute("datetime", now.toISOString());
     }
 
-    let hijriStr = "";
-    try {
-      hijriStr = new Intl.DateTimeFormat("ur-PK-u-ca-islamic-umalqura", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone,
-      }).format(now);
-      if (hijriEl) {
-        hijriEl.textContent = hijriStr;
-      }
-    } catch {
-      // Keep build-time fallback if browser lacks islamic-umalqura
+    if (hijriEl) {
+      hijriEl.textContent = hijriStr;
     }
 
     if (mobileDateEl) {
-      mobileDateEl.textContent = hijriStr ? `${hijriStr}، ${gregStr}` : gregStr;
+      mobileDateEl.textContent = `${hijriStr}، ${gregStr}`;
     }
   }
 
