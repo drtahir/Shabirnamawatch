@@ -1,0 +1,92 @@
+---
+const phone = "923465552678";
+const message =
+  "Assalamu Alaikum Tahir Buneri, I saw your work on Shabir Naama Watch and I'm interested in your web development services. Could we discuss a project?";
+const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+---
+
+<div
+  dir="ltr"
+  lang="en"
+  class="border-border/70 flex items-center justify-center border-t py-3 text-xs font-sans"
+>
+  <p class="text-muted-foreground inline-flex flex-wrap items-center justify-center gap-1.5">
+    <span>Powered by</span>
+    <a
+      href={whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Contact Tahir Buneri on WhatsApp"
+      title="Message Tahir Buneri on WhatsApp"
+      class="powered-by-link group inline-flex items-center gap-1.5 font-bold tracking-wide transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <span class="powered-by-shimmer">Tahir Buneri</span>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-3.5 text-[#15803d] transition-transform duration-200 group-hover:scale-115 dark:text-emerald-400"
+        aria-hidden="true"
+      >
+        <path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9" />
+        <path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1" />
+      </svg>
+    </a>
+  </p>
+</div>
+
+<style>
+  .powered-by-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      #0b5c8e 0%,
+      #15803d 35%,
+      #d97706 65%,
+      #0b5c8e 100%
+    );
+    background-size: 240% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    text-decoration: underline;
+    text-decoration-color: rgba(21, 128, 61, 0.35);
+    text-underline-offset: 4px;
+    animation: tahir-shimmer 4.5s linear infinite;
+  }
+
+  :global([data-theme="dark"]) .powered-by-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      #60a5fa 0%,
+      #34d399 35%,
+      #fbbf24 65%,
+      #60a5fa 100%
+    );
+    text-decoration-color: rgba(52, 211, 153, 0.45);
+  }
+
+  .powered-by-link:hover .powered-by-shimmer {
+    text-decoration-color: currentColor;
+    animation-duration: 2s;
+  }
+
+  @keyframes tahir-shimmer {
+    0% {
+      background-position: 0% 50%;
+    }
+    100% {
+      background-position: 240% 50%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .powered-by-shimmer {
+      animation: none;
+      background-position: 0% 50%;
+    }
+  }
+</style>

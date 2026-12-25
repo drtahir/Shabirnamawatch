@@ -3,6 +3,7 @@ import Layout from "@/layouts/Layout.astro";
 import IconMoon from "@/assets/icons/IconMoon.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import PWAInstallButton from "@/components/PWAInstallButton.astro";
+import PoweredByCredit from "@/components/PoweredByCredit.astro";
 import config from "@/config";
 
 type Props = {
@@ -237,6 +238,9 @@ const waHref = site.whatsappChannelUrl || "";
             <a href="/terms/" class="hover:text-accent">Terms</a>
           </div>
         </div>
+      </div>
+      <div class="portal-container">
+        <PoweredByCredit />
       </div>
     </footer>
   </div>
