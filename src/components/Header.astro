@@ -355,16 +355,9 @@ const quickLinks = [
   </div>
 </header>
 
-<!-- Compact Mobile Sub-Header Strip: Islamic Quick Links + Date (below sticky bar) -->
+<!-- Compact Mobile Sub-Header Strip: Live Date (below sticky bar) -->
 <div class="border-border bg-background border-b lg:hidden">
-  <div class="portal-container flex items-center justify-between gap-2 overflow-x-auto py-1.5 text-[11px] leading-[1.8] whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-    <nav aria-label="فوری اسلامی و اقوال روابط" class="text-accent flex shrink-0 items-center gap-1.5 font-semibold">
-      <a href={`${homeHref}#lifestyle-islam`} class="hover:underline">آیتِ کریمہ</a>
-      <span aria-hidden="true" class="text-muted-foreground">-</span>
-      <a href={`${homeHref}#lifestyle-islam`} class="hover:underline">حدیثِ نبوی</a>
-      <span aria-hidden="true" class="text-muted-foreground">-</span>
-      <a href={`${homeHref}#daily-quote`} class="hover:underline">اقوالِ زریں</a>
-    </nav>
+  <div class="portal-container flex items-center justify-center py-1 text-[11px] leading-[1.8] whitespace-nowrap">
     <div id="mobile-topbar-date" class="shrink-0 font-medium text-[#991b1b] dark:text-orange-400">
       {hijriDate ? `${hijriDate}، ${gregorianDate}` : gregorianDate}
     </div>
